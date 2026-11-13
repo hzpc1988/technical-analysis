@@ -372,18 +372,66 @@ def build_install_commands(root: Path, python: str, times: Sequence[str], prefix
     return commands
 
 
+def write_task_scripts(root: Path, policy: Dict[str, Any], python: Optional[str] = None) -> Dict[str, Any]:
+    """生成“一键安装/卸载定时任务”的 PowerShell 脚本。
+
+    为什么要生成脚本：本机/沙箱可能没有任务计划程序权限（schtasks 报
+    “The system cannot find the path specified”），但用户在正常桌面环境里
+    右键“以管理员身份运行 PowerShell”执行一次即可完成注册——比手抄命令可靠。
+    脚本写到 `versioning/automation/`（已 .gitignore，不进仓库）。
+    """
+    python = python or sys.executable
+    auto = (policy.get("automation") or {}).get("auto_release") or {}
+    times = [str(t) for t in (auto.get("schedule") or ["12:00", "18:00"])]
+    prefix = f"TAS-AutoRelease-{root.name}"
+    script = root / "scripts" / "auto_release.py"
+    install_lines = [
+        "# 由 scripts/auto_release.py 生成：注册 TAS 定时自动发车任务",
+        "# 用法：右键“以管理员身份运行 PowerShell” → 执行本文件（或在该 PowerShell 中运行）",
+        "$ErrorActionPreference = 'Stop'",
+        "",
+    ]
+    remove_lines = [
+        "# 由 scripts/auto_release.py 生成：删除 TAS 定时自动发车任务",
+        "$ErrorActionPreference = 'SilentlyContinue'",
+        "",
+    ]
+    for clock in times:
+        task = f"{prefix}-{clock.replace(':', '')}"
+        install_lines += [
+            f"$action_{clock.replace(':', '')} = New-ScheduledTaskAction -Execute '{python}' -Argument '\"{script}\"' -WorkingDirectory '{root}'",
+            f"$trigger_{clock.replace(':', '')} = New-ScheduledTaskTrigger -Daily -At '{clock}'",
+            f"Register-ScheduledTask -TaskName '{task}' -Action $action_{clock.replace(':', '')} -Trigger $trigger_{clock.replace(':', '')} -Force",
+            "",
+        ]
+        remove_lines.append(f"Unregister-ScheduledTask -TaskName '{task}' -Confirm:$false")
+    script_dir = root / STATE_DIR
+    install_path = script_dir / "install_tasks.ps1"
+    remove_path = script_dir / "remove_tasks.ps1"
+    script_dir.mkdir(parents=True, exist_ok=True)
+    install_path.write_text("\n".join(install_lines), encoding="utf-8-sig", newline="\n")
+    remove_path.write_text("\n".join(remove_lines) + "\n", encoding="utf-8-sig", newline="\n")
+    return {
+        "install_script": str(install_path),
+        "remove_script": str(remove_path),
+        "task_names": [f"{prefix}-{clock.replace(':', '')}" for clock in times],
+        "working_directory": str(root),
+    }
+
+
 def install_task(root: Path, policy: Dict[str, Any], python: Optional[str] = None) -> Dict[str, Any]:
     python = python or sys.executable
     auto = (policy.get("automation") or {}).get("auto_release") or {}
     times = [str(t) for t in (auto.get("schedule") or ["12:00", "18:00"])]
     prefix = f"TAS-AutoRelease-{root.name}"
     commands = build_install_commands(root, python, times, prefix)
+    helpers = write_task_scripts(root, policy, python)
     if os.name != "nt":
         cron_lines = [
             f"{clock.split(':')[1]} {clock.split(':')[0]} * * * cd {root} && {python} scripts/auto_release.py"
             for clock in times
         ]
-        return {"ok": False, "reason": "非 Windows：请把以下行加入 crontab", "cron": cron_lines, "commands": commands}
+        return {"ok": False, "reason": "非 Windows：请把以下行加入 crontab", "cron": cron_lines, "commands": commands, **helpers}
     results = []
     for item in commands:
         proc = subprocess.run(item["args"], capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -391,7 +439,7 @@ def install_task(root: Path, policy: Dict[str, Any], python: Optional[str] = Non
     ok = any(item["ok"] for item in results)
     if ok:
         write_json_atomic(_state_path(root, "installed.json"), {"ts": now_iso(), "python": python, "tasks": [item for item in results if item["ok"]], "all": results})
-    return {"ok": ok, "tasks": results, "manual_commands": [f'{python} {root / "scripts" / "auto_release.py"}' for _ in times]}
+    return {"ok": ok, "tasks": results, "manual_commands": [f'{python} {root / "scripts" / "auto_release.py"}' for _ in times], **helpers}
 
 
 def uninstall_task(root: Path) -> Dict[str, Any]:
@@ -465,12 +513,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             for item in data["tasks"]:
                 print(f"  - {item['task']}：{'成功' if item['ok'] else '失败：' + item.get('stderr', '')}")
         else:
-            print("[提示] 自动注册未成功（需要任务计划程序权限）。可手动执行以下命令：")
+            print("[提示] 自动注册未成功（本机/沙箱没有任务计划程序权限，属预期）。")
+            print("已生成一键安装脚本，在正常桌面环境执行一次即可：")
+            print(f"  {data.get('install_script')}")
+            print("  用法：右键“以管理员身份运行 PowerShell”→ 执行该脚本；或打开“任务计划程序”手动导入。")
+            print(f"  卸载脚本：{data.get('remove_script')}")
             for item in data.get("tasks", []):
                 if not item["ok"]:
-                    print(f"  {item['task']}：{item.get('stderr', '')}")
+                    print(f"  失败详情 {item['task']}：{item.get('stderr', '')}")
             for line in data.get("cron") or []:
-                print(f"  {line}")
+                print(f"  cron: {line}")
         return 0 if data.get("ok") else 0  # 安装失败不算仓库错误，给人工命令
     if args.uninstall_task:
         data = uninstall_task(root)

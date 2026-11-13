@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "chg-95165ddde8e9bf90",
+  "ts": "2026-11-13T14:17:50",
+  "kind": "fix",
+  "scope": "automation",
+  "note": "任务计划权限失败时生成一键安装/卸载 PS1 脚本（管理员执行一次即可）+ 回归测试；文档同步",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/auto_release.py",
+      "status": "M",
+      "sha256": "d799c3f2522ad559adfe32deb4bb932e6d94cb2e6e80fb6758488783672a0e26"
+    },
+    {
+      "path": "tests/test_auto_release.py",
+      "status": "M",
+      "sha256": "df5a77a61d2f4dee96abfbdceafeb0c926f2404bb887dc9ed4c5b5f746265b01"
+    },
+    {
+      "path": "版本管理方案.md",
+      "status": "M",
+      "sha256": "50938c0311fde28dc6f0cf2a8ae27d68a5234841622e8e5dacd1985e499489df"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "bb717f7b04335a7150c0072f6f15547d04f4233085624f16a0d30d51df9a70d8"
+    },
+    {
+      "path": "论证过程记录.md",
+      "status": "M",
+      "sha256": "49c8c5a2f16c7ed2c0b148269a2beae7dced196b953592cf4ddd3bd9d5b0447c"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 16,
+    "hash": "9723cf3ddda265cd4af79befe0a8d976404f3f07838bb452b936517d450c5383"
+  }
+}

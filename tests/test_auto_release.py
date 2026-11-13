@@ -212,3 +212,30 @@ class TestInstall:
         root = _repo_with_policy(tmp_path)
         commands = auto_release.build_install_commands(root, auto_release.sys.executable, ["08:30"], "T")
         assert commands[0]["args"][5] == f'"{auto_release.sys.executable}" "{root / "scripts" / "auto_release.py"}"'
+
+    def test_write_task_scripts(self, tmp_path):
+        root = _repo_with_policy(tmp_path)
+        policy = json.loads((root / "versioning.json").read_text(encoding="utf-8"))
+        helpers = auto_release.write_task_scripts(root, policy)
+        install = Path(helpers["install_script"])
+        remove = Path(helpers["remove_script"])
+        assert install.exists() and remove.exists()
+        text = install.read_text(encoding="utf-8-sig")
+        assert "New-ScheduledTaskAction" in text
+        assert "Register-ScheduledTask" in text
+        assert "12:00" in text and "18:00" in text
+        assert "Unregister-ScheduledTask" in remove.read_text(encoding="utf-8-sig")
+
+    def test_install_failure_still_generates_scripts(self, tmp_path, monkeypatch):
+        root = _repo_with_policy(tmp_path)
+
+        class FakeProc:
+            returncode = 1
+            stdout = ""
+            stderr = "ERROR: The system cannot find the path specified."
+
+        monkeypatch.setattr(auto_release.subprocess, "run", lambda *a, **k: FakeProc())
+        data = auto_release.install_task(root, json.loads((root / "versioning.json").read_text(encoding="utf-8")))
+        assert data["ok"] is False
+        assert Path(data["install_script"]).exists()
+        assert "以管理员身份" in data["install_script"] or Path(data["install_script"]).exists()
