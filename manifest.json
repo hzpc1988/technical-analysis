@@ -1,9 +1,9 @@
 {
   "manifest_version": 1,
-  "skill_version": "1.2.0",
+  "skill_version": "1.2.1",
   "contract_version": 1,
   "file_count": 129,
-  "generated_at": "2026-11-13T14:10:49",
+  "generated_at": "2026-11-13T14:13:52",
   "files": {
     ".ta-skill.json": {
       "sha256": "1ced062ce27b31ba8844e98ce1dd88af1cfbe7176df96986c7cef92eae41d8c5",
@@ -14,15 +14,15 @@
       "size": 9839
     },
     "CHANGELOG.md": {
-      "sha256": "6b2a5c92203b42f5c9f6439eec50d35d8c04598e74d900313fd3580cd327bd97",
-      "size": 6308
+      "sha256": "20cdea964efda3e9449eee35ec85f67d11f386efc3bce57e95d178fb7c6def0b",
+      "size": 6520
     },
     "README.md": {
       "sha256": "a8de006b2ed826032f9d501e17a2a4dbd0ff0fc54bb384d3bca82ae3462e6da0",
       "size": 8747
     },
     "SKILL.md": {
-      "sha256": "90f4cc774981ff3c508c0f862c3ccb02415c4a0a67ebf66c1a13502a53a4d123",
+      "sha256": "4fe28585098ca0e3543e6f9c30a04000c2d6f975f3da2d4401fa50fec445d389",
       "size": 9410
     },
     "analyze.py": {
@@ -30,7 +30,7 @@
       "size": 384
     },
     "pyproject.toml": {
-      "sha256": "bf5218bcdacaff0ce8b0f6b4fb1a733c55b0c0ce5ae6835c0df0e819d5a99fd3",
+      "sha256": "45985a966d7eaf61a3405e15ae76bbd82851ae667a450193c59c56401f068dfe",
       "size": 839
     },
     "scan.py": {
@@ -346,7 +346,7 @@
       "size": 3046
     },
     "tas/version.py": {
-      "sha256": "972a9df4fee8821744cb78a878eaed15dc0846bb613d228833eacba1b517800f",
+      "sha256": "dd2e24a3eb57c0aa4e285fe5b3041eed4f8224355fbbe5e0d1edbba0b4f6d3b5",
       "size": 706
     },
     "tests/conftest.py": {
@@ -498,7 +498,7 @@
       "size": 4839
     },
     "交付说明.md": {
-      "sha256": "df40fdefb3eb928e4d519655929472fbfa53de942d5ed0e1925f0e00f74e7a04",
+      "sha256": "a4d577b4f75bd650938154c9941dfe867ce1ff669fb3512f297f960ff88ab6e1",
       "size": 11592
     },
     "定义/分型笔段势-均线组-方向-力度.md": {
@@ -514,8 +514,8 @@
       "size": 53283
     },
     "版本管理方案.md": {
-      "sha256": "60d3db93784b0df40ebc47cb65ced83fe965f2d577a8c2885a0644ffd2965de7",
-      "size": 29117
+      "sha256": "9055072ef6e8d92d92c38ab90154ab8eeac1d8f73cd17ad19bc1472499e3a79c",
+      "size": 30633
     },
     "论证过程记录.md": {
       "sha256": "d06b5f659a713762dc887fd930c0375509055a44ba921709c324573a4c8599b3",

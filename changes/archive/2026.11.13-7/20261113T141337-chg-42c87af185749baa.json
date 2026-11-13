@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "chg-42c87af185749baa",
+  "ts": "2026-11-13T14:13:37",
+  "kind": "docs",
+  "scope": "versioning",
+  "note": "版本管理方案：补自动化实测记录模板（定时发车/失败回滚通知/安装任务）",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "版本管理方案.md",
+      "status": "M",
+      "sha256": "9055072ef6e8d92d92c38ab90154ab8eeac1d8f73cd17ad19bc1472499e3a79c"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 14,
+    "hash": "69038328010c36cb750cc7456f8a3f6b92f8ae299682d5f0a253cc295f9a252d"
+  }
+}
