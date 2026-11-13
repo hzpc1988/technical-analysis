@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "description": "TAS 版本管理 V2：迭代轨（变更片段 + 哈希链账本，不升版本）→ 发布轨（列车聚合，多轴升版，内容寻址清单）→ 生态轨（多技能版本矩阵）。改版本策略只改本文件。",
+  "skill": {
+    "version_file": "VERSION",
+    "carriers": [
+      {
+        "path": "tas/version.py",
+        "pattern": "SKILL_VERSION\\s*=\\s*\"[^\"]+\"",
+        "replace": "SKILL_VERSION = \"{version}\""
+      },
+      {
+        "path": "pyproject.toml",
+        "pattern": "^version\\s*=\\s*\"[^\"]+\"",
+        "replace": "version = \"{version}\"",
+        "flags": "M"
+      },
+      {
+        "path": "SKILL.md",
+        "pattern": "^version:\\s*[0-9][0-9.]*\\s*$",
+        "replace": "version: {version}",
+        "flags": "M"
+      },
+      {
+        "path": "交付说明.md",
+        "pattern": "^# 交付说明 · 技术面分析与选股技能 v[0-9][0-9.]*$",
+        "replace": "# 交付说明 · 技术面分析与选股技能 v{version}",
+        "flags": "M"
+      }
+    ]
+  },
+  "contract": {
+    "file": "tas/version.py",
+    "pattern": "CONTRACT_VERSION\\s*=\\s*(\\d+)",
+    "note": "契约对象字段/语义变化才升；升必带兼容性测试与迁移说明"
+  },
+  "spec": {
+    "glob": "spec/**/*.json",
+    "version_field": "spec_version",
+    "id_field": "spec_id",
+    "api_version_file": "tas/version.py",
+    "api_version_pattern": "SPEC_API_VERSION\\s*=\\s*(\\d+)",
+    "bump_on_kinds": ["spec"]
+  },
+  "files": {
+    "explicit": [
+      "VERSION",
+      "pyproject.toml",
+      "SKILL.md",
+      "AGENTS.md",
+      "README.md",
+      "CHANGELOG.md",
+      "交付说明.md",
+      "版本管理方案.md",
+      "架构论证方案.md",
+      "论证过程记录.md",
+      ".gitignore",
+      ".ta-skill.json",
+      "versioning.json",
+      "analyze.py",
+      "screen.py",
+      "scan.py",
+      "session_start.py"
+    ],
+    "dirs": ["定义", "参考", "vendor", "spec", "tas", "tests", "scripts"],
+    "exclude_parts": ["__pycache__", ".pytest_tmp", "pytest-cache-files", "reports", ".git", ".pytest_cache", "cache"],
+    "exclude_suffix": [".pyc", ".pyo"],
+    "exclude_files": ["manifest.json"]
+  },
+  "change_kinds": {
+    "breaking": {"skill": "major", "contract": "bump", "title": "破坏性变更"},
+    "contract": {"skill": "minor", "contract": "bump", "title": "契约变更"},
+    "feat": {"skill": "minor", "title": "新功能"},
+    "fix": {"skill": "patch", "title": "修复"},
+    "perf": {"skill": "patch", "title": "性能"},
+    "refactor": {"skill": "patch", "title": "重构"},
+    "docs": {"skill": "patch", "title": "文档"},
+    "spec": {"skill": "patch", "title": "规格/阈值"},
+    "test": {"skill": "none", "title": "测试"},
+    "chore": {"skill": "none", "title": "杂务"}
+  },
+  "release": {
+    "mode": "train",
+    "train_format": "calver-seq",
+    "allow_empty": false,
+    "require_gates": true,
+    "gates": [
+      {
+        "name": "tests",
+        "cmd": ["{python}", "-m", "pytest", "tests", "-q"],
+        "timeout_s": 900,
+        "note": "全量离线测试"
+      },
+      {
+        "name": "integrity",
+        "cmd": ["{python}", "scripts/check_integrity.py"],
+        "timeout_s": 120,
+        "note": "版本载体 + manifest 哈希 + 规格可加载"
+      }
+    ],
+    "notes_keep_uncompressed": 20,
+    "archive_changes": true
+  },
+  "ledger": {
+    "path": "versioning/ledger.jsonl",
+    "hash_chain": true
+  },
+  "store": {
+    "objects_dir": "versioning/objects",
+    "releases_dir": "versioning/releases",
+    "current_path": "versioning/current.json",
+    "changes_dir": "changes",
+    "changes_archive_dir": "changes/archive",
+    "compression": "zlib"
+  },
+  "git": {
+    "mode": "auto",
+    "tag_skill_prefix": "v",
+    "tag_train_prefix": "train-",
+    "author": "TAS Agent <agent@local>",
+    "auto_commit": true,
+    "auto_tag": true
+  },
+  "ecosystem": {
+    "lock_file": "skills.lock.json",
+    "note": "多技能工作区用 lock 锁住各技能 train/skill/contract 版本；本仓库发布时更新自身字段"
+  }
+}

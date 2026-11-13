@@ -103,14 +103,10 @@ python -m tas providers       # 看数据能力与供应方（默认腾讯行情
 | 测试全部离线、确定性；不许在测试里联网 | 腾讯接口会变，测试不能依赖网络 |
 | 分层依赖只能向下（见架构方案 §三.3） | `tests/test_architecture.py` 会拦向上 import |
 
-### 版本怎么改
+### 版本怎么改（V2 起）
 
-| 情形 | 动作 |
-|---|---|
-| 改文档/注释/测试 | 升技能 patch 版本（`VERSION`/`version.py`/`pyproject`/`SKILL.md` 四处同步） |
-| 改规格数值 | 只升该规格的 `spec_version`（不升技能版本，除非口径说明变化） |
-| 改维度公式/契约字段 | 升维度 `version`；契约字段变化还要升 `CONTRACT_VERSION` |
-| 新增维度/供应方/规则 | 升技能 minor + 方案 §十二 勾选 + 测试 |
+**不要手改版本号**：任何改动先用 `versionctl change` 记片段，发布时 `versionctl release` 自动升
+skill/contract/spec 版本并同步全部载体。详见 §七 与 `版本管理方案.md`。
 
 ---
 
@@ -128,7 +124,30 @@ python -m tas providers       # 看数据能力与供应方（默认腾讯行情
 
 ---
 
-## 七、快速对照表
+## 七、版本管理（每次改动必做，V2 起）
+
+```text
+改完东西：python scripts/versionctl.py change --kind <类型> --note "一句话"
+           （类型：feat/fix/docs/spec/refactor/perf/contract/breaking/test/chore）
+看状态：  python scripts/versionctl.py status
+自检：    python scripts/versionctl.py verify
+发布：    python scripts/versionctl.py release --note "对外说明"   （唯一升版本号的入口）
+回滚：    python scripts/versionctl.py restore <train> --to <目录>
+账本：    python scripts/versionctl.py log -n 30
+```
+
+**纪律**：
+
+1. **不许手工改版本号**（`VERSION` / `tas/version.py` / `pyproject.toml` / `SKILL.md`）；
+   版本只由 `release` 写；
+2. 一次改动一个片段，别攒；片段是并行 AI 的“无冲突记录面”；
+3. 发布必须过门禁（tests + integrity）；正式发布不许 `--skip-gates`；
+4. 不要手改 `versioning/**`、`changes/**` 已归档内容——`verify` 会发现；
+5. 详细机制/迁移/对照见 `版本管理方案.md`。
+
+---
+
+## 八、快速对照表
 
 ```text
 用户说一个标的                    → python analyze.py <标的>
@@ -141,12 +160,14 @@ python -m tas providers       # 看数据能力与供应方（默认腾讯行情
 不知道有哪些维度/接口              → python -m tas dimensions
 不知道数据从哪来                  → python -m tas providers
 改规格前先看                      → python -m tas spec spec/selection/technical_baseline.json
-提交/发布前                       → python -m pytest tests -q && python scripts/check_integrity.py
+改完一次迭代                      → python scripts/versionctl.py change --kind ... --note "..."
+提交/发布前                       → python scripts/versionctl.py verify
+正式发布                          → python scripts/versionctl.py release --note "..."
 ```
 
 ---
 
-## 八、数据与降级纪律（重要）
+## 九、数据与降级纪律（重要）
 
 | 场景 | 正确做法 | 错误做法 |
 |---|---|---|

@@ -30,6 +30,8 @@ DOC_FILES = [
     "架构论证方案.md",
     "论证过程记录.md",
     "交付说明.md",
+    "版本管理方案.md",
+    "versioning.json",
     ".ta-skill.json",
     "定义/分型笔段势-均线组-方向-力度.md",
     "定义/力度与选股口径-v1.md",

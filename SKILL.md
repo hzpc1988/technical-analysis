@@ -9,7 +9,7 @@ description: >-
   用户说「扫描」+ 多个标的 → 批量读数表。
   输出：四层方向、均线读数、8 类区间、离差、力度比较、技术状态评分；单文件 HTML 报告 + CSV/JSON。
   力度阈值与选股规则是基线草案，按甲方要求逐期迭代——改 spec 不改代码。
-version: 1.0.0
+version: 1.1.0
 ---
 
 # 技术面分析与选股技能（TAS）
@@ -82,6 +82,17 @@ python -m tas selftest                      # 离线自检（不联网）
 - 分析维度：`tas/dimensions/base.py`（`AnalysisDimension` 协议；内置 + entry point 发现）；
 - 因子/规则/报告段落：`tas/registry.py`（`FACTORS` / `RULES` / `REPORT_SECTIONS`）；
 - 选股规格：`spec/selection/*.json`（股票池/过滤/权重/TopN，改规格不改代码）。
+
+## 版本管理（AI 必读，V2 起）
+
+- **迭代**：改完任何代码/规格/文档后，跑
+  `python scripts/versionctl.py change --kind <feat|fix|docs|spec|breaking|test|chore> --note "说明"`；
+  **不要手工改版本号**（`VERSION`/`version.py`/`pyproject.toml`/`SKILL.md` 四处）。
+- **发布**：`python scripts/versionctl.py release --note "对外说明"`——聚合变更片段、自动升
+  skill/contract/spec 版本、生成不可变发布清单（内容寻址）、自动写 CHANGELOG、打 git tag（可用时）。
+- **校验**：`python scripts/versionctl.py verify [--full]`；**回滚**：`restore <train> --to <目录>`。
+- 机制与对照（为什么比整数版本/计数器版本更耐高频迭代）：见 `版本管理方案.md`；
+  版本策略只在 `versioning.json` 改。
 
 ## 口径纪律（摘要，完整见 `定义/` 两份文档）
 

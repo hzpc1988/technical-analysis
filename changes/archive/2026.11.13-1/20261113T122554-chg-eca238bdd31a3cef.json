@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "chg-eca238bdd31a3cef",
+  "ts": "2026-11-13T12:25:54",
+  "kind": "feat",
+  "scope": "versioning",
+  "note": "版本管理 V2：三轨五轴（迭代片段+发布列车+内容寻址），新增 versionctl 与超高频迭代规范文档",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "scripts/versionctl.py",
+      "status": "M",
+      "sha256": "c5ee46b2eda9646885464937552b5969e16a5f4ad70b7b66f230ad0c116d018a"
+    },
+    {
+      "path": "versioning.json",
+      "status": "M",
+      "sha256": "4ecea77431b25c1e607245e748b163d714ed7014e3975f61dae77c9f41de07e3"
+    },
+    {
+      "path": "版本管理方案.md",
+      "status": "M",
+      "sha256": "5e7c9a0f3b0d010234ce6e3921afeb162b4ea738402103e6cdb3bf53a2c345b3"
+    },
+    {
+      "path": "changes/README.md",
+      "status": "M",
+      "sha256": "cf8010c2b27fa8830c11a2aaa2ea63fca68048f51d1a10c8d72d07ba77402175"
+    },
+    {
+      "path": "tests/test_versionctl.py",
+      "status": "M",
+      "sha256": "8d39a9f9188f8ccfbdeb005723e5146ddc37629da09460f64f3247b327b12110"
+    },
+    {
+      "path": ".gitignore",
+      "status": "M",
+      "sha256": "a15f54564ffcbb583fa1eb5e8bb5d36261e439b6c95e8ff4615d9a70c6a462eb"
+    },
+    {
+      "path": "scripts/build_manifest.py",
+      "status": "M",
+      "sha256": "ddf7461739f0962ab69fb9ee9e391b8b0e860843ddc6a13366254ab2d713cffd"
+    },
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "7f922b9a210bc3a65a1c37def0b2637ad1ca6bfd7ca4e564d05a7eea9a5049c1"
+    },
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "e282cdcd810c3a19ed235616ea7c521fa1c7e73993b6691350987b887cdd2dc6"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "147f7fe84e7467b27568cee97fb9c61743420a8120dc6faedfb0f5901636444a"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "226323575e13c075a1172886d8e20a903332f6dfcd6eba742481933f34a48e70"
+    },
+    {
+      "path": "架构论证方案.md",
+      "status": "M",
+      "sha256": "cdbe2eb3e02355bb91949a67b481e4a9af67e051f3b092d7a7254245c62ebb92"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 1,
+    "hash": "d520de832591ed5cc1d0636935e70b4fced3829812456a25c45b2946cdfab513"
+  }
+}

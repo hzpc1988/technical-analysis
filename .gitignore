@@ -1,4 +1,4 @@
-# Python
+﻿# Python
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -15,3 +15,7 @@ cache/
 .venv/
 venv/
 .env
+
+# versionctl 状态（对象库/发布清单入库；锁文件不入库）
+versioning/.lock
+versioning/**/.partial/

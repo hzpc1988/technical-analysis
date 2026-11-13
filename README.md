@@ -104,7 +104,28 @@ vendor/            交付包基线副本（parity 对拍用，只读）
 参考/交付包/        原始交付包存档（provenance）
 ```
 
-## 六、测试
+## 六、版本管理（V2：三轨五轴）
+
+高频迭代（每天几十~几百次、多 AI 并行）下不再手工改版本号：
+
+```bash
+# 每次改完：记一个变更片段（不升版本）
+python scripts/versionctl.py change --kind feat --scope versioning --note "一句话说明"
+# 发布：唯一升版本入口；自动升 skill/contract/spec、写发布清单、CHANGELOG、打 tag
+python scripts/versionctl.py release --note "对外说明"
+# 校验 / 查看 / 对比 / 回滚
+python scripts/versionctl.py verify --full
+python scripts/versionctl.py status | log -n 20 | diff v1.0.0 v1.1.0
+python scripts/versionctl.py restore <train> --to <目录>
+```
+
+- **五个轴**：train（发布列车，对外寻址）/ skill（SemVer）/ contract（契约）/ spec（规格）/ dimension（维度）；
+- **内容寻址**：发布清单 + `versioning/objects/`（同内容只存一份）+ `restore` 原子恢复；
+- **并行安全**：一变更一文件（`changes/`），发布时单写者聚合；账本是哈希链，篡改可检测；
+- **无 git 也能用**；有 git（系统 git 或纯 Python dulwich）时自动 commit + tag；
+- 详细设计、与 iia/analysis-engine 的对照、迁移方案见 [`版本管理方案.md`](版本管理方案.md)。
+
+## 七、测试
 
 ```bash
 python -m pytest tests -q
@@ -115,7 +136,7 @@ python -m tas selftest
 测试全部离线、确定性；引擎测试含：三路互证、与交付包基线逐字段对拍（差异 0）、
 截断不变性（无未来函数）、8 类全覆盖、力度边界；架构测试强制分层依赖与报告无外链。
 
-## 七、扩展路线（为以后预留的接口）
+## 八、扩展路线（为以后预留的接口）
 
 | 未来功能 | 需要新增 | 核心代码是否改动 |
 |---|---|---|
@@ -127,7 +148,7 @@ python -m tas selftest
 
 详见 [`架构论证方案.md`](架构论证方案.md) §七、§十二。
 
-## 八、文档索引
+## 九、文档索引
 
 | 文件 | 说明 |
 |---|---|
@@ -139,7 +160,7 @@ python -m tas selftest
 | [`定义/力度与选股口径-v1.md`](定义/力度与选股口径-v1.md) | 力度比较 / 评分 / 选股口径（草案） |
 | [`CHANGELOG.md`](CHANGELOG.md) | 变更记录 |
 
-## 九、边界
+## 十、边界
 
 - 默认腾讯行情单次约 800 根日线：第 1/2 组完整；第 3 组「势」需 `1024·N` 根，数据不足会降级标注；
 - 无回测、无收益评价、无买卖建议；
