@@ -1,0 +1,31 @@
+{
+  "as_of": "2026-11-13",
+  "description": "示例选股池：25 只 A 股各行业龙头/活跃标的，仅用于演示管线。正式选股池以后由指数成分供应方提供。",
+  "instruments": [
+    {"symbol": "sh600519", "market": "cn", "kind": "stock", "name": "贵州茅台"},
+    {"symbol": "sz000858", "market": "cn", "kind": "stock", "name": "五粮液"},
+    {"symbol": "sh601318", "market": "cn", "kind": "stock", "name": "中国平安"},
+    {"symbol": "sh600036", "market": "cn", "kind": "stock", "name": "招商银行"},
+    {"symbol": "sh601899", "market": "cn", "kind": "stock", "name": "紫金矿业"},
+    {"symbol": "sz300750", "market": "cn", "kind": "stock", "name": "宁德时代"},
+    {"symbol": "sz300059", "market": "cn", "kind": "stock", "name": "东方财富"},
+    {"symbol": "sh600900", "market": "cn", "kind": "stock", "name": "长江电力"},
+    {"symbol": "sh601088", "market": "cn", "kind": "stock", "name": "中国神华"},
+    {"symbol": "sh600276", "market": "cn", "kind": "stock", "name": "恒瑞医药"},
+    {"symbol": "sz000333", "market": "cn", "kind": "stock", "name": "美的集团"},
+    {"symbol": "sh600887", "market": "cn", "kind": "stock", "name": "伊利股份"},
+    {"symbol": "sh601166", "market": "cn", "kind": "stock", "name": "兴业银行"},
+    {"symbol": "sh600030", "market": "cn", "kind": "stock", "name": "中信证券"},
+    {"symbol": "sz002594", "market": "cn", "kind": "stock", "name": "比亚迪"},
+    {"symbol": "sz000651", "market": "cn", "kind": "stock", "name": "格力电器"},
+    {"symbol": "sh600309", "market": "cn", "kind": "stock", "name": "万华化学"},
+    {"symbol": "sh601012", "market": "cn", "kind": "stock", "name": "隆基绿能"},
+    {"symbol": "sh600050", "market": "cn", "kind": "stock", "name": "中国联通"},
+    {"symbol": "sh601857", "market": "cn", "kind": "stock", "name": "中国石油"},
+    {"symbol": "sz300124", "market": "cn", "kind": "stock", "name": "汇川技术"},
+    {"symbol": "sh600585", "market": "cn", "kind": "stock", "name": "海螺水泥"},
+    {"symbol": "sz000001", "market": "cn", "kind": "stock", "name": "平安银行"},
+    {"symbol": "sh600406", "market": "cn", "kind": "stock", "name": "国电南瑞"},
+    {"symbol": "sz002415", "market": "cn", "kind": "stock", "name": "海康威视"}
+  ]
+}

@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.pytest_tmp/
+pytest-cache-files-*/
+
+# 运行产物（报告/缓存不入库）
+reports/
+cache/
+.ta_cache/
+
+# 本地环境
+.venv/
+venv/
+.env

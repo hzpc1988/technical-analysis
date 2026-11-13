@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tas-skill"
+version = "1.0.0"
+description = "技术面分析与选股技能：分型/笔/段/势 · 均线组 · 方向 · 力度 · 可扩展选股管线"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "pandas>=2.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pyflakes>=3"]
+# 可选：YAML 规格文件（默认规格用 JSON，不装也能跑）
+yaml = ["PyYAML>=6"]
+# 可选：akshare 数据源（本技能默认用腾讯行情，纯标准库，不装 akshare 也能跑）
+akshare = ["akshare>=1.18.0"]
+
+[project.scripts]
+tas = "tas.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["tas*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -p no:cacheprovider"

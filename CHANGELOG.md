@@ -1,0 +1,61 @@
+# CHANGELOG
+
+## 1.0.0（2026-11-13）首版
+
+**范围**：从交付包《分型笔段势-均线组-方向-力度》v10 出发，建成可迭代、可扩展的
+“技术面分析与选股技能”；本期交付技术面完整链路 + 三类未来维度的冻结接口占位。
+
+### 新增
+
+- **契约层**（`tas/contracts/`）：`Instrument/BarFrame/Direction/LEVELS`、能力与供应方协议
+  （行情 / 基本面 / 资金面 / 基金档案 / 指数成分 / 宏观 / 一致预期）、`LevelReading/SegmentPower/
+  StrengthReading/StrengthProfile/Signal/DimensionResult/Candidate/ScreenResult/RunManifest`、
+  通用插件注册表、唯一 JSON 互操作出口（NaN→null、确定性哈希）。
+- **数据层**（`tas/data/`）：代码识别（A 股/ETF/指数/港股/美股/全球指数/可转债/期货）、
+  清洗规则（0 值行/OHLC 矛盾/开头负价）、多供应方回退（本地 → 腾讯 → 可选 akshare；
+  **合成供应方只在显式 `--synthetic` 模式进入链路**，绝不在真实模式静默兜底）、
+  腾讯双域名互备（`web.ifzq.gtimg.cn` 偶发 501 时自动切 `ifzq.gtimg.cn`）、
+  PIT 截断、磁盘缓存、`DataFeed` 门面与并发送达、股票池加载。
+- **计算内核**（`tas/engine/`）：交付包 v10 逐行等价移植（均线组/方向/8 类/离差/分段），
+  三路互证（主实现/公式直译/精确有理数）、全量检验脚本；**新增力度模块**：
+  段统计（`POWER = |MEAN_DEV| / |S_end|`）、同向/反向段力度比、状态分档、动量、标记。
+- **维度插件层**（`tas/dimensions/`）：`AnalysisDimension` 协议 + 上下文 + 结果构造工具；
+  技术面维度（四层读数/力度/最近 8 类区间/因子/信号/证据/技术状态分）；
+  基本面 / 基金指数 / 资金面三个 **planned 占位**（返回 `unsupported`，不产假数据）。
+- **因子与选股管线**（`tas/factors/`、`tas/screening/`）：因子协议与截面分位归一、
+  技术面内置因子；声明式选股规格（股票池/数据/维度/过滤/评分/选择）、规则注册表、
+  维度+因子加权评分、失败隔离管线、四件套输出（CSV/CSV/JSON/MD）。
+- **报告层**（`tas/report/`）：单文件 HTML（内联 CSS、无外链、段落可注册、未知段落通用兜底、
+  合成/降级横幅）、终端摘要；段落渲染器注册表。
+- **技能接口层**（`tas/cli.py`、`tas/skill/triggers.py`、`tas/skill/resolve.py`、`analyze.py`/`screen.py`/`scan.py`）：
+  裸标的/选股/扫描/帮助触发词路由；标的解析三层降级（内置别名 → 代码归一 → 腾讯 suggest 联网查询，
+  多义列候选不猜）；`analyze/screen/scan/dimensions/providers/spec/selftest/version` 命令；
+  `--offline` / `--synthetic` / `--html` / `--json` 等参数；退出码约定。
+  （顶层选股脚本命名为 `screen.py`，避免 `select.py` 遮蔽 Python 标准库 `select`。）
+- **规格**（`spec/`）：`selection/technical_baseline.json`（基线选股，draft）、
+  `technical/default.json`（评分权重，draft）、`strength/default.json`（力度阈值，draft）、
+  `universe/sample_cn.json`（示例池）。
+- **文档**：`SKILL.md`、`AGENTS.md`、`.ta-skill.json`、`架构论证方案.md`、`论证过程记录.md`、
+  `定义/力度与选股口径-v1.md`、`README.md`。
+- **治理**：`VERSION`、`manifest.json`、`scripts/build_manifest.py`、`scripts/check_integrity.py`、
+  `scripts/ci_check.py`；测试金字塔（契约/引擎/力度/数据/维度/因子/管线/报告/架构/扩展接口/CLI/标的解析）。
+- **测试环境加固**：`tests/conftest.py` 覆盖 pytest `tmp_path`/`tmp_path_factory`，
+  改用仓库下 `.pytest_tmp/` + 默认权限（规避 Windows 沙箱 0o700 → WinError 5）；离线测试全部可跑。
+
+### 口径说明
+
+- 基础定义（分型/笔/段/势、均线组、方向、8 类、离差、分段）**零改动**，与交付包 v10 一致；
+- 力度比较 v1 与选股规则 v1 均为**基线草案**，阈值/权重/规则待甲方逐期迭代；
+  迭代入口：`spec/*.json`（改数值不改代码）、注册表（新增因子/规则/维度）；
+- 回测、收益评价、买卖建议不在本期范围；接口位置见 `架构论证方案.md` §十二.5。
+
+### 已知边界
+
+- 默认腾讯行情单次约 800 根日线，第 3 组「势」需 `1024·N` 根，数据不足时降级标注；
+- 基本面 / 基金指数 / 资金面维度为 planned 占位，`enabled=true` 时会告警并跳过；
+- 免费数据源可能变更/限流：失败显式报错，缓存与本地文件可兜底。
+
+### 测试
+
+见 `README.md` §六。核心闸门：`pytest tests -q`、`python scripts/check_integrity.py`、
+`python -m tas selftest`。

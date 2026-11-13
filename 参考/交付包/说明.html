@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>分型 / 笔 / 段 / 势 · 交付包</title><style>body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;max-width:900px;margin:2rem auto;padding:0 1.2rem;line-height:1.75;color:#1a1a1a}
+h1{font-size:1.6rem;border-bottom:2px solid #333;padding-bottom:.4rem}
+h2{font-size:1.25rem;margin-top:2rem;border-bottom:1px solid #ddd;padding-bottom:.25rem}
+table{border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{border:1px solid #ccc;padding:.35rem .6rem;text-align:left}
+th{background:#f4f4f4}code{background:#f5f5f5;padding:.1rem .3rem;border-radius:3px;font-size:.88em}
+pre{background:#f7f7f7;border:1px solid #e0e0e0;padding:.9rem;overflow-x:auto;border-radius:4px}
+pre code{background:none;padding:0}blockquote{border-left:3px solid #bbb;margin:1rem 0;padding:.2rem 1rem;color:#444;background:#fafafa}
+a{color:#0b5cad}</style></head><body>
+<h1>分型 / 笔 / 段 / 势 · 交付包</h1>
+<p>定义文档、实现代码、复核代码、回归测试，一份包内自洽。</p>
+<table>
+<thead>
+<tr>
+<th>目录</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>定义/</code></td>
+<td><code>分型笔段势-均线组-方向-力度.md</code>，唯一权威定义，改口径只改这一份</td>
+</tr>
+<tr>
+<td><code>代码/</code></td>
+<td>可安装包 <code>tdx_quant</code>、复核子包 <code>tdx_quant/audit</code>、<code>tests/</code>、<code>pyproject.toml</code></td>
+</tr>
+<tr>
+<td><code>原文/</code></td>
+<td>两份 md 的 HTML 与 Word 版，<code>index.html</code> 为目录页</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>只做指标计算与读数，不做回测、不给买卖建议。</p>
+</blockquote>
+<hr />
+<h2>一、代码与定义的对应</h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>对应定义</th>
+<th>对外</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tdx_quant/fenxingbiduanshi.py</code></td>
+<td>§一 均线组、§二 方向、§三 离差</td>
+<td><code>analyze()</code> <code>direction()</code> <code>segments()</code></td>
+</tr>
+<tr>
+<td><code>tdx_quant/indicators.py</code></td>
+<td><code>MA(C,n)</code></td>
+<td><code>ma()</code></td>
+</tr>
+<tr>
+<td><code>tdx_quant/resample.py</code></td>
+<td>多周期「每 n 根一根」</td>
+<td><code>to_bars()</code></td>
+</tr>
+<tr>
+<td><code>tdx_quant/datafeed.py</code></td>
+<td>与定义无关，取数与清洗</td>
+<td><code>DataFeed.fetch()</code></td>
+</tr>
+<tr>
+<td><code>tdx_quant/cli.py</code></td>
+<td>与定义无关，命令行与导出</td>
+<td><code>main()</code></td>
+</tr>
+</tbody>
+</table>
+<p>复核四件：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tdx_quant/audit/ref.py</code></td>
+<td>公式直译，一行公式对一行 Python，均线用 <code>math.fsum</code></td>
+</tr>
+<tr>
+<td><code>tdx_quant/audit/exact.py</code></td>
+<td>精确有理数，<code>Fraction</code> 求平均，整数交叉相乘比较</td>
+</tr>
+<tr>
+<td><code>tdx_quant/audit/check.py</code></td>
+<td>三路互证命令行</td>
+</tr>
+<tr>
+<td><code>tdx_quant/audit/verify_full.py</code></td>
+<td>全市场逐根核对五项检验</td>
+</tr>
+</tbody>
+</table>
+<p><code>fetch_all.py</code> 抓全市场日线到缓存，<code>multi_period.py</code> 跑七档周期，<code>compare_export.py</code> 与通达信导出 CSV 对拍。</p>
+<h2>二、命令</h2>
+<pre><code class="language-bash">cd 代码
+pip install -e .
+python -m pytest -q                                  # 64 passed
+
+python -m tdx_quant 600519                           # 单标的读数
+python -m tdx_quant 600519 --set 第3组               # 换 4/16/64/256
+
+python -m tdx_quant.audit.check ref   --n 300        # 主实现 vs 公式直译
+python -m tdx_quant.audit.check exact --n 120        # 公式直译 vs 精确有理数
+python -m tdx_quant.audit.fetch_all                  # 先抓缓存
+python -m tdx_quant.audit.verify_full                # 再跑五项检验
+</code></pre>
+<p>两路对拍均为零差异：主实现 vs 直译 300 标的 223 万根，方向差 0、离差差 0；直译 vs 真值 120 标的 39.4 万根，方向差 0。数字与 <code>定义/</code> 文档 §4.1 一致。</p>
+<h2>三、其余文档</h2>
+<p><code>原文/README.md</code> 是代码包的完整说明：取数源、缓存、并发、实测过但用不了的源、测试与审计全表。<code>原文/</code> 里的 <code>.html</code> 与 <code>.docx</code> 都由同目录 <code>.md</code> 直接转换，未做改写；口径以 <code>定义/</code> 那份为准。</p>
+<p>已知边界：没有通达信软件本体，软件级对拍做不到。<code>F</code> 与 <code>S</code> 数学相等的根取决于通达信自身的求和路径，外部无法复现，约占万分之三。</p>
+<p>打包时核对：<code>64 passed</code>，<code>pyflakes</code> 零告警。</p>
+</body></html>

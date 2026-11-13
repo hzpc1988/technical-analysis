@@ -1,0 +1,29 @@
+{
+  "spec_id": "technical-default",
+  "spec_version": 1,
+  "status": "draft",
+  "description": "技术面维度默认参数。评分权重为基线示例，待甲方按『选股要求』迭代；维度分数只用于同一时点截面排序。",
+  "params": {
+    "group_set": "第1组",
+    "N": 1.0,
+    "start": "2018-01-01",
+    "min_bars": 300,
+    "strength_spec": "spec/strength/default.json",
+    "score": {
+      "method": "weighted_sum",
+      "weights": {
+        "resonance": 0.3,
+        "shi_direction": 0.2,
+        "power_ratio_same": 0.2,
+        "power_momentum": 0.15,
+        "bull_alignment": 0.15
+      },
+      "component_range": [0, 100]
+    }
+  },
+  "notes": [
+    "resonance：四层方向共振度；shi_direction：势的方向；power_ratio_same：段/势 同向力度比；",
+    "power_momentum：段与势的力度动量；bull_alignment：四层 F>M>S 多头排列占比。",
+    "所有分项只解释技术状态，不构成买卖建议。"
+  ]
+}

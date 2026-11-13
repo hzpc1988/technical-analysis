@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tdx-quant"
+version = "2.1.0"
+description = "分型 / 笔 / 段 / 势：9 组 2ⁿ 均线、3 组四级、方向、8 类排列、离差"
+requires-python = ">=3.10"
+dependencies = ["akshare>=1.18.0", "pandas>=2.0", "numpy>=1.24"]
+
+[project.scripts]
+tdxq = "tdx_quant.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["tdx_quant*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+cache_dir = "/tmp/pytest_cache"
+addopts = "-p no:cacheprovider"

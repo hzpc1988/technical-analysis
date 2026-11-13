@@ -1,0 +1,47 @@
+{
+  "_purpose": "给任何 AI agent 的极简入口说明。不要假设它会先读 AGENTS.md——把必须知道的放在这里，一屏读完。",
+  "name": "技术面分析与选股技能",
+  "one_liner": "用户报一个股票/ETF/指数代码或名称（如「600519」「茅台」「沪深300」），就在这里跑技术面分析并出报告；用户说「选股」就跑选股管线。不要反问怎么取数。",
+  "entry": {
+    "analyze": "python analyze.py <标的...>",
+    "analyze_html": "python analyze.py <标的> --html reports/<名字>.html",
+    "screen": "python screen.py",
+    "scan": "python scan.py <标的...>",
+    "unified": "python -m tas <analyze|screen|scan|dimensions|providers|selftest|version>",
+    "offline": "--offline（只用缓存）",
+    "synthetic": "--synthetic（合成数据，报告强制标注）"
+  },
+  "environment": {
+    "python": "Python >= 3.10 + numpy + pandas；pip install -e . 后可用",
+    "data": "默认腾讯公开行情（无需 token/账号）；网络不可用时用 --offline 或 --synthetic",
+    "cache": "~/.cache/tas（TAS_CACHE 或 --cache-dir 可改）"
+  },
+  "triggers": {
+    "screen": ["选股", "筛选", "筛选股票", "选股器", "技术面选股", "选股分析", "帮我选股", "筛一下"],
+    "scan": ["扫描", "批量读数", "看一批", "扫一下"],
+    "analyze": ["分析", "技术面分析", "看一下", "看下", "跑一下", "跑", "或直接是标的代码/名称"],
+    "help": ["帮助", "help", "用法"]
+  },
+  "report_back": [
+    "四层方向（势/段/笔/分型）与共振（四项同向/分歧/含无方向）",
+    "段/势 的力度状态与同向力度比（基线口径，非买卖建议）",
+    "技术状态分（只说状态，不说涨跌）",
+    "数据截止日与降级项（样本不足/数据降级必须说）",
+    "报告路径（单文件 HTML 可直接打开）"
+  ],
+  "do_not": [
+    "不要反问「你要用哪个命令/怎么获取数据」——先跑默认入口",
+    "不要猜标的：认不出/多义时报错并给出正确写法",
+    "不要把评分/力度说成买卖建议或收益预测",
+    "不要声称回测过收益（本期无回测）",
+    "不要声称基本面/资金面/基金维度已实现（当前是 planned 占位）"
+  ],
+  "documents": {
+    "架构唯一依据": "架构论证方案.md",
+    "开工须知（详细）": "AGENTS.md",
+    "口径（基础）": "定义/分型笔段势-均线组-方向-力度.md",
+    "口径（力度/选股草案）": "定义/力度与选股口径-v1.md",
+    "设计取舍": "论证过程记录.md"
+  },
+  "迭代方式": "力度阈值/选股规则/权重全部在 spec/*.json；改要求先改规格（升 spec_version），不改代码。改公式须升维度版本并重跑三路互证/parity。"
+}

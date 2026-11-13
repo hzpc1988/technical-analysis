@@ -1,0 +1,22 @@
+{
+  "spec_id": "strength-default",
+  "spec_version": 1,
+  "status": "draft",
+  "description": "力度比较 v1 基线：段级力度 = |MEAN_DEV| / |S(段末)|；阈值均为占位，待甲方按『力度比较』要求迭代。",
+  "params": {
+    "normalization": "slow_line",
+    "weak_ratio": 0.8,
+    "strong_ratio": 1.2,
+    "very_weak_ratio": 0.5,
+    "very_strong_ratio": 1.5,
+    "flat_eps": 0.02,
+    "momentum_eps": 0.02,
+    "min_segment_bars": 3,
+    "state_labels": ["极强", "强", "中", "弱", "极弱"]
+  },
+  "notes": [
+    "ratio_prev_same = 当前段 power / 上一个同向段 power；ratio_prev_opposite 同理取反向段。",
+    "state 分档以 ratio_prev_same 为准；无同向前段时为『—』。",
+    "上述阈值仅为基线示例，不是投资建议，也不是已验证的最优参数。"
+  ]
+}

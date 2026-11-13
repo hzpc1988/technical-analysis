@@ -1,0 +1,72 @@
+{
+  "spec_id": "technical-baseline",
+  "spec_version": 1,
+  "status": "draft",
+  "description": "技术面基线选股（示例，待甲方按『选股要求』迭代）。当前只用技术面一个维度；基本面/基金/资金面为关闭状态，接口已预留。",
+  "universe": {
+    "path": "spec/universe/sample_cn.json"
+  },
+  "data": {
+    "start": "2018-01-01",
+    "adjust": "qfq",
+    "min_bars": 300,
+    "as_of": null
+  },
+  "dimensions": {
+    "technical": {
+      "enabled": true,
+      "spec": "spec/technical/default.json"
+    },
+    "fundamental": {
+      "enabled": false,
+      "spec": null
+    },
+    "fund": {
+      "enabled": false,
+      "spec": null
+    },
+    "capital": {
+      "enabled": false,
+      "spec": null
+    }
+  },
+  "filters": [
+    {
+      "id": "bars.min_bars",
+      "params": {
+        "min_bars": 300
+      }
+    },
+    {
+      "id": "bars.recency",
+      "params": {
+        "max_stale_days": 10
+      }
+    },
+    {
+      "id": "price.min",
+      "params": {
+        "min_price": 2.0
+      }
+    }
+  ],
+  "scoring": {
+    "policy": "weighted_dimension_score",
+    "dimension_weights": {
+      "technical": 1.0,
+      "fundamental": 0.0,
+      "fund": 0.0,
+      "capital": 0.0
+    },
+    "factor_weights": {},
+    "min_dimension_coverage": 0.5
+  },
+  "select": {
+    "top_n": 20,
+    "min_score": null
+  },
+  "notes": [
+    "这是可运行的基线示例，不是投资建议；规则/权重/阈值全部走本文件迭代，改规格不改代码。",
+    "以后接基本面/资金面：把对应 dimensions.<id>.enabled 置 true 并给权重即可，管线无需改代码。"
+  ]
+}
