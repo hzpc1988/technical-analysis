@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "chg-e953ce185659dc4e",
+  "ts": "2026-11-13T12:31:54",
+  "kind": "docs",
+  "scope": "versioning",
+  "note": "版本管理 V2 文档：R24-R26 决策记录、首车实测、质量证据与失败回滚说明",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "2fdc52a9da39c4aab69471f5d57342da5c5903c5035150d524b2022925d265de"
+    },
+    {
+      "path": "论证过程记录.md",
+      "status": "M",
+      "sha256": "cba59af7830800d536e22ae74514cf441a363abb2376e7fea626f8941f153f95"
+    },
+    {
+      "path": "架构论证方案.md",
+      "status": "M",
+      "sha256": "75122eae194037439207b85f89e27c4985d427290957ad1d0bb8fd5ecfed9224"
+    },
+    {
+      "path": "版本管理方案.md",
+      "status": "M",
+      "sha256": "53505e7141ae23d17908913074c2a47d9878f7e8d068ee77c1972a409b9c16a1"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 4,
+    "hash": "2d50b0414480ad79159c17060f8127523cdb8495c53915e7acef7a13e86d6292"
+  }
+}

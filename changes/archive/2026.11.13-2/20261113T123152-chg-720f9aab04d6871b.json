@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "chg-720f9aab04d6871b",
+  "ts": "2026-11-13T12:31:52",
+  "kind": "fix",
+  "scope": "versioning",
+  "note": "发布门禁失败自动回滚载体/规格/CHANGELOG（防半发布）；CHANGELOG 段间距修正；新增回滚回归测试",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/versionctl.py",
+      "status": "M",
+      "sha256": "0700867a5b13f2caa6e4b6069953e0b82fa59d3f698f1eb3e49bda335dcc5579"
+    },
+    {
+      "path": "tests/test_versionctl.py",
+      "status": "M",
+      "sha256": "bd885f21875b536600da54e35ecd290cbba2ea35696caee6634abfcadb7dde5f"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 3,
+    "hash": "350a75823d75b282390f5b73e0b0546a261e3c97270e564d51ed1df680fa8006"
+  }
+}

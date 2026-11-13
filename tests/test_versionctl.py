@@ -261,6 +261,34 @@ class TestRelease:
         assert (root / "VERSION").read_text(encoding="utf-8") == before
         assert len(v.load_ledger()) == 1  # 只有变更，没有发布
 
+    def test_gate_failure_rolls_back_carriers(self, tmp_path):
+        """门禁失败必须整体回滚载体/规格/CHANGELOG，不能留下“版本号已升但发布失败”的半成品。"""
+        root = _minimal_repo(tmp_path)
+        policy = json.loads((root / "versioning.json").read_text(encoding="utf-8"))
+        policy["release"]["require_gates"] = True
+        policy["release"]["gates"] = [
+            {"name": "always_fail", "cmd": ["{python}", "-c", "raise SystemExit(3)"], "timeout_s": 30}
+        ]
+        (root / "versioning.json").write_text(json.dumps(policy, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        v = Versioning(root)
+        _make_change_file(root)
+        v.change("feat", "会被门禁拦下", files=["tas/__init__.py"])
+        before_version = (root / "VERSION").read_text(encoding="utf-8")
+        before_changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+        with pytest.raises(VersioningError) as exc:
+            v.release()
+        assert "门禁未通过" in str(exc.value)
+        assert (root / "VERSION").read_text(encoding="utf-8") == before_version
+        assert 'SKILL_VERSION = "1.0.0"' in (root / "tas/version.py").read_text(encoding="utf-8")
+        assert (root / "CHANGELOG.md").read_text(encoding="utf-8") == before_changelog
+        assert not (root / "versioning" / "current.json").exists()
+        assert list((root / "changes").glob("*.json"))  # 片段未被归档，可重试
+        # 修好门禁后可以正常发布
+        policy["release"]["gates"] = []
+        (root / "versioning.json").write_text(json.dumps(policy, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        retried = Versioning(root).release(skip_gates=True)
+        assert retried["skill_version"] == "1.1.0"
+
 
 # ---------------------------------------------------------------------------
 # 校验 / 对比 / 恢复
@@ -351,6 +379,20 @@ class TestCarriersBaseline:
         data = v.carriers()
         assert data["tas/version.py"].startswith("SKILL_VERSION")
         assert v.check_carriers() == []
+
+    def test_bom_in_carrier_is_tolerated_and_removed(self, tmp_path):
+        """历史文件带 UTF-8 BOM 不应阻断发布；发布写回时统一去 BOM。"""
+        root = _minimal_repo(tmp_path)
+        skill = root / "SKILL.md"
+        skill.write_bytes(b"\xef\xbb\xbf" + skill.read_bytes())
+        v = Versioning(root)
+        assert v.check_carriers() == []
+        _make_change_file(root)
+        v.change("fix", "bom 容忍", files=["tas/__init__.py"])
+        result = v.release(skip_gates=True)
+        assert result["skill_version"] == "1.0.1"
+        assert not skill.read_bytes().startswith(b"\xef\xbb\xbf")
+        assert "version: 1.0.1" in skill.read_text(encoding="utf-8")
 
     def test_init_baseline(self, tmp_path):
         root = _minimal_repo(tmp_path)

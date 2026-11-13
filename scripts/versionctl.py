@@ -375,7 +375,7 @@ class Versioning:
         carriers = {}
         for item in cfg.get("carriers", []):
             path = self.root / item["path"]
-            text = path.read_text(encoding="utf-8")
+            text = path.read_text(encoding="utf-8-sig")
             match = re.search(item["pattern"], text, re.MULTILINE)
             carriers[item["path"]] = match.group(0) if match else None
         return carriers
@@ -388,7 +388,7 @@ class Versioning:
             if not path.exists():
                 problems.append(f"版本载体不存在：{item['path']}")
                 continue
-            text = path.read_text(encoding="utf-8")
+            text = path.read_text(encoding="utf-8-sig")
             match = re.search(item["pattern"], text, re.MULTILINE)
             if not match:
                 problems.append(f"版本载体未命中：{item['path']}")
@@ -399,22 +399,30 @@ class Versioning:
         return problems
 
     def set_skill_version(self, version: str) -> None:
+        """更新全部 skill 版本载体。
+
+        **先校验再写**：任何一处锚点匹配失败都直接报错，不留下“部分载体已升”的半成品；
+        读取用 utf-8-sig（容忍历史文件带 BOM），写出统一为无 BOM UTF-8。
+        """
         parse_semver(version)
-        write_text_atomic(self.version_file, version + "\n")
+        updates = []
         for item in self.policy["skill"].get("carriers", []):
             path = self.root / item["path"]
-            text = path.read_text(encoding="utf-8")
+            text = path.read_text(encoding="utf-8-sig")
             flags = re.MULTILINE if "M" in item.get("flags", "") else 0
             replacement = item["replace"].format(version=version)
             new_text, count = re.subn(item["pattern"], replacement, text, count=1, flags=flags)
             if count == 0:
-                raise VersioningError(f"升版本失败：{item['path']} 未匹配到版本锚点")
+                raise VersioningError(f"升版本失败：{item['path']} 未匹配到版本锚点（先检查文件是否被外部改过）")
+            updates.append((path, new_text))
+        write_text_atomic(self.version_file, version + "\n")
+        for path, new_text in updates:
             write_text_atomic(path, new_text)
 
     def set_contract_version(self, value: int) -> None:
         cfg = self.policy.get("contract", {})
         path = self.root / cfg.get("file", "tas/version.py")
-        text = path.read_text(encoding="utf-8")
+        text = path.read_text(encoding="utf-8-sig")
         new_text, count = re.subn(cfg.get("pattern", r"CONTRACT_VERSION\s*=\s*(\d+)"), f"CONTRACT_VERSION = {int(value)}", text, count=1)
         if count == 0:
             raise VersioningError("升契约版本失败：找不到 CONTRACT_VERSION")
@@ -530,6 +538,26 @@ class Versioning:
         finally:
             self.release_lock()
 
+    # -- 发布回滚辅助 ------------------------------------------------------
+    @staticmethod
+    def _snapshot_paths(paths: Iterable[Path]) -> Dict[str, Optional[bytes]]:
+        """发布前备份会被修改的载体/规格/CHANGELOG；门禁失败时原样恢复。"""
+        snapshot: Dict[str, Optional[bytes]] = {}
+        for path in paths:
+            snapshot[str(path)] = path.read_bytes() if path.exists() else None
+        return snapshot
+
+    @staticmethod
+    def _restore_paths(snapshot: Dict[str, Optional[bytes]]) -> None:
+        for name, data in snapshot.items():
+            path = Path(name)
+            if data is None:
+                if path.exists():
+                    path.unlink()
+                continue
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+
     # -- 发布 --------------------------------------------------------------
     def next_train_id(self) -> str:
         prefix = today_compact()
@@ -601,6 +629,13 @@ class Versioning:
                 return {"ok": True, "dry_run": True, "plan": plan}
 
             # 2) 更新版本载体（发布是唯一升版本入口）
+            #    先备份会被改动的文件：门禁失败时整体恢复，避免“版本号已升但发布失败”的半成品。
+            mutation_paths = (
+                [self.version_file, self.contract_file, self.root / "CHANGELOG.md"]
+                + [self.root / item["path"] for item in self.policy["skill"].get("carriers", [])]
+                + sorted((self.root / "spec").rglob("*.json"))
+            )
+            rollback_snapshot = self._snapshot_paths(mutation_paths)
             self.set_skill_version(next_skill)
             if next_contract != current_contract:
                 self.set_contract_version(next_contract)
@@ -646,11 +681,20 @@ class Versioning:
             # 5) 门禁
             gates: List[dict] = []
             if not skip_gates and release_cfg.get("require_gates", True):
-                for gate in release_cfg.get("gates", []):
-                    gates.append(self._run_gate(gate))
-                failed = [gate for gate in gates if not gate["ok"]]
-                if failed and not force:
-                    raise VersioningError("发布门禁未通过：" + "; ".join(f"{g['name']}(rc={g['returncode']})" for g in failed))
+                try:
+                    for gate in release_cfg.get("gates", []):
+                        gates.append(self._run_gate(gate))
+                    failed = [gate for gate in gates if not gate["ok"]]
+                    if failed and not force:
+                        raise VersioningError("发布门禁未通过：" + "; ".join(f"{g['name']}(rc={g['returncode']})" for g in failed))
+                except VersioningError:
+                    # 回滚到发布前状态：不留下“版本号已升、发布未成功”的半成品
+                    self._restore_paths(rollback_snapshot)
+                    try:
+                        self.rebuild_manifest()
+                    except Exception:  # noqa: BLE001 - 回滚后的 manifest 重建失败不掩盖原始错误
+                        pass
+                    raise
             # 5) 生成发布清单
             previous = read_json(self.current_path, {}) or {}
             manifest = {
@@ -789,7 +833,7 @@ class Versioning:
         if index == -1:
             new_text = text.rstrip() + "\n\n" + "\n".join(section).rstrip() + "\n"
         else:
-            new_text = text[:index + 1] + "\n" + "\n".join(section).rstrip() + "\n" + text[index + 1:]
+            new_text = text[:index + 1] + "\n\n" + "\n".join(section).rstrip() + "\n\n" + text[index + 1:]
         write_text_atomic(path, new_text)
 
     def compress_old_notes(self, keep: int) -> List[str]:
