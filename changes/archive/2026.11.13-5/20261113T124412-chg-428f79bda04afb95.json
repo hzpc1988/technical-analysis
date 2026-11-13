@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "chg-428f79bda04afb95",
+  "ts": "2026-11-13T12:44:12",
+  "kind": "docs",
+  "scope": "versioning",
+  "note": "交付说明：版本管理证据改为非自指表述（避免每次发布后过期）",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "00933482e39e3cda884bc076f72710de5ca7bd01bc221c6dcc7721b7d97ee5d8"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 10,
+    "hash": "95e4687df85049c61c30ef07b2555f7ec2300138150e7a34d3a0e4d72c71dfc7"
+  }
+}
