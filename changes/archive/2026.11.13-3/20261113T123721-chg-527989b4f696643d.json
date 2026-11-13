@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "chg-527989b4f696643d",
+  "ts": "2026-11-13T12:37:21",
+  "kind": "docs",
+  "scope": "versioning",
+  "note": "版本管理收尾：CHANGELOG 段间距归一、交付说明去除过期版本引用（文档车）",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "status": "M",
+      "sha256": "3a53b184273c9c33ed574b58d7de08e393b97af6a5661e348b34f621fece3dee"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "75393f2f64b7fe553ac06ed539271e0f09a39cd388442ad17f30c71148cd1a8d"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 6,
+    "hash": "65ba5f4ac300145df09d43b0e97f84a433322875ad9789d488f4e6f191e825f2"
+  }
+}
