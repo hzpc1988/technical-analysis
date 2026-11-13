@@ -594,6 +594,71 @@ class Versioning:
         force: bool = False,
         no_git: bool = False,
     ) -> dict:
+        """发布 = 唯一升版本入口；**任何一步失败都整体回滚**，不留下半发布状态。
+
+        与 ``_release_impl`` 分工：本方法负责“事务边界”（快照 / 回滚 / 清理半成品），
+        内层负责具体发布流程。门禁失败、磁盘错误、异常退出都走同一条回滚路径，
+        这样 ``scripts/auto_release.py`` 只需捕获异常并发通知，状态始终一致。
+        """
+        # 事务快照：版本载体 / 规格 / CHANGELOG / 账本 / current / 完整性清单
+        mutation_paths = (
+            [self.version_file, self.contract_file, self.root / "CHANGELOG.md",
+             self.ledger_path, self.current_path, self.root / "manifest.json"]
+            + [self.root / item["path"] for item in self.policy["skill"].get("carriers", [])]
+            + sorted((self.root / "spec").rglob("*.json"))
+        )
+        snapshot = self._snapshot_paths(mutation_paths)
+        before_dirs = set()
+        if self.releases_dir.exists():
+            before_dirs = {p.name for p in self.releases_dir.iterdir() if p.is_dir() and not p.name.startswith(".")}
+        before_fragments = {p.name for p in self.changes_dir.glob("*.json")} if self.changes_dir.exists() else set()
+        before_archive = {p.name for p in self.changes_archive_dir.iterdir() if p.is_dir()} if self.changes_archive_dir.exists() else set()
+        try:
+            return self._release_impl(
+                bump=bump, note=note, train_id=train_id, dry_run=dry_run,
+                skip_gates=skip_gates, force=force, no_git=no_git,
+            )
+        except BaseException:
+            # 1) 恢复所有会被改写的文件（载体/规格/CHANGELOG/账本/current/manifest）
+            self._restore_paths(snapshot)
+            # 2) 把本次归档的变更片段搬回 changes/（片段是未发布事实，必须保留）
+            if self.changes_archive_dir.exists():
+                for archive in list(self.changes_archive_dir.iterdir()):
+                    if not archive.is_dir() or archive.name in before_archive:
+                        continue
+                    for fragment in sorted(archive.glob("*.json")):
+                        target = self.changes_dir / fragment.name
+                        if not target.exists():
+                            shutil.move(str(fragment), str(target))
+                    try:
+                        archive.rmdir()
+                    except OSError:
+                        pass
+            # 3) 删除本次可能创建或写了一半的发布目录与 .partial
+            if self.releases_dir.exists():
+                for path in list(self.releases_dir.iterdir()):
+                    if not path.is_dir():
+                        continue
+                    if path.name.startswith(".") or path.name not in before_dirs:
+                        shutil.rmtree(path, ignore_errors=True)
+            # 4) 重建完整性清单（失败不掩盖原始异常）
+            try:
+                self.rebuild_manifest()
+            except Exception:  # noqa: BLE001
+                pass
+            raise
+
+    def _release_impl(
+        self,
+        *,
+        bump: str = "auto",
+        note: str = "",
+        train_id: Optional[str] = None,
+        dry_run: bool = False,
+        skip_gates: bool = False,
+        force: bool = False,
+        no_git: bool = False,
+    ) -> dict:
         self.acquire_lock()
         try:
             changes = self.pending_changes()

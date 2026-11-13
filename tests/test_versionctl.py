@@ -250,6 +250,38 @@ class TestRelease:
         assert first.rsplit("-", 1)[0] == second.rsplit("-", 1)[0]
         assert int(second.rsplit("-", 1)[1]) == int(first.rsplit("-", 1)[1]) + 1
 
+    def test_unexpected_failure_rolls_back_whole_release(self, tmp_path, monkeypatch):
+        """发布过程中任何一步异常都整体回滚（不留半发布：版本/账本/current/发布目录）。"""
+        root = _minimal_repo(tmp_path)
+        v = Versioning(root)
+        _make_change_file(root)
+        v.change("feat", "会中途失败", files=["tas/__init__.py"])
+        before_version = (root / "VERSION").read_text(encoding="utf-8")
+        before_changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+        before_ledger = (root / "versioning" / "ledger.jsonl").read_text(encoding="utf-8")
+        original = v.append_ledger
+
+        def boom(entry):
+            if entry.get("type") == "release":
+                raise RuntimeError("模拟磁盘写入失败")
+            return original(entry)
+
+        monkeypatch.setattr(v, "append_ledger", boom)
+        with pytest.raises(RuntimeError):
+            v.release(skip_gates=True)
+        assert (root / "VERSION").read_text(encoding="utf-8") == before_version
+        assert (root / "CHANGELOG.md").read_text(encoding="utf-8") == before_changelog
+        assert (root / "versioning" / "ledger.jsonl").read_text(encoding="utf-8") == before_ledger
+        assert not (root / "versioning" / "current.json").exists()
+        if (root / "versioning" / "releases").exists():
+            assert not [p for p in (root / "versioning" / "releases").iterdir() if p.is_dir() and not p.name.startswith(".")]
+        # 片段保留，修好后可以重试
+        assert list((root / "changes").glob("*.json"))
+        # 修好后（去掉故障注入）可正常发布
+        monkeypatch.undo()
+        retried = Versioning(root).release(skip_gates=True)
+        assert retried["skill_version"] == "1.1.0"
+
     def test_changelog_formatting_stable(self, tmp_path):
         """多次发布后 CHANGELOG 不能出现连续空行/段间粘连（历史踩过）。"""
         root = _minimal_repo(tmp_path)

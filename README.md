@@ -123,6 +123,8 @@ python scripts/versionctl.py restore <train> --to <目录>
 - **内容寻址**：发布清单 + `versioning/objects/`（同内容只存一份）+ `restore` 原子恢复；
 - **并行安全**：一变更一文件（`changes/`），发布时单写者聚合；账本是哈希链，篡改可检测；
 - **无 git 也能用**；有 git（系统 git 或纯 Python dulwich）时自动 commit + tag；
+- **自动化**：`python scripts/auto_release.py` 定时发车（每天 12:00/18:00，可配），
+  失败自动回滚 + 告警文件/console/webhook 通知；`--install-task` 一键注册计划任务，`--status` 看状态；
 - 详细设计、与 iia/analysis-engine 的对照、迁移方案见 [`版本管理方案.md`](版本管理方案.md)。
 
 ## 七、测试

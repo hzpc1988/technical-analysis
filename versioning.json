@@ -101,6 +101,25 @@
     "notes_keep_uncompressed": 20,
     "archive_changes": true
   },
+  "automation": {
+    "auto_release": {
+      "enabled": true,
+      "schedule": ["12:00", "18:00"],
+      "min_pending_changes": 1,
+      "min_interval_minutes": 240,
+      "dry_run": false,
+      "note": "由 scripts/auto_release.py 执行；定时任务只是触发器，是否发车由本配置与待发布片段决定"
+    },
+    "notify": {
+      "channels": ["alert_file", "console", "webhook"],
+      "alert_file": "versioning/alerts/latest.json",
+      "alert_history": "versioning/alerts/history.jsonl",
+      "webhook_url_env": "TAS_RELEASE_WEBHOOK",
+      "webhook_timeout_s": 10,
+      "notify_on_success": true,
+      "note": "webhook 地址只从环境变量读，不写进仓库；未设置时自动跳过该通道"
+    }
+  },
   "ledger": {
     "path": "versioning/ledger.jsonl",
     "hash_chain": true

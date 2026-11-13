@@ -19,3 +19,7 @@ venv/
 # versionctl 状态（对象库/发布清单入库；锁文件不入库）
 versioning/.lock
 versioning/**/.partial/
+
+# 自动化运行状态（告警/任务登记不入库）
+versioning/alerts/
+versioning/automation/

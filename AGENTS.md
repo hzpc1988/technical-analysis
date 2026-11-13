@@ -136,14 +136,24 @@ skill/contract/spec 版本并同步全部载体。详见 §七 与 `版本管理
 账本：    python scripts/versionctl.py log -n 30
 ```
 
+**自动化（V1.2 起）**：
+
+```text
+定时发车：python scripts/auto_release.py          # 定时任务到点执行；按配置决策
+看会不会发：python scripts/auto_release.py --dry-run
+看状态：  python scripts/auto_release.py --status
+装任务：  python scripts/auto_release.py --install-task   # 每天 12:00/18:00（可配）
+失败时：自动回滚 + 告警文件 + console + 可选 webhook（环境变量 TAS_RELEASE_WEBHOOK）
+```
+
 **纪律**：
 
 1. **不许手工改版本号**（`VERSION` / `tas/version.py` / `pyproject.toml` / `SKILL.md`）；
-   版本只由 `release` 写；
+   版本只由 `release` 或 `auto_release` 写；
 2. 一次改动一个片段，别攒；片段是并行 AI 的“无冲突记录面”；
 3. 发布必须过门禁（tests + integrity）；正式发布不许 `--skip-gates`；
 4. 不要手改 `versioning/**`、`changes/**` 已归档内容——`verify` 会发现；
-5. 详细机制/迁移/对照见 `版本管理方案.md`。
+5. 详细机制/迁移/对照见 `版本管理方案.md`（§十一 自动化）。
 
 ---
 

@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "chg-9236055acf897702",
+  "ts": "2026-11-13T14:10:41",
+  "kind": "feat",
+  "scope": "versioning",
+  "note": "自动化层：定时自动发车（auto_release/任务安装）+ 发布全程事务回滚 + 失败告警/可选 webhook 通知",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "scripts/auto_release.py",
+      "status": "M",
+      "sha256": "10e52382c27440e356a19a5e3dbc0a8c778c38eddaddde8cb862bd25a958711c"
+    },
+    {
+      "path": "scripts/versionctl.py",
+      "status": "M",
+      "sha256": "2e809927d6b270fcff6052ea353a8ab1a7391d766f217d75076a66d7992812ea"
+    },
+    {
+      "path": "versioning.json",
+      "status": "M",
+      "sha256": "1b67354d81b7742c34716bdd3b21485e07fcebe958595fa87233bff6709a7966"
+    },
+    {
+      "path": "tests/test_auto_release.py",
+      "status": "M",
+      "sha256": "5d61be6fa9dd85e9062e3ee620df74416d366aaa14c8a10d13cb9ee170be737d"
+    },
+    {
+      "path": "tests/test_versionctl.py",
+      "status": "M",
+      "sha256": "9161d964157592660a5f339d516230e15fa7bae3921407c9671495945de65280"
+    },
+    {
+      "path": ".gitignore",
+      "status": "M",
+      "sha256": "d2fd7a6fcff3b123fe762ca1e1229f643f717c95b0e1308caa5f455cbb0be0b3"
+    },
+    {
+      "path": "版本管理方案.md",
+      "status": "M",
+      "sha256": "60d3db93784b0df40ebc47cb65ced83fe965f2d577a8c2885a0644ffd2965de7"
+    },
+    {
+      "path": "论证过程记录.md",
+      "status": "M",
+      "sha256": "d06b5f659a713762dc887fd930c0375509055a44ba921709c324573a4c8599b3"
+    },
+    {
+      "path": "架构论证方案.md",
+      "status": "M",
+      "sha256": "69ee493cca934d589da9665ca58bdf30692690cf709262aeb004847a308abe02"
+    },
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "b8ef0a211d225e06708eae5e4e18c0742f4ef008243496c340eaa36963718e6a"
+    },
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "24809633d13d15cd6a1e0f3e0a68d3b0b3bc497f41ad5c9df72476c39c221ff9"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "a8de006b2ed826032f9d501e17a2a4dbd0ff0fc54bb384d3bca82ae3462e6da0"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "89d4ccef1a3e1e1919c2b1d33dd3ce92f7b08329f099ec8999c2d927f6b63680"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 12,
+    "hash": "ac4df95c9326e80fdd09b082bdf661bbf5c0ffbe48cb2fde1097e80c77a1ee10"
+  }
+}
