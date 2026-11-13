@@ -250,6 +250,19 @@ class TestRelease:
         assert first.rsplit("-", 1)[0] == second.rsplit("-", 1)[0]
         assert int(second.rsplit("-", 1)[1]) == int(first.rsplit("-", 1)[1]) + 1
 
+    def test_changelog_formatting_stable(self, tmp_path):
+        """多次发布后 CHANGELOG 不能出现连续空行/段间粘连（历史踩过）。"""
+        root = _minimal_repo(tmp_path)
+        v = Versioning(root)
+        for index in range(2):
+            _make_change_file(root)
+            v.change("fix", f"第 {index + 1} 次", files=["tas/__init__.py"])
+            v.release(skip_gates=True)
+        text = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+        assert text.startswith("# CHANGELOG\n\n## ")
+        assert "\n\n\n" not in text
+        assert text.count("\n## ") >= 2
+
     def test_release_dry_run_does_not_touch_files(self, tmp_path):
         root = _minimal_repo(tmp_path)
         v = Versioning(root)

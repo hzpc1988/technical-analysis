@@ -1,0 +1,2 @@
+93e19012d8e44bf1efaff04d448fdf6d488fb25aa3feb7595690dd1cba2ead32  manifest.json
+1f40d4d20d28f3860697bedea185f4fbd29d7f7aab75394edd1662453eb623ea  notes.md

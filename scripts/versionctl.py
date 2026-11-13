@@ -830,10 +830,13 @@ class Versioning:
             section.append("")
         marker = "\n## "
         index = text.find("\n## ")
+        section_text = "\n".join(section).rstrip()
         if index == -1:
-            new_text = text.rstrip() + "\n\n" + "\n".join(section).rstrip() + "\n"
+            new_text = text.rstrip() + "\n\n" + section_text + "\n"
         else:
-            new_text = text[:index + 1] + "\n\n" + "\n".join(section).rstrip() + "\n\n" + text[index + 1:]
+            before = text[:index].rstrip()
+            after = text[index + 1:].lstrip("\n")
+            new_text = before + "\n\n" + section_text + "\n\n" + after
         write_text_atomic(path, new_text)
 
     def compress_old_notes(self, keep: int) -> List[str]:
