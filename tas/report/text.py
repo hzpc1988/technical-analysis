@@ -93,9 +93,9 @@ def render_text(candidate: Any) -> str:
 
     # 综合分 / 排名：只在选股结果里展示（单标的分析不展示评分）
     score = _get(candidate, "score")
-    if _num_or_none(score) is not None:
-        rank = _get(candidate, "rank")
-        rank_text = f"第 {fmt_int(rank)} 名" if _num_or_none(rank) is not None else DASH
+    rank = _get(candidate, "rank")
+    if _num_or_none(score) is not None and _num_or_none(rank) is not None:
+        rank_text = f"第 {fmt_int(rank)} 名"
         lines.append(_line("综合分", f"{fmt_num(score)}  排名 {rank_text}"))
 
     # 四层方向

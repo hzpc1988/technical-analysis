@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "chg-914a679c1430e22c",
+  "ts": "2026-11-13T16:39:54",
+  "kind": "fix",
+  "scope": "report",
+  "note": "单标的分析彻底不展示自造评分（按 rank 判定，仅选股结果展示）；测试同步",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "tas/report/text.py",
+      "status": "M",
+      "sha256": "f78c541a28b33f73cf3a11d2b0623c19d0fb34aa5fc27db0f5bc2723ed551c33"
+    },
+    {
+      "path": "tas/report/sections.py",
+      "status": "M",
+      "sha256": "1601b486c8787321dc62ca1386aaea9fcdc57a821e5b6ee92ffe2d098950a05c"
+    },
+    {
+      "path": "tas/report/API.md",
+      "status": "M",
+      "sha256": "61c2651964b534fcc2c0bfca773de0dbabdcb3c27093317472841a573734bdea"
+    },
+    {
+      "path": "tests/test_report_text.py",
+      "status": "M",
+      "sha256": "23dd15223669b89fb782d8722a0363ba3a64c71c910b08891a44501f23102672"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 28,
+    "hash": "c4429c602b54e3a0123bd60fe60157082d8bc0503399764805b7b2c3d0773634"
+  }
+}

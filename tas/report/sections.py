@@ -504,8 +504,8 @@ class VerdictSection(SectionRenderer):
         if with_shi is None:
             with_shi = _get(alignment, "with_shi")
         rows: List[List[Any]] = []
-        # 评分/排名只在选股结果（candidate 已评分）里展示；单标的分析不展示自造评分
-        if score is not None:
+        # 评分/排名只在选股结果（已排名）里展示；单标的分析不展示自造评分
+        if score is not None and rank is not None:
             rows.append(["综合分", fmt_num(score)])
         if rank is not None:
             rows.append(["排名", f"第 {fmt_int(rank)} 名"])

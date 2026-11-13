@@ -1,9 +1,9 @@
 {
   "manifest_version": 1,
-  "skill_version": "1.5.0",
+  "skill_version": "1.5.1",
   "contract_version": 1,
   "file_count": 133,
-  "generated_at": "2026-11-13T16:34:29",
+  "generated_at": "2026-11-13T16:40:00",
   "files": {
     ".ta-skill.json": {
       "sha256": "1ced062ce27b31ba8844e98ce1dd88af1cfbe7176df96986c7cef92eae41d8c5",
@@ -14,15 +14,15 @@
       "size": 11343
     },
     "CHANGELOG.md": {
-      "sha256": "0791b07fb82b663cbbad729b4d7369cfd6ed7f43f7b70deb30d5dea7db4411e2",
-      "size": 8063
+      "sha256": "a1742df71f791c93d6e10111e2aac6ecd66aaff37a356327f7a5568cc5987645",
+      "size": 8273
     },
     "README.md": {
       "sha256": "694785708438d5e629a6d803706acb5941c2d08359b1c298ea37c605382afafa",
       "size": 9354
     },
     "SKILL.md": {
-      "sha256": "d286e2168a608119d6216060ee35cdb9ea0f90dca3d86cd5df393e4ee79486c4",
+      "sha256": "e3fa9daa79950ebcf0f92e089619be4fdfb660f8b4d8d1a2125898707b1ac4d1",
       "size": 10286
     },
     "analyze.py": {
@@ -30,7 +30,7 @@
       "size": 384
     },
     "pyproject.toml": {
-      "sha256": "8fd823e8059f8a747ee79c5db197aace67494735c1f5fa757534109fbd8e4866",
+      "sha256": "05f68986585e38215c09ba588b0bcb74e065532f0252be6c8a49af475c7709e2",
       "size": 839
     },
     "scan.py": {
@@ -298,12 +298,12 @@
       "size": 29998
     },
     "tas/report/sections.py": {
-      "sha256": "7fc19e3a30c62d65f548de23af66738dbd8c94459f66195f51b415ce56944d02",
-      "size": 47295
+      "sha256": "1601b486c8787321dc62ca1386aaea9fcdc57a821e5b6ee92ffe2d098950a05c",
+      "size": 47306
     },
     "tas/report/text.py": {
-      "sha256": "ad425a8cef789282b36c89e7069a2c687a757d13dcc234d8bbc4ca9ed968c03d",
-      "size": 9322
+      "sha256": "f78c541a28b33f73cf3a11d2b0623c19d0fb34aa5fc27db0f5bc2723ed551c33",
+      "size": 9309
     },
     "tas/screening/API.md": {
       "sha256": "18b9cc39341a1582e7209791fd79a3d02059afd5fa99bbb1190a8aa51cb9b6f9",
@@ -354,7 +354,7 @@
       "size": 3046
     },
     "tas/version.py": {
-      "sha256": "e49f2ce7fafbacf9e341f2941ee08bb4fbeda27c580fa8a44b0bcb4a70598c75",
+      "sha256": "5909a496fbed4a2203b0b63f7bd587426ea9e75252fa7c1d43258b5d58c74d66",
       "size": 706
     },
     "tests/conftest.py": {
@@ -514,7 +514,7 @@
       "size": 5525
     },
     "交付说明.md": {
-      "sha256": "3fc876850bd1a996da3810c3820ec408ff12de14eeb5b4dafd1d7d85a2adb6c0",
+      "sha256": "06a609bfe3981b716593f1320e75a8abf4cc24fd581de468a8dcfd4672218690",
       "size": 12872
     },
     "定义/分型笔段势-均线组-方向-力度.md": {
