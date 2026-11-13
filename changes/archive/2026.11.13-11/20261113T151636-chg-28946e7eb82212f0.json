@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "id": "chg-28946e7eb82212f0",
+  "ts": "2026-11-13T15:16:36",
+  "kind": "docs",
+  "scope": "automation",
+  "note": "明确任务收尾的可执行定义：4条判据+收尾固定动作+例外；写入 AGENTS/SKILL/方案",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "a8143165359c65170401d788d30040abd7a28b1f4b5bdb51a24cc442f008a192"
+    },
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "bca36374b6e1c60d512d8170a608043781a3cb0eb3bbaf974098ed6b32f4de10"
+    },
+    {
+      "path": "版本管理方案.md",
+      "status": "M",
+      "sha256": "30c7a0ac58556e7f49cc8b64246e6ce168ae0428b63cccd70f2545e7db3577b6"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 22,
+    "hash": "ef27a028667677962f9a5ed77ab94c7e4b2dbbd3129f5c8d45d183d66b9937a8"
+  }
+}

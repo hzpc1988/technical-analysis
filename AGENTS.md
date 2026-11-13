@@ -147,6 +147,23 @@ skill/contract/spec 版本并同步全部载体。详见 §七 与 `版本管理
 失败时：自动回滚 + 告警文件 + console + 可选 webhook（环境变量 TAS_RELEASE_WEBHOOK）
 ```
 
+**什么算“一次任务收尾”（必须同时满足 4 条）**：
+
+1. 用户本次请求的目标已完成（功能/修复/文档/分析）；
+2. 自测已过（相关测试，或至少 `versionctl verify`）；
+3. 没有“改到一半”的中间态（文件已保存、临时文件已清理）；
+4. 即将向用户汇报 / 交给下一环节。
+
+**收尾固定动作（AI 必须执行，用户说“先别发”除外）**：
+
+```text
+python scripts/versionctl.py verify
+python scripts/auto_release.py --task-end     # 有改动就升一版；无改动自动跳过
+```
+
+> 不执行会怎样：工作区仍是新代码，但对外/交接仍是旧版本——`status` 会显示“未发布文件差异”，
+> 下次任务收尾必须补发。忘记时可选定时任务兜底（`--install-task` / `--watch` 二期）。
+
 **纪律**：
 
 1. **不许手工改版本号**（`VERSION` / `tas/version.py` / `pyproject.toml` / `SKILL.md`）；
