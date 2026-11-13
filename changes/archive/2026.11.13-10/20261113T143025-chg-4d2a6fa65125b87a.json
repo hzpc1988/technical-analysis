@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "chg-4d2a6fa65125b87a",
+  "ts": "2026-11-13T14:30:25",
+  "kind": "docs",
+  "scope": "automation",
+  "note": "自动化实测记录：task_end 在最小间隔内仍立即发车（v1.3.0→v1.3.1）",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "版本管理方案.md",
+      "status": "M",
+      "sha256": "776f7b00ebe146ca0a24aa3fec7b75f48a07b0bf3b12bd830f02d676c4a3008d"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 20,
+    "hash": "dc7b7b5ff28127a55b3fb0429a8518af5ad9671ac5a22d2e82405cb357eca43b"
+  }
+}
