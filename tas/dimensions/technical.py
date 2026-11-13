@@ -1,12 +1,13 @@
-"""技术面维度：分型 / 笔 / 段 / 势 · 均线组 · 方向 · 力度 · 底背离。
+"""技术面维度：分型 / 笔 / 段 / 势 · 均线组 · 方向 · 力度 · 背离（v2，双向）。
 
 本维度把计算内核（``tas.engine``）的纯数值结果，按**契约**装配成
-``DimensionResult``：四层读数、四层力度、最近 8 类区间、底背离（甲方公式复刻）、
+``DimensionResult``：四层读数、四层力度、最近 8 类区间、背离 v2（甲方公式基准）、
 因子、信号、证据。
 
 **范围纪律**：技术面主输出只到 分型/笔/段/势·均线组·方向·力度·背离；
 评分/选股是早期示例（待甲方选股要求后重做或删除），不作为交付口径。
-背离只做甲方给的底背离公式，不自造顶背离。
+背离以甲方公式为基准，实现做补偿求和/NaN 掩码/O(n) 窗口/双向/事件质量标记；
+顶背离为镜像扩展，明确标注非原式。
 
 扩展方式：以后加“力度比较 v2 / 背离新档”优先按甲方公式补 `tas/engine/divergence.py`；
 只有出现**新的计算口径**时才改 ``tas/engine``，并同步升 ``version`` 与口径文档。
@@ -125,7 +126,7 @@ class TechnicalDimension(AnalysisDimension):
     display_name = "技术面"
     version = "1.1.0"
     status = "available"
-    description = "分型/笔/段/势（9 组均线组、3 组同周期四层）× 方向 × 离差 × 力度 × 底背离（甲方公式复刻）。"
+    description = "分型/笔/段/势（9 组均线组、3 组同周期四层）× 方向 × 离差 × 力度 × 背离（甲方公式基准，双向）。"
     required_capabilities = (Capability.BARS,)
     report_sections = (
         "technical.summary",
@@ -277,10 +278,12 @@ class TechnicalDimension(AnalysisDimension):
             )
         evidence.append(f"四层共振：{resonance}；与势同向 {alignment}/4")
         dbl_active = list((divergence_raw or {}).get("active") or [])
-        dbl_text = "、".join(dbl_active) if dbl_active else "无"
-        evidence.append(
-            f"底背离（甲方公式复刻）：{dbl_text}；五档 = 1N/2N/4N/8N/16N（子层/父层 = 1/4、2/8、4/16、8/32、16/64）"
-        )
+        levels_div = (divergence_raw or {}).get("levels") or {}
+        bottom = [name for name, item in levels_div.items() if item.get("direction") == "bottom" and item.get("active")]
+        top = [name for name, item in levels_div.items() if item.get("direction") == "top" and item.get("active")]
+        bottom_text = "、".join(bottom) if bottom else "无"
+        top_text = "、".join(top) if top else "无"
+        evidence.append(f"背离：底背离 {bottom_text}；顶背离 {top_text}（甲方公式 + 镜像对称扩展，五档/方向）")
 
         # 7) 装配读数（报告层契约，见 tas/report/API.md §4）
         payload = {

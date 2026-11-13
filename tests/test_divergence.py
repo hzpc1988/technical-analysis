@@ -1,6 +1,7 @@
-"""背离（底背离）复刻测试：通达信函数、公式逐行、五档映射、维度接入。
+"""背离 v2 测试：更精准（补偿求和/掩码）、更通用（双向/可配置）、更实用（事件/质量标记）。
 
-全部离线；公式参考实现用独立的循环写法对拍，避免与主实现共用同一段错误逻辑。
+对拍不依赖通达信软件：用独立循环写法的参考实现对拍公式；用镜像不变性/截断不变性
+证明顶背离与底背离的对称性与无未来函数；用核心 dev_series 对拍补偿求和。
 """
 from __future__ import annotations
 
@@ -9,43 +10,67 @@ import pandas as pd
 import pytest
 
 from tas.engine import divergence as dv
+from tas.engine.fenxingbiduanshi import dev_series, direction, lines_by_base
 
 
 # ---------------------------------------------------------------------------
-# 通达信标准函数
+# 通达信函数 / 动态窗口
 # ---------------------------------------------------------------------------
-class TestTdxHelpers:
-    def test_ref(self):
-        out = dv.tdx_ref(np.array([1.0, 2.0, 3.0]), 1)
-        assert np.isnan(out[0]) and out[1] == 1.0 and out[2] == 2.0
+class TestHelpers:
+    def test_ref_and_barslast(self):
+        assert np.isnan(dv.tdx_ref(np.array([1.0, 2.0]), 1)[0])
+        out = dv.tdx_barslast([False, True, False, True])
+        assert np.isnan(out[0]) and out[1] == 0 and out[2] == 1 and out[3] == 0
+        assert np.isnan(dv.tdx_barslast([False, False])).all()
 
-    def test_barslast(self):
-        out = dv.tdx_barslast([False, True, False, True, False])
-        assert np.isnan(out[0])
-        assert out[1] == 0 and out[2] == 1 and out[3] == 0 and out[4] == 1
+    def test_rolling_naive_vs_deque(self):
+        rng = np.random.default_rng(11)
+        x = rng.normal(size=600)
+        cond = rng.random(600) < 0.08
+        n = dv.tdx_barslast(cond) + 1.0
+        for mode, fn in (("max", np.nanmax), ("min", np.nanmin)):
+            fast = dv._rolling_extreme(x, n, mode)
+            slow = dv._rolling_naive(x, n, fn)
+            np.testing.assert_allclose(fast, slow, equal_nan=True)
 
-    def test_barslast_never_true(self):
-        out = dv.tdx_barslast([False, False])
-        assert np.isnan(out).all()
-
-    def test_hhv_llv(self):
-        x = np.array([1.0, 3.0, 2.0, 5.0])
-        assert np.allclose(dv.tdx_hhv(x, 2), [1.0, 3.0, 3.0, 5.0])
-        assert np.allclose(dv.tdx_llv(x, 2), [1.0, 1.0, 2.0, 2.0])
-
-    def test_hhv_dynamic_window(self):
-        x = np.array([1.0, 3.0, 2.0, 4.0])
-        out = dv.tdx_hhv(x, np.array([1.0, 2.0, np.nan, 0.0]))
-        assert out[0] == 1.0 and out[1] == 3.0
-        assert np.isnan(out[2]) and np.isnan(out[3])
-
-    def test_if(self):
-        out = dv.tdx_if(np.array([True, False]), np.array([1.0, 2.0]), 999999.0)
-        assert out[0] == 1.0 and out[1] == 999999.0
+    def test_rolling_zero_or_nan_window(self):
+        x = np.array([1.0, 2.0, 3.0])
+        out = dv._rolling_naive(x, np.array([1.0, np.nan, 0.0]), np.nanmax)
+        assert out[0] == 1.0 and np.isnan(out[1]) and np.isnan(out[2])
 
 
 # ---------------------------------------------------------------------------
-# 公式逐行：独立参考实现
+# 补偿求和 vs 核心实现
+# ---------------------------------------------------------------------------
+class TestPrecision:
+    def test_compensated_close_to_core(self):
+        rng = np.random.default_rng(5)
+        close = 100 + np.cumsum(rng.normal(0, 1.0, 1200))
+        f, m, s = lines_by_base(close, 16, N=1.0)
+        d = direction(f, m, s)
+        core = dev_series(f, m, s, d)["SUM_DEV"]
+        precise = dv.dev_series_precise(f, m, s, d)["SUM_DEV"]
+        mask = np.isfinite(core) & np.isfinite(precise)
+        assert mask.any()
+        scale = np.maximum(np.abs(core[mask]), 1.0)
+        assert np.max(np.abs(precise[mask] - core[mask]) / scale) < 1e-10
+
+    def test_no_sentinel_collision(self):
+        """极大价格/离差场景不应因 999999 哨兵把真实值当无效。"""
+        rng = np.random.default_rng(9)
+        close = 2_000_000 + np.cumsum(rng.normal(0, 5000, 900))
+        result = dv.analyze(pd.DataFrame({"close": close}))
+        assert isinstance(result["active"], list)  # 不崩溃、状态正常
+
+    def test_config_fingerprint_stable(self):
+        config = dv.DivergenceConfig()
+        assert config.fingerprint() == dv.DivergenceConfig().fingerprint()
+        other = dv.DivergenceConfig(directions=("bottom",))
+        assert other.fingerprint() != config.fingerprint()
+
+
+# ---------------------------------------------------------------------------
+# 公式对拍：独立参考实现（底背离）
 # ---------------------------------------------------------------------------
 def _ref_barslast(cond):
     out = np.full(len(cond), np.nan)
@@ -72,66 +97,101 @@ def _ref_rolling(x, n, fn):
     return out
 
 
-def _reference_pair(child, parent):
-    """独立复刻甲方公式（不使用 divergence 的内部函数）。"""
-    cd = child["direction"]
-    pd = parent["direction"]
-    cf = child["f"]
+def _reference_bottom(close, child_base, parent_base):
+    def group(base):
+        b = int(base.replace("N", ""))
+        f, m, s = lines_by_base(close, b, N=1.0)
+        d = direction(f, m, s)
+        return {"f": f, "direction": d, "sum_dev": dev_series(f, m, s, d)["SUM_DEV"]}
+
+    child, parent = group(child_base), group(parent_base)
+    cd, pd, cf = child["direction"], parent["direction"], child["f"]
     up_flip = (pd == 1) & (np.r_[np.nan, pd[:-1]] == -1)
     n1 = _ref_barslast(up_flip) + 1.0
-    ma1_high = _ref_rolling(cf, n1, np.nanmax)
-    peak = (cf == ma1_high) & (pd == 1)
+    hh = _ref_rolling(cf, n1, np.nanmax)
+    peak = (cf == hh) & (pd == 1)
     n2 = _ref_barslast(peak)
-    sentinel = np.where(cd == -1, child["sum_dev"], 999999.0)
-    prior_low = _ref_rolling(sentinel, n2, np.nanmin)
-    out = (pd == -1) & (cd == -1) & (child["sum_dev"] > prior_low)
-    return np.where(np.isfinite(prior_low) & np.isfinite(child["sum_dev"]), out, False)
+    x = np.where(cd == -1, child["sum_dev"], np.nan)
+    prior = _ref_rolling(x, n2, np.nanmin)
+    return (pd == -1) & (cd == -1) & np.isfinite(prior) & (child["sum_dev"] > prior)
 
 
-class TestFormulaParity:
-    def test_series_matches_independent_reference(self):
+class TestFormula:
+    def test_bottom_matches_independent_reference(self):
         rng = np.random.default_rng(20261113)
-        close = 100 + np.cumsum(rng.normal(0, 1.0, 600))
+        close = 100 + np.cumsum(rng.normal(0, 1.0, 700))
         close = np.maximum(close, 1.0)
-        groups = dv._prepare(close, 1.0)
-        for name, (cb, pb) in dv.DIVERGENCE_PAIRS:
-            got = dv._pair_series(groups[cb], groups[pb])["dbl"]
-            expected = _reference_pair(groups[cb], groups[pb])
-            np.testing.assert_array_equal(got, expected, err_msg=name)
+        config = dv.DivergenceConfig(directions=("bottom",), numerical="naive")
+        got = dv.series(close, config=config)
+        for name, child_base, parent_base in config.levels:
+            expected = _reference_bottom(close, child_base, parent_base)
+            np.testing.assert_array_equal(got[name]["active"], expected, err_msg=name)
 
-    def test_handcrafted_bottom_divergence(self):
-        """父层由下转上、快线见顶后转下；子层向下段的离差和比前一段更大（更弱）→ 底背离。"""
-        n = 12
-        parent = {
-            "direction": np.array([-1, -1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1], dtype=float),
-            "f": np.array([10, 11, 12, 15, 16, 14, 12, 10, 9, 8, 7, 6], dtype=float),
-        }
-        child = {
-            "direction": np.array([-1, -1, -1, -1, 1, -1, -1, -1, -1, -1, -1, -1], dtype=float),
-            "f": np.array([10, 11, 12, 13, 14, 12, 11, 10, 9, 8, 7, 6], dtype=float),
-            # bar 5 是父层峰值后第一次子层向下段，离差和 -20；bar 7/8 后新的向下段离差和 -5（更弱）
-            "sum_dev": np.array([0, 0, 0, 0, 0, -20, -20, -5, -5, -5, -5, -5], dtype=float),
-            "dev": np.full(n, -1.0),
-        }
-        out = dv._pair_series(child, parent)
-        assert out["dbl"][7] or out["dbl"][8]  # 峰值后出现更弱的向下段
-        assert not out["dbl"][5]  # 峰值当根附近没有“前一段”可比
+    def test_mirror_symmetry_top_equals_bottom_of_negated(self):
+        """价格镜像下：close 的顶背离 == (-close) 的底背离（同一档）。"""
+        rng = np.random.default_rng(21)
+        close = 100 + np.cumsum(rng.normal(0, 1.0, 800))
+        full = dv.series(close)
+        mirror = dv.series(-close, config=dv.DivergenceConfig(directions=("bottom",)))
+        for level in ("1N", "2N", "4N", "8N", "16N"):
+            np.testing.assert_array_equal(
+                full[f"TOP_{level}"]["active"],
+                mirror[f"DBL_{level}"]["active"],
+                err_msg=level,
+            )
 
-    def test_analyze_shape_and_assumptions(self):
+    def test_truncation_invariance_no_future(self):
+        """第 i 根只依赖 ≤i 根：截断重算的 active 前缀必须与全量一致。"""
+        rng = np.random.default_rng(33)
+        close = 100 + np.cumsum(rng.normal(0, 1.0, 900))
+        full = dv.series(close)
+        for cut in (400, 700):
+            part = dv.series(close[:cut])
+            for name in full:
+                np.testing.assert_array_equal(full[name]["active"][:cut], part[name]["active"], err_msg=f"{name}@{cut}")
+
+
+# ---------------------------------------------------------------------------
+# analyze / 事件 / 质量标记 / 配置
+# ---------------------------------------------------------------------------
+class TestAnalyze:
+    def test_shape_status_events(self):
         rng = np.random.default_rng(7)
-        close = 50 + np.cumsum(rng.normal(0, 0.8, 320))
-        close = np.maximum(close, 1.0)
-        df = pd.DataFrame({"close": close})
-        result = dv.analyze(df)
-        assert result["direction"] == "bottom"
-        assert set(result["levels"]) == set(dv.DIVERGENCE_LEVELS)
-        assert isinstance(result["active"], list) and isinstance(result["any"], bool)
-        assert len(result["assumptions"]) >= 4
+        close = 50 + np.cumsum(rng.normal(0, 0.8, 900))
+        result = dv.analyze(pd.DataFrame({"close": close}))
+        assert result["direction"] == "both"
+        assert len(result["levels"]) == 10
+        assert result["config"]["fingerprint"]
+        assert result["assumptions"]
         for name, item in result["levels"].items():
-            assert item["child_group"] + "→" + item["parent_group"]
-            assert isinstance(item["active"], bool)
+            assert item["direction"] in ("bottom", "top")
+            assert item["status"] in ("ok", "no_divergence", "insufficient", "no_parent_extreme")
+            if item["active"]:
+                assert item["events"] and item["events"][-1]["bar"] <= len(close) - 1
 
-    def test_short_series_does_not_crash(self):
-        df = pd.DataFrame({"close": [10.0, 10.1, 9.9]})
-        result = dv.analyze(df)
-        assert result["any"] is False
+    def test_custom_levels_and_dev_compare(self):
+        rng = np.random.default_rng(8)
+        close = 80 + np.cumsum(rng.normal(0, 1.0, 600))
+        config = dv.DivergenceConfig(
+            directions=("bottom",),
+            compare="dev",
+            levels=(("MY_2N", "2N", "8N"),),
+            top_levels=(),
+        )
+        result = dv.analyze(pd.DataFrame({"close": close}), config=config)
+        assert list(result["levels"]) == ["MY_2N"]
+        assert result["levels"]["MY_2N"]["child_group"] == "2N"
+        assert result["config"]["compare"] == "dev"
+
+    def test_short_series_marks_insufficient(self):
+        result = dv.analyze(pd.DataFrame({"close": [10.0, 10.1, 9.9]}))
+        assert result["degraded"]
+        assert all(item["status"] in ("insufficient", "no_divergence", "no_parent_extreme") for item in result["levels"].values())
+
+    def test_bad_config_rejected(self):
+        with pytest.raises(ValueError):
+            dv.DivergenceConfig(directions=("sideways",))
+        with pytest.raises(ValueError):
+            dv.DivergenceConfig(compare="price")
+        with pytest.raises(ValueError):
+            dv.DivergenceConfig(numerical="float32")

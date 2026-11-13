@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "id": "chg-ac2e79b8caf3b81d",
+  "ts": "2026-11-13T16:50:53",
+  "kind": "feat",
+  "scope": "divergence",
+  "note": "背离 v2：以通达信为基准，补偿求和/NaN掩码/O(n)窗口/双向镜像/可配置档位/事件与质量标记；独立参考、镜像、截断不变性测试",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "tas/engine/divergence.py",
+      "status": "M",
+      "sha256": "4a3c455299483924dda7755202888f293faedad1a7afcdf3019ee6725811954b"
+    },
+    {
+      "path": "tas/engine/README.md",
+      "status": "M",
+      "sha256": "37e578f35d8ab0874e7fc7ab366c806ce11f7af70e73c3c12b78a83c9cdb91c0"
+    },
+    {
+      "path": "tas/dimensions/technical.py",
+      "status": "M",
+      "sha256": "05862a42bce1f54be5f4638b6668b1bcb30bc633ccf070c2a18a4e1a5e93e176"
+    },
+    {
+      "path": "tas/report/sections.py",
+      "status": "M",
+      "sha256": "bcc10ed172eb1c7477d5d84df2b74000692aab7b19d69ab34cc9f403bea62fce"
+    },
+    {
+      "path": "tas/report/text.py",
+      "status": "M",
+      "sha256": "1714466e399177e1f7cbeae10f5555149763dbbc7a38b66312db336a0043385b"
+    },
+    {
+      "path": "tas/report/API.md",
+      "status": "M",
+      "sha256": "58160598ccf0d987d319c78e5744a59d089cf52f0b629a3a04c673048e52a707"
+    },
+    {
+      "path": "tests/test_divergence.py",
+      "status": "M",
+      "sha256": "7266e79abf08d9ec7a14218925ae2202ee26c0399de0aa7bf673bc41e524430c"
+    },
+    {
+      "path": "tests/test_dimensions.py",
+      "status": "M",
+      "sha256": "26f8e6f9298cd00279ea3c2f04d821710163d6b712b916baff03fc17d2a2f047"
+    },
+    {
+      "path": "tests/test_report_html.py",
+      "status": "M",
+      "sha256": "958b6b618d21f2a41f52350257567f2756832e3932bbbbfe835756d127a5066c"
+    },
+    {
+      "path": "定义/背离口径-v1.md",
+      "status": "M",
+      "sha256": "e106acd173d345431a1a93ae48c78d61d90133cf8df7507ad8ef83d123da27e0"
+    },
+    {
+      "path": "定义/背离口径-v2.md",
+      "status": "M",
+      "sha256": "2ba60129d3fbc86d97781ca5e46f85dae4c9a8288e13e81b50439da3d142466b"
+    },
+    {
+      "path": "定义/力度与选股口径-v1.md",
+      "status": "M",
+      "sha256": "4fd57912ef474ec050d39f92d5f96eb8ec589f52659733886e857fa1c67fb7b8"
+    },
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "4e4a42264785ab7b0bc3681865edd465cb8e122241adbcc5dcacdb959d928172"
+    },
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "73c6d539589494ea94966bb9579ee03b2ddaa4723f2ee294c3ea3bbcf3cd6c30"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "cc4d5b5db56ea97793bb72a2e6ae6ef6a04fa144e8b1e5e75fb960db12dcb2d1"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "4884f0b12dae1e081d38d23677bacb73bdf61870f08ab1a1ab8d619e12374ff1"
+    },
+    {
+      "path": "论证过程记录.md",
+      "status": "M",
+      "sha256": "a9160e77be802a200ae04615c838ba17079b769af02c5175f099770f499924d7"
+    },
+    {
+      "path": "架构论证方案.md",
+      "status": "M",
+      "sha256": "02e932afa1343b0730ee1185da312b9ef5058d53fd89d9c9d2f9a607186a4197"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 30,
+    "hash": "c24e9713ea36e2325bf40503071788f581128ae109c01c6bf40479ab0be3f160"
+  }
+}

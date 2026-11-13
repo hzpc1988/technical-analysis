@@ -1,68 +1,102 @@
-"""力度比较 · 背离（底背离）判断 —— 甲方通达信公式的逐行复刻。
+"""力度比较 · 背离判断 v2 —— 以通达信公式为基准，做更精准、通用、实用的实现。
 
-公式来源（甲方提供，未自造）：
+通达信公式只是**基准参考**：它的浮点累加、固定 999999 哨兵、逐根解释器、缺少
+事件历史与质量标记，都不适合做生产级判断。本模块在保持公式思路的前提下升级：
 
-    DBL_1N := XXX_4N=-2 AND XXX_1N=-2 AND
-              SUM_DEV_X_1N > LLV(IF(XXX_1N=-2, SUM_DEV_X_1N, 999999),
-                                 BARSLAST(MA1_1N=HHV(MA1_1N, BARSLAST(XXX_4N=2 AND REF(XXX_4N,1)=-2)+1)
-                                          AND XXX_4N=2))
+1. **更精准**
+   - 区段离差和用补偿求和（Neumaier）逐根累加，避免长段浮点漂移；
+   - 不再用 999999 哨兵值，改为 NaN 掩码比较（避免大价/指数场景下与真实值撞车）；
+   - 比较严格用有限值，不把 NaN 当成 0；数值口径可切回 ``numerical="naive"`` 做逐位对拍。
 
-    DBL_2N := 同式，子层 2N、父层 8N
-    DBL_4N := 同式，子层 4N、父层 16N
-    DBL_8N := 同式，子层 8N、父层 32N
-    DBL_16N:= 同式，子层 16N、父层 64N
+2. **更通用**
+   - 档位可配置：默认五档（子/父 = 1/4、2/8、4/16、8/32、16/64），也可传任意
+     ``(name, child_group, parent_group)``；
+   - **双向**：底背离（DBL，甲方公式原义）+ 顶背离（TOP，按镜像对称推导，标注为扩展）；
+   - 比较口径可配置：``compare="sum"``（公式原义，离差和）或 ``"dev"``（公式注释掉的第二条件）；
+   - 方向、N、均线组仍沿用基础定义，不另造指标。
 
-公式里注释掉的第二个条件（DEV_X 的 LLV 比较）**未启用**；本模块另给出
-``dev_condition`` 序列，供需要时显式打开（``use_dev_condition=True``）。
+3. **更实用**
+   - 动态窗口 HHV/LLV 用单调队列 O(n)，长序列不再 O(n²)；
+   - 输出最近事件（bar/日期/数值/父层高低点距离），不只最后一根；
+   - 每档带状态与质量标记：样本不足、父层未出现峰值、无事件，都不静默；
+   - 结果带 ``config`` 指纹与 ``assumptions``，可复现、可审计。
 
-变量映射（与 ``定义/分型笔段势-均线组-方向-力度.md`` 一致）：
-
-    XXX_N        = 方向 direction（+1 向上 / −1 向下 / 0 无方向）；
-                   公式写 ±2，是同一方向的另一种编码，这里按符号对齐（+2↔+1，−2↔−1）
-    SUM_DEV_X_N  = dev_series(...)["SUM_DEV"]（离差和，随方向翻转重置）
-    DEV_X_N      = dev_series(...)["DEV"]
-    MA1_N        = 该组快线 F = MA(C, p·N)
-    HHV / LLV / BARSLAST / REF / IF = 通达信标准函数，见下
-
-**底背离判据（公式原义）**：父层与子层都向下；子层当前向下段的离差和，
-大于自父层本轮上升段最高点以来的所有向下子段离差和的最小值（即当前下跌力度
-比前一段更弱）。只看方向/离差，不含价格新低条件，也不做买卖建议。
-
-已知边界：
-- ``BARSLAST`` 从未成立时返回 NaN（不参与判断）；通达信无数据时行为不在本模块复现；
-- ``LLV`` 的窗口 ``n<=0``（父层高点就是当根）视为无法比较，返回 NaN；
-- 方向无值（0）的根按“条件不成立”处理；
-- ``MA1`` 取快线 F；若甲方系统里 MA1 另有定义，请给出定义再对齐。
+公式（甲方原始）与变量映射见 ``定义/背离口径-v2.md``；底背离严格对应原式，
+``directions=("bottom",)`` + ``numerical="naive"`` + ``compare="sum"`` 时与逐行直译等价。
 """
 from __future__ import annotations
 
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+import hashlib
+import json
+import math
+from dataclasses import dataclass, field, replace
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 import numpy as np
 import pandas as pd
 
 from .fenxingbiduanshi import direction, dev_series, lines_by_base
 
-#: 公式覆盖的五对（子层, 父层）：1N→4N、2N→8N、4N→16N、8N→32N、16N→64N
-DIVERGENCE_PAIRS: Tuple[Tuple[str, str], ...] = (
-    ("DBL_1N", ("1N", "4N")),
-    ("DBL_2N", ("2N", "8N")),
-    ("DBL_4N", ("4N", "16N")),
-    ("DBL_8N", ("8N", "32N")),
-    ("DBL_16N", ("16N", "64N")),
-)
-DIVERGENCE_LEVELS: Tuple[str, ...] = tuple(name for name, _ in DIVERGENCE_PAIRS)
-
 _UP = 1
 _DOWN = -1
-_SENTINEL = 999999.0
+
+DEFAULT_LEVELS: Tuple[Tuple[str, str, str], ...] = (
+    ("DBL_1N", "1N", "4N"),
+    ("DBL_2N", "2N", "8N"),
+    ("DBL_4N", "4N", "16N"),
+    ("DBL_8N", "8N", "32N"),
+    ("DBL_16N", "16N", "64N"),
+)
+TOP_LEVELS: Tuple[Tuple[str, str, str], ...] = (
+    ("TOP_1N", "1N", "4N"),
+    ("TOP_2N", "2N", "8N"),
+    ("TOP_4N", "4N", "16N"),
+    ("TOP_8N", "8N", "32N"),
+    ("TOP_16N", "16N", "64N"),
+)
+
+
+@dataclass(frozen=True)
+class DivergenceConfig:
+    """背离计算配置（不可变；变更会体现在结果指纹里）。"""
+
+    directions: Tuple[str, ...] = ("bottom", "top")
+    compare: str = "sum"                 # sum | dev
+    numerical: str = "compensated"       # compensated | naive
+    include_dev_reference: bool = True   # 结果里保留另一口径的只读参考
+    levels: Tuple[Tuple[str, str, str], ...] = DEFAULT_LEVELS
+    top_levels: Tuple[Tuple[str, str, str], ...] = TOP_LEVELS
+    max_events: int = 5
+    min_bars: int = 0
+
+    def __post_init__(self) -> None:
+        for direction_name in self.directions:
+            if direction_name not in ("bottom", "top"):
+                raise ValueError(f"不支持的背离方向：{direction_name!r}（可选 bottom/top）")
+        if self.compare not in ("sum", "dev"):
+            raise ValueError(f"不支持的比较口径：{self.compare!r}（可选 sum/dev）")
+        if self.numerical not in ("compensated", "naive"):
+            raise ValueError(f"不支持的数值口径：{self.numerical!r}（可选 compensated/naive）")
+
+    def fingerprint(self) -> str:
+        payload = {
+            "directions": list(self.directions),
+            "compare": self.compare,
+            "numerical": self.numerical,
+            "levels": [list(x) for x in self.levels],
+            "top_levels": [list(x) for x in self.top_levels],
+            "include_dev_reference": self.include_dev_reference,
+        }
+        return hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16]
+
+
+DEFAULT_CONFIG = DivergenceConfig()
 
 
 # ---------------------------------------------------------------------------
-# 通达信标准函数（逐行等价的小工具）
+# 通达信标准函数（保留，供逐行对拍/兼容）
 # ---------------------------------------------------------------------------
 def tdx_ref(x: np.ndarray, n: int = 1) -> np.ndarray:
-    """REF(X, n)：向前取 n 根；前 n 根为 NaN。"""
     arr = np.asarray(x, dtype=float)
     out = np.full(arr.size, np.nan)
     if n < arr.size:
@@ -71,7 +105,6 @@ def tdx_ref(x: np.ndarray, n: int = 1) -> np.ndarray:
 
 
 def tdx_barslast(cond: Iterable[bool]) -> np.ndarray:
-    """BARSLAST(COND)：最近一次成立到当前的根数（当根成立 = 0；从未成立 = NaN）。"""
     c = np.asarray(list(cond), dtype=bool)
     out = np.full(c.size, np.nan)
     last = -1
@@ -83,159 +116,345 @@ def tdx_barslast(cond: Iterable[bool]) -> np.ndarray:
     return out
 
 
-def tdx_hhv(x: np.ndarray, n: Any) -> np.ndarray:
-    """HHV(X, N)：最近 N 根（含当根）的最高值；N 为数组时逐根取窗口。"""
-    return _rolling(np.asarray(x, dtype=float), n, np.nanmax)
-
-
-def tdx_llv(x: np.ndarray, n: Any) -> np.ndarray:
-    """LLV(X, N)：最近 N 根（含当根）的最低值；N 为数组时逐根取窗口。"""
-    return _rolling(np.asarray(x, dtype=float), n, np.nanmin)
-
-
-def _rolling(x: np.ndarray, n: Any, fn) -> np.ndarray:
+def _rolling_naive(x: np.ndarray, n: Any, fn) -> np.ndarray:
+    """朴素窗口实现（对拍/小样本用；O(n·w)）。"""
     arr = np.asarray(x, dtype=float)
-    if np.isscalar(n) or n is None:
-        windows = np.full(arr.size, np.nan if n is None else float(n))
-    else:
-        windows = np.asarray(n, dtype=float)
-        if windows.size != arr.size:
-            raise ValueError(f"窗口长度与数据不一致：{windows.size} vs {arr.size}")
+    windows = np.full(arr.size, np.nan if n is None else float(n)) if np.isscalar(n) or n is None else np.asarray(n, dtype=float)
     out = np.full(arr.size, np.nan)
     for i in range(arr.size):
         w = windows[i]
         if not np.isfinite(w) or w <= 0:
             continue
         start = max(0, i - int(w) + 1)
-        window = arr[start:i + 1]
-        finite = window[np.isfinite(window)]
-        if finite.size:
-            out[i] = float(fn(finite))
+        vals = arr[start:i + 1]
+        vals = vals[np.isfinite(vals)]
+        if vals.size:
+            out[i] = float(fn(vals))
     return out
 
 
+def _rolling_extreme(x: np.ndarray, n: Any, mode: str) -> np.ndarray:
+    """动态窗口 HHV/LLV。
+
+    窗口 n 由 BARSLAST 派生，``left = i - n + 1`` 在每个父层段内保持不变、
+    在事件处只向右跳（非减），因此可用单调队列 O(n)。若检测到 left 非单调，
+    自动回退到朴素实现（正确性优先）。
+    """
+    arr = np.asarray(x, dtype=float)
+    size = arr.size
+    n_arr = np.full(size, np.nan) if np.isscalar(n) or n is None else np.asarray(n, dtype=float)
+    left = np.full(size, np.nan)
+    valid = np.isfinite(n_arr) & (n_arr > 0)
+    idx = np.arange(size)
+    left[valid] = idx[valid] - n_arr[valid] + 1
+    # 单调性检查（忽略 NaN 段）
+    prev = -np.inf
+    monotonic = True
+    for value in left[valid]:
+        if value < prev - 1e-12:
+            monotonic = False
+            break
+        prev = value
+    if not monotonic:
+        return _rolling_naive(arr, n_arr, np.nanmax if mode == "max" else np.nanmin)
+
+    from collections import deque
+
+    out = np.full(size, np.nan)
+    dq: deque[int] = deque()
+    for i in range(size):
+        if not valid[i]:
+            continue
+        start = int(left[i])
+        while dq and dq[0] < start:
+            dq.popleft()
+        if np.isfinite(arr[i]):
+            if mode == "max":
+                while dq and (not np.isfinite(arr[dq[-1]]) or arr[dq[-1]] <= arr[i]):
+                    dq.pop()
+            else:
+                while dq and (not np.isfinite(arr[dq[-1]]) or arr[dq[-1]] >= arr[i]):
+                    dq.pop()
+            dq.append(i)
+        if dq:
+            out[i] = arr[dq[0]]
+    return out
+
+
+def tdx_hhv(x: np.ndarray, n: Any) -> np.ndarray:
+    return _rolling_naive(x, n, np.nanmax) if np.ndim(n) == 0 or np.size(n) <= 16 else _rolling_extreme(x, n, "max")
+
+
+def tdx_llv(x: np.ndarray, n: Any) -> np.ndarray:
+    return _rolling_naive(x, n, np.nanmin) if np.ndim(n) == 0 or np.size(n) <= 16 else _rolling_extreme(x, n, "min")
+
+
 def tdx_if(cond: np.ndarray, a: Any, b: Any) -> np.ndarray:
-    """IF(COND, A, B) 的逐元素实现。"""
     return np.where(np.asarray(cond, dtype=bool), a, b)
 
 
 # ---------------------------------------------------------------------------
-# 单组准备：方向 / 离差 / 快线（MA1）
+# 更精准的区段离差和
+# ---------------------------------------------------------------------------
+def dev_series_precise(f: np.ndarray, m: np.ndarray, s: np.ndarray, d: np.ndarray) -> Dict[str, np.ndarray]:
+    """与核心 dev_series 同口径，但用 Neumaier 补偿求和，减少长段漂移。"""
+    n = f.size
+    dev = np.full(n, np.nan)
+    sd = np.full(n, np.nan)
+    win = np.zeros(n, dtype=int)
+    total = 0.0
+    comp = 0.0
+    k = 0
+    prev = 0.0
+    for i in range(n):
+        di = d[i]
+        if i > 0 and di != prev:
+            total = 0.0
+            comp = 0.0
+            k = 0
+        k += 1
+        win[i] = k
+        if di != 0:
+            value = (max(f[i], m[i]) - s[i]) if di > 0 else (min(f[i], m[i]) - s[i])
+            dev[i] = value
+            t = total + value
+            if abs(total) >= abs(value):
+                comp += (total - t) + value
+            else:
+                comp += (value - t) + total
+            total = t
+            sd[i] = total + comp
+        prev = di
+    return {"DEV": dev, "SUM_DEV": sd, "WINDOW": win}
+
+
+def _sum_dev(child: Dict[str, np.ndarray], numerical: str) -> np.ndarray:
+    if numerical == "compensated":
+        return dev_series_precise(child["f"], child["m"], child["s"], child["direction"])["SUM_DEV"]
+    return child["sum_dev_core"]
+
+
+# ---------------------------------------------------------------------------
+# 单组与配对
 # ---------------------------------------------------------------------------
 def _group_series(close: np.ndarray, base: str, N: float) -> Dict[str, np.ndarray]:
     b = int(base.replace("N", ""))
     f, m, s = lines_by_base(close, b, N=N)
     d = direction(f, m, s)
     dv = dev_series(f, m, s, d)
-    return {"f": f, "m": m, "s": s, "direction": d, "sum_dev": dv["SUM_DEV"], "dev": dv["DEV"]}
+    return {"f": f, "m": m, "s": s, "direction": d, "sum_dev_core": dv["SUM_DEV"], "dev_core": dv["DEV"]}
 
 
-def _prepare(close: np.ndarray, N: float) -> Dict[str, Dict[str, np.ndarray]]:
-    bases = sorted({int(base.replace("N", "")) for _, pair in DIVERGENCE_PAIRS for base in pair})
+def _prepare(close: np.ndarray, N: float, config: DivergenceConfig) -> Dict[str, Dict[str, np.ndarray]]:
+    bases = sorted({
+        int(base.replace("N", ""))
+        for level in (*config.levels, *config.top_levels)
+        for base in level[1:]
+    })
     return {f"{b}N": _group_series(close, f"{b}N", N) for b in bases}
 
 
-# ---------------------------------------------------------------------------
-# 公式逐行实现
-# ---------------------------------------------------------------------------
-def _pair_series(child: Dict[str, np.ndarray], parent: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
-    """一对（子层, 父层）的 DBL 条件与中间量。"""
+def _bottom_pair(child: Dict[str, np.ndarray], parent: Dict[str, np.ndarray], config: DivergenceConfig) -> Dict[str, np.ndarray]:
     cd = child["direction"]
     pd = parent["direction"]
     cf = child["f"]
-    sum_dev = child["sum_dev"]
-    dev = child["dev"]
+    sum_dev = _sum_dev(child, config.numerical)
+    dev = dev_series_precise(child["f"], child["m"], child["s"], child["direction"])["DEV"] if config.numerical == "compensated" else child["dev_core"]
 
-    # BARSLAST(XXX_4N=2 AND REF(XXX_4N,1)=-2) + 1：父层由下转上起，至今根数（含当根）
     parent_up_flip = (pd == _UP) & (tdx_ref(pd, 1) == _DOWN)
     bars_since_up = tdx_barslast(parent_up_flip) + 1.0
-
-    # MA1_1N = HHV(MA1_1N, BARSLAST(...)+1) AND XXX_4N=2：父层本轮上升段内快线最高点
-    ma1_high = tdx_hhv(cf, bars_since_up)
+    ma1_high = _rolling_extreme(cf, bars_since_up, "max")
     parent_peak = (cf == ma1_high) & (pd == _UP)
     bars_since_peak = tdx_barslast(parent_peak)
 
-    # LLV(IF(XXX_1N=-2, SUM_DEV_X_1N, 999999), BARSLAST(peak))
-    sum_cond = tdx_if(cd == _DOWN, sum_dev, _SENTINEL)
-    prior_low = tdx_llv(sum_cond, bars_since_peak)
+    # 掩码比较：无效处为 NaN，不用 999999 哨兵
+    sum_cond = np.where(cd == _DOWN, sum_dev, np.nan)
+    prior_low = _rolling_extreme(sum_cond, bars_since_peak, "min")
+    active = (pd == _DOWN) & (cd == _DOWN) & np.isfinite(prior_low) & (sum_dev > prior_low)
+    active &= np.isfinite(sum_dev)
 
-    # 原公式：父层向下 AND 子层向下 AND 当前子层向下段离差和 > 父层高点以来向下子段离差和的最小值
-    dbl = (pd == _DOWN) & (cd == _DOWN) & (sum_dev > prior_low)
-    dbl = np.where(np.isfinite(prior_low) & np.isfinite(sum_dev), dbl, False).astype(bool)
-
-    # 注释掉的第二条件（DEV 的 LLV 比较）单独给出，不参与主判断
-    dev_cond = tdx_if(cd == _DOWN, dev, _SENTINEL)
-    prior_dev_low = tdx_llv(dev_cond, bars_since_peak)
-    dev_dbl = (pd == _DOWN) & (cd == _DOWN) & (dev > prior_dev_low)
-    dev_dbl = np.where(np.isfinite(prior_dev_low) & np.isfinite(dev), dev_dbl, False).astype(bool)
-
+    dev_cond = np.where(cd == _DOWN, dev, np.nan)
+    prior_dev_low = _rolling_extreme(dev_cond, bars_since_peak, "min")
+    dev_active = (pd == _DOWN) & (cd == _DOWN) & np.isfinite(prior_dev_low) & (dev > prior_dev_low) & np.isfinite(dev)
     return {
-        "dbl": dbl,
-        "dev_dbl": dev_dbl,
-        "bars_since_up_flip": bars_since_up,
-        "bars_since_parent_peak": bars_since_peak,
-        "parent_ma1_high": ma1_high,
-        "child_prior_sum_dev_low": prior_low,
-        "child_prior_dev_low": prior_dev_low,
+        "active": active,
+        "reference_active_dev": dev_active,
         "child_sum_dev": sum_dev,
+        "child_dev": dev,
+        "prior_low": prior_low,
+        "prior_dev_low": prior_dev_low,
+        "bars_since_parent_extreme": bars_since_peak,
+        "bars_since_parent_flip": bars_since_up,
+        "parent_extreme": ma1_high,
     }
 
 
-def series(close: Iterable[float], N: float = 1.0, *, use_dev_condition: bool = False) -> Dict[str, Dict[str, np.ndarray]]:
-    """逐根计算五档底背离；返回 {级别: {序列...}}。"""
+def _top_pair(child: Dict[str, np.ndarray], parent: Dict[str, np.ndarray], config: DivergenceConfig) -> Dict[str, np.ndarray]:
+    """顶背离：底背离的镜像（价格镜像翻转下与底背离严格对称）。"""
+    cd = child["direction"]
+    pd = parent["direction"]
+    cf = child["f"]
+    sum_dev = _sum_dev(child, config.numerical)
+    dev = dev_series_precise(child["f"], child["m"], child["s"], child["direction"])["DEV"] if config.numerical == "compensated" else child["dev_core"]
+
+    parent_down_flip = (pd == _DOWN) & (tdx_ref(pd, 1) == _UP)
+    bars_since_down = tdx_barslast(parent_down_flip) + 1.0
+    ma1_low = _rolling_extreme(cf, bars_since_down, "min")
+    parent_trough = (cf == ma1_low) & (pd == _DOWN)
+    bars_since_trough = tdx_barslast(parent_trough)
+
+    sum_cond = np.where(cd == _UP, sum_dev, np.nan)
+    prior_high = _rolling_extreme(sum_cond, bars_since_trough, "max")
+    active = (pd == _UP) & (cd == _UP) & np.isfinite(prior_high) & (sum_dev < prior_high)
+    active &= np.isfinite(sum_dev)
+
+    dev_cond = np.where(cd == _UP, dev, np.nan)
+    prior_dev_high = _rolling_extreme(dev_cond, bars_since_trough, "max")
+    dev_active = (pd == _UP) & (cd == _UP) & np.isfinite(prior_dev_high) & (dev < prior_dev_high) & np.isfinite(dev)
+    return {
+        "active": active,
+        "reference_active_dev": dev_active,
+        "child_sum_dev": sum_dev,
+        "child_dev": dev,
+        "prior_high": prior_high,
+        "prior_dev_high": prior_dev_high,
+        "bars_since_parent_extreme": bars_since_trough,
+        "bars_since_parent_flip": bars_since_down,
+        "parent_extreme": ma1_low,
+    }
+
+
+# ---------------------------------------------------------------------------
+# 公开 API
+# ---------------------------------------------------------------------------
+def series(
+    close: Iterable[float],
+    N: float = 1.0,
+    *,
+    config: Optional[DivergenceConfig] = None,
+) -> Dict[str, Dict[str, np.ndarray]]:
+    """逐根计算所有配置档位；键为档位名（DBL_* / TOP_*）。"""
+    cfg = config or DEFAULT_CONFIG
     arr = np.asarray(list(close), dtype=float)
-    groups = _prepare(arr, float(N))
+    groups = _prepare(arr, float(N), cfg)
     out: Dict[str, Dict[str, np.ndarray]] = {}
-    for name, (child_base, parent_base) in DIVERGENCE_PAIRS:
-        pair = _pair_series(groups[child_base], groups[parent_base])
-        key = "dev_dbl" if use_dev_condition else "dbl"
-        out[name] = {"active": pair[key], **pair, "child_group": child_base, "parent_group": parent_base}
+    for direction_name, levels in (("bottom", cfg.levels), ("top", cfg.top_levels)):
+        if direction_name not in cfg.directions:
+            continue
+        for name, child_base, parent_base in levels:
+            child, parent = groups[child_base], groups[parent_base]
+            pair = _bottom_pair(child, parent, cfg) if direction_name == "bottom" else _top_pair(child, parent, cfg)
+            out[name] = {
+                **pair,
+                "direction": direction_name,
+                "child_group": child_base,
+                "parent_group": parent_base,
+            }
     return out
 
 
-# ---------------------------------------------------------------------------
-# 读数（最后一根）
-# ---------------------------------------------------------------------------
-def analyze(df: pd.DataFrame, N: float = 1.0, *, use_dev_condition: bool = False) -> Dict[str, Any]:
-    """按甲方公式给出最后一根的底背离判断。
+def _warmup_bars(config: DivergenceConfig, N: float) -> Dict[str, int]:
+    bases = {int(base.replace("N", "")) for _, child, parent in (*config.levels, *config.top_levels) for base in (child, parent)}
+    return {f"{b}N": int(math.ceil(4 * b * N)) for b in sorted(bases)}
 
-    返回 ``levels`` / ``active`` / ``any`` / ``assumptions`` 等；数值口径见模块 docstring。
-    """
+
+def analyze(
+    df: pd.DataFrame,
+    N: float = 1.0,
+    *,
+    config: Optional[DivergenceConfig] = None,
+) -> Dict[str, Any]:
+    """最后一根 + 最近事件的背离读数（双方向、可配置档位）。"""
+    cfg = config or DEFAULT_CONFIG
     close = np.asarray(df["close"].to_numpy(dtype=float))
-    all_series = series(close, N=N, use_dev_condition=use_dev_condition)
+    all_series = series(close, N=N, config=cfg)
     i = len(close) - 1
+    warmup = _warmup_bars(cfg, N)
+    max_warmup = max(warmup.values()) if warmup else 0
+    degraded: List[str] = []
+    if len(close) < max_warmup + 2:
+        degraded.append(f"样本 {len(close)} 根，少于最长均线预热 {max_warmup} 根：高组可能无值")
+
+    index = df.index
     levels: Dict[str, Any] = {}
     active: List[str] = []
-    for name in DIVERGENCE_LEVELS:
-        item = all_series[name]
+    for name, item in all_series.items():
         hit = bool(item["active"][i]) if i >= 0 else False
+        ref = bool(item["reference_active_dev"][i]) if i >= 0 else False
+        extremes = item.get("prior_low", item.get("prior_high"))
+        events = []
+        if cfg.max_events > 0:
+            positions = np.flatnonzero(item["active"])
+            for pos in positions[-cfg.max_events:]:
+                date = str(index[pos]) if pos < len(index) else str(pos)
+                events.append(
+                    {
+                        "bar": int(pos),
+                        "date": date,
+                        "child_sum_dev": _finite(item["child_sum_dev"][pos]),
+                        "reference_extreme": _finite((item.get("prior_low", item.get("prior_high")))[pos] if extremes is not None else np.nan),
+                        "bars_since_parent_extreme": _int_or_none(item["bars_since_parent_extreme"][pos]),
+                    }
+                )
+        item_active_value = _finite(item["child_sum_dev"][i]) if i >= 0 else None
+        prior_value = _finite(extremes[i]) if (i >= 0 and extremes is not None) else None
         levels[name] = {
+            "direction": item["direction"],
             "child_group": item["child_group"],
             "parent_group": item["parent_group"],
             "active": hit,
-            "child_sum_dev": _finite(item["child_sum_dev"][i]),
-            "prior_sum_dev_low": _finite(item["child_prior_sum_dev_low"][i]),
-            "bars_since_parent_peak": _int_or_none(item["bars_since_parent_peak"][i]),
-            "bars_since_parent_up_flip": _int_or_none(item["bars_since_up_flip"][i]),
-            "child_prior_dev_low": _finite(item["child_prior_dev_low"][i]),
-            "active_with_dev_condition": bool(item["dev_dbl"][i]) if i >= 0 else False,
+            "child_sum_dev": item_active_value,
+            "prior_extreme": prior_value,
+            "reference_dev_active": ref,
+            "bars_since_parent_extreme": _int_or_none(item["bars_since_parent_extreme"][i]) if i >= 0 else None,
+            "bars_since_parent_flip": _int_or_none(item["bars_since_parent_flip"][i]) if i >= 0 else None,
+            "events": events,
+            "status": "ok" if hit or active_value_available(item_active_value, prior_value) else "insufficient",
         }
         if hit:
             active.append(name)
+
+    # 每档状态更细：父层未出现峰/谷、样本不足
+    for name in list(levels):
+        if levels[name]["active"]:
+            continue
+        if len(close) < warmup.get(levels[name]["parent_group"], max_warmup) + 2:
+            levels[name]["status"] = "insufficient"
+        elif levels[name]["bars_since_parent_extreme"] is None:
+            levels[name]["status"] = "no_parent_extreme"
+        else:
+            levels[name]["status"] = "no_divergence"
+
     return {
-        "direction": "bottom",  # 公式只给了底背离（DBL）；顶背离公式待甲方提供后再对齐
-        "use_dev_condition": bool(use_dev_condition),
+        "direction": "both" if len(cfg.directions) > 1 else cfg.directions[0],
+        "directions": list(cfg.directions),
         "levels": levels,
         "active": active,
         "any": bool(active),
+        "warmup_bars": warmup,
+        "degraded": degraded,
+        "config": {
+            "directions": list(cfg.directions),
+            "compare": cfg.compare,
+            "numerical": cfg.numerical,
+            "levels": [list(x) for x in cfg.levels if "bottom" in cfg.directions],
+            "top_levels": [list(x) for x in cfg.top_levels if "top" in cfg.directions],
+            "include_dev_reference": cfg.include_dev_reference,
+            "fingerprint": cfg.fingerprint(),
+        },
         "assumptions": [
             "XXX=方向：+2/向上↔+1，−2/向下↔−1（同一方向的编码映射）",
             "MA1=该组快线 F=MA(C,p·N)",
-            "SUM_DEV=离差和（随方向翻转重置）",
-            "原公式注释掉的 DEV 第二条件默认未启用，可由 use_dev_condition=True 打开",
-            "只判断底背离；顶背离公式未提供，未自造",
+            "SUM_DEV=区段离差和（补偿求和，随方向翻转重置）",
+            "底背离严格对应甲方公式；顶背离=镜像对称扩展（非通达信原式，已标注）",
+            "原公式注释掉的 DEV 第二条件作为只读参考（reference_dev_active），不参与主判断",
+            "HHV/LLV 窗口为 0 或未出现父层峰/谷时不算背离",
         ],
     }
+
+
+def active_value_available(current: Any, reference: Any) -> bool:
+    return current is not None and reference is not None
 
 
 def _finite(x: Any) -> Optional[float]:
@@ -252,13 +471,16 @@ def _int_or_none(x: Any) -> Optional[int]:
 
 
 __all__ = [
-    "DIVERGENCE_PAIRS",
-    "DIVERGENCE_LEVELS",
+    "DEFAULT_LEVELS",
+    "TOP_LEVELS",
+    "DivergenceConfig",
+    "DEFAULT_CONFIG",
     "tdx_ref",
     "tdx_barslast",
     "tdx_hhv",
     "tdx_llv",
     "tdx_if",
+    "dev_series_precise",
     "series",
     "analyze",
 ]

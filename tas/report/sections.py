@@ -11,7 +11,7 @@ technical.summary      技术面总览            四层方向/8 类/离差/本�
 technical.ma           均线读数              四层 F/M/S、F−S 与 M−S 乖离%、排列
 technical.levels       四级方向与离差        逐层方向、b/c/a、DEV/SUM_DEV/MEAN_DEV、W、动量、valid
 technical.strength     力度比较              逐层 power/同向比/反向比/动量/状态/flags + 口径说明
-technical.divergence   力度比较 · 背离       甲方通达信公式复刻的底背离五档（1N/2N/4N/8N/16N）
+technical.divergence   力度比较 · 背离       甲方公式基准的背离 v2：底（原式）+ 顶（镜像），事件/状态/数值口径可见
 technical.segments     最近 8 类区间         每层最近 3 段：区间、标签、根数、涨跌%、均离差、power
 technical.evidence     证据与降级            evidence 列表 + degraded 列表（降级必须可见）
 global.manifest        运行清单              版本/契约/规格/维度版本/数据源/指纹/降级/备注
@@ -808,52 +808,61 @@ class TechnicalStrengthSection(SectionRenderer):
 # technical.divergence
 # ---------------------------------------------------------------------------
 class TechnicalDivergenceSection(SectionRenderer):
-    """力度比较 · 背离：甲方通达信公式复刻的底背离五档（1N/2N/4N/8N/16N）。"""
+    """力度比较 · 背离：甲方公式（底）+ 镜像对称扩展（顶），档位与状态可见。"""
 
     section_id = "technical.divergence"
     title = "力度比较 · 背离"
     order = 55
     display_name = "力度比较 · 背离"
-    description = "按甲方数据公式复刻的底背离判断：子层向下段的离差和比父层高点以来最弱同向段更弱。"
-
-    _LEVELS: Tuple[str, ...] = ("DBL_1N", "DBL_2N", "DBL_4N", "DBL_8N", "DBL_16N")
+    description = "以甲方通达信公式为基准的背离判断：补偿求和、NaN 掩码、双方向与事件状态。"
 
     def render(self, ctx: SectionContext) -> str:
         readings = ctx.readings if isinstance(ctx.readings, dict) else {}
         divergences = _dict(_get(readings, "divergences"))
         levels = _dict(_get(divergences, "levels"))
         rows: List[List[Any]] = []
-        for name in self._LEVELS:
-            item = _dict(levels.get(name))
-            if not item:
+        bottom: List[str] = []
+        top: List[str] = []
+        for name, item in levels.items():
+            if not isinstance(item, dict):
                 continue
+            direction_name = str(item.get("direction") or "")
+            is_active = bool(item.get("active"))
+            if is_active:
+                (bottom if direction_name == "bottom" else top).append(str(name))
             rows.append(
                 [
                     name,
-                    f"{_text(_get(item, 'child_group'))} → {_text(_get(item, 'parent_group'))}",
-                    "是" if bool(_get(item, "active")) else "—",
-                    fmt_num(_get(item, "child_sum_dev")),
-                    fmt_num(_get(item, "prior_sum_dev_low")),
-                    fmt_int(_get(item, "bars_since_parent_peak")),
-                    "是" if bool(_get(item, "active_with_dev_condition")) else "—",
+                    "底" if direction_name == "bottom" else "顶",
+                    f"{_text(item.get('child_group'))} → {_text(item.get('parent_group'))}",
+                    "是" if is_active else "—",
+                    fmt_num(item.get("child_sum_dev")),
+                    fmt_num(item.get("prior_extreme")),
+                    fmt_int(item.get("bars_since_parent_extreme")),
+                    fmt_text(item.get("status")),
+                    "是" if bool(item.get("reference_dev_active")) else "—",
                 ]
             )
-        active = _as_list(_get(divergences, "active"))
+        config = _dict(_get(divergences, "config"))
         summary = [
-            ["结论", "底背离：" + ("、".join(fmt_text(x) for x in active) if active else "无")],
-            ["方向", "底背离（甲方公式只提供 DBL；顶背离未提供、未自造）"],
-            ["变量映射", "XXX=方向（±2↔±1）· SUM_DEV=离差和 · MA1=快线 F"],
-            ["注释条件", "原公式注释掉的 DEV 第二条件默认未启用（最后一列为只读参考）"],
+            ["结论", f"底背离 {'、'.join(bottom) if bottom else '无'}；顶背离 {'、'.join(top) if top else '无'}"],
+            ["公式来源", "底背离 = 甲方通达信原式；顶背离 = 镜像对称扩展（已标注，非原式）"],
+            ["数值口径", f"{_text(config.get('numerical'))} · 比较 {_text(config.get('compare'))} · 指纹 {_text(config.get('fingerprint'))}"],
+            ["变量映射", "XXX=方向（±2↔±1）· SUM_DEV=区段离差和 · MA1=快线 F"],
+            ["DEV 条件", "原公式注释掉的条件仅作只读参考（最后一列），不参与主判断"],
         ]
         parts: List[str] = [table(
-            ["级别", "子层 → 父层", "底背离", "子层离差和", "父层高点以来前低", "距父层高点(根)", "DEV 条件(注释)"],
+            ["档位", "方向", "子层 → 父层", "背离", "子层离差和", "前极值", "距父层极值(根)", "状态", "DEV 参考"],
             rows,
         ), kv_table(summary)]
         if not rows:
             parts.append(f'<p class="dash">{DASH} 无背离读数（数据降级或样本不足）。</p>')
         else:
+            degraded = _as_list(_get(divergences, "degraded"))
+            if degraded:
+                parts.append(f'<p class="note">{esc("；".join(fmt_text(item) for item in degraded))}</p>')
             parts.append(
-                f'<p class="note">{esc("口径：逐行对应甲方通达信公式；父层高点 = 本轮上升段内快线最高点；只比较向下子段的离差和，不做买卖建议。")}</p>'
+                f'<p class="note">{esc("口径：以甲方公式为基准，区段离差和用补偿求和、无效值用掩码比较；顶背离为镜像扩展；不做买卖建议。")}</p>'
             )
         return "".join(parts)
 

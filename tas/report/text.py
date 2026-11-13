@@ -113,11 +113,14 @@ def render_text(candidate: Any) -> str:
         with_shi = _get(alignment, "with_shi")
     lines.append(_line("共振", f"{resonance}（与势同向 {fmt_int(with_shi)}/4）"))
 
-    # 力度比较之背离（甲方通达信公式复刻的底背离）
+    # 力度比较之背离（甲方公式 + 镜像顶背离扩展）
     divergences = _get(readings, "divergences")
-    dbl_active = _get(divergences, "active") if isinstance(divergences, dict) else None
-    dbl_active = [fmt_text(item) for item in _as_list(dbl_active)] if dbl_active else []
-    lines.append(_line("底背离", "、".join(dbl_active) if dbl_active else "无（五档：1N/2N/4N/8N/16N）"))
+    div_levels = _get(divergences, "levels") if isinstance(divergences, dict) else {}
+    div_levels = div_levels if isinstance(div_levels, dict) else {}
+    bottom = [name for name, item in div_levels.items() if isinstance(item, dict) and item.get("direction") == "bottom" and item.get("active")]
+    top = [name for name, item in div_levels.items() if isinstance(item, dict) and item.get("direction") == "top" and item.get("active")]
+    div_text = f"底背离 {'、'.join(bottom) if bottom else '无'}；顶背离 {'、'.join(top) if top else '无'}"
+    lines.append(_line("背离", div_text))
 
     # 段/势 力度状态与同向力度比
     strength_parts: List[str] = []

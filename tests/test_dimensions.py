@@ -71,10 +71,14 @@ class TestTechnicalDimension:
             assert key in readings, key
         assert set(readings["levels"]) == {"分型", "笔", "段", "势"}
         divergences = readings["divergences"]
-        assert divergences["direction"] == "bottom"
-        assert set(divergences["levels"]) == {"DBL_1N", "DBL_2N", "DBL_4N", "DBL_8N", "DBL_16N"}
+        assert divergences["direction"] == "both"
+        assert set(divergences["levels"]) == {f"DBL_{x}" for x in ("1N", "2N", "4N", "8N", "16N")} | {f"TOP_{x}" for x in ("1N", "2N", "4N", "8N", "16N")}
+        for name, item in divergences["levels"].items():
+            assert item["direction"] in ("bottom", "top")
+            assert "status" in item and "child_group" in item and "parent_group" in item
         assert isinstance(divergences["active"], list)
-        assert any("底背离" in item for item in result.evidence)
+        assert "config" in divergences and divergences["config"]["fingerprint"]
+        assert any("背离" in item and "底背离" in item for item in result.evidence)
         for level in ("分型", "笔", "段", "势"):
             item = readings["levels"][level]
             assert item["level"] == level
