@@ -126,6 +126,8 @@ python scripts/versionctl.py restore <train> --to <目录>
 - **自动化**：默认 `trigger_mode=task_end`——**一次任务收尾立即发一车**（`auto_release.py --task-end`，
   不等定时、不靠闹钟）；也可切换定时（每天 12:00/18:00，`--install-task`）或纯手动。
   失败自动回滚 + 告警文件/console/webhook 通知；`--status` 看状态、`--dry-run` 演练；
+- **发布到 Gitee**：`python scripts/publish_gitee.py`（git 原子 push + 回读一致性校验；首次 `--force`；
+  `--verify-only` 只校验）。只发布已发布快照，本地 reports/缓存/凭据不上传；
 - 详细设计、与 iia/analysis-engine 的对照、迁移方案见 [`版本管理方案.md`](版本管理方案.md)。
 
 ## 七、测试

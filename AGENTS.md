@@ -145,6 +145,8 @@ skill/contract/spec 版本并同步全部载体。详见 §七 与 `版本管理
 看状态：  python scripts/auto_release.py --status
 装任务：  python scripts/auto_release.py --install-task   # 每天 12:00/18:00（可配）
 失败时：自动回滚 + 告警文件 + console + 可选 webhook（环境变量 TAS_RELEASE_WEBHOOK）
+发布到 Gitee：python scripts/publish_gitee.py             # 推送+回读校验（首次 --force）
+只校验云端：  python scripts/publish_gitee.py --verify-only
 ```
 
 **什么算“一次任务收尾”（必须同时满足 4 条）**：

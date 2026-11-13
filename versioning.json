@@ -133,6 +133,20 @@
     "changes_archive_dir": "changes/archive",
     "compression": "zlib"
   },
+  "publish": {
+    "gitee": {
+      "enabled": true,
+      "remote": "https://gitee.com/rising-of-the-dragon/technical-analysis.git",
+      "owner": "rising-of-the-dragon",
+      "repo": "technical-analysis",
+      "branch": "master",
+      "credential_file": "../_secrets/gitee_credential.txt",
+      "verify": {
+        "api_base": "https://gitee.com/api/v5"
+      },
+      "note": "只发布 git 提交树（原子 push + tag）；本地 reports/缓存/凭据不上传。首次发布需 --force（远端有初始提交）；tag 发布后不可移动。"
+    }
+  },
   "git": {
     "mode": "auto",
     "tag_skill_prefix": "v",

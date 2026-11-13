@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "chg-706e894e162cb106",
+  "ts": "2026-11-13T15:40:16",
+  "kind": "feat",
+  "scope": "publish",
+  "note": "新增 Gitee 发布：git 原子 push + 回读三级一致性校验（树/快照/标签），状态落盘与告警；发布清单与凭据不入库",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "scripts/publish_gitee.py",
+      "status": "M",
+      "sha256": "01868125c9aae1f958f9fb91e37da97fc509760754eb34312d394d1306f252d7"
+    },
+    {
+      "path": "versioning.json",
+      "status": "M",
+      "sha256": "9b61cd262700936c8a31eac77ff821372953de5ba7266dcb2997f2cdbc3e713a"
+    },
+    {
+      "path": ".gitignore",
+      "status": "M",
+      "sha256": "a3c369e1533113e98d6bbe4c8e4f4136b9eb796275b17c799f4de253ec23c4f8"
+    },
+    {
+      "path": "tests/test_publish_gitee.py",
+      "status": "M",
+      "sha256": "17e6f47c0b1f02edd70c2c4e9b82effc9d73bb85f3e8a7ea041e527665b844b9"
+    },
+    {
+      "path": "版本管理方案.md",
+      "status": "M",
+      "sha256": "39abb2b69260a2f9a7e8b4aa88d3fa96d38aa3780efa964b07a63e22e97fc998"
+    },
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "651f3d35db86392d2a00da24c386fb88da7a1199e6d71fc146941228d8dc575f"
+    },
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "0177ee777ccb3db4a447027556e097c3e7bde1cde2b5473187cbc7b8cd31baa1"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "36212607cff754f66185f89ffd1f7ee43878528f20321957b1c33e2156a592f6"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "46ca1ab2f8c7d4e767e870754462bfae2a733f65f69843f5a3f8027b9fef1887"
+    },
+    {
+      "path": "论证过程记录.md",
+      "status": "M",
+      "sha256": "e0d3eae0e98647fc7da0821f85708698b10c630cc37742dea23aa41d5c6d15fa"
+    },
+    {
+      "path": "架构论证方案.md",
+      "status": "M",
+      "sha256": "5164b8596b757ed17b5fbf31a451584f016635cb4f2d90607a41a4e84c0de4e0"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 24,
+    "hash": "2b2922120d3fee1bc03c6c2d8ffc40821f5f05d4f89876f97d7ac9908237c63f"
+  }
+}
