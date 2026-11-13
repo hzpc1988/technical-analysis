@@ -91,6 +91,34 @@ class TestDecide:
         assert decision["action"] == "skip"
         assert "最小间隔" in decision["reason"]
 
+    def test_task_end_ignores_interval_but_respects_enabled(self, tmp_path):
+        root = _repo_with_policy(tmp_path, automation={"auto_release": {"min_interval_minutes": 240, "enabled": False}})
+        v = Versioning(root)
+        _make_change_file(root)
+        v.change("fix", "任务收尾", files=["tas/__init__.py"])
+        decision = auto_release.decide(v, v.policy, ignore_interval=True)
+        assert decision["action"] == "skip"
+        assert "enabled" in decision["reason"]
+        policy = json.loads((root / "versioning.json").read_text(encoding="utf-8"))
+        policy["automation"]["auto_release"]["enabled"] = True
+        decision = auto_release.decide(Versioning(root), policy, ignore_interval=True)
+        assert decision["action"] == "release"
+
+    def test_task_end_publishes_without_waiting_interval(self, tmp_path):
+        root = _repo_with_policy(tmp_path, automation={"auto_release": {"min_interval_minutes": 240}})
+        v = Versioning(root)
+        _make_change_file(root)
+        v.change("fix", "第一车", files=["tas/__init__.py"])
+        v.release(skip_gates=True)  # 1.0.1
+        _make_change_file(root)
+        v.change("fix", "任务收尾第二车", files=["tas/__init__.py"])
+        # 普通调用会被 240 分钟间隔拦住
+        assert auto_release.main(["--root", str(root), "--dry-run"]) == 0
+        # task_end 触发：忽略间隔，立即发车
+        code = auto_release.main(["--root", str(root), "--task-end"])
+        assert code == 0
+        assert (root / "VERSION").read_text(encoding="utf-8").strip() == "1.0.2"
+
 
 class TestRun:
     def test_success_releases_and_writes_state(self, tmp_path):

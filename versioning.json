@@ -107,8 +107,9 @@
       "schedule": ["12:00", "18:00"],
       "min_pending_changes": 1,
       "min_interval_minutes": 240,
+      "trigger_mode": "task_end",
       "dry_run": false,
-      "note": "由 scripts/auto_release.py 执行；定时任务只是触发器，是否发车由本配置与待发布片段决定"
+      "note": "trigger_mode: schedule=定时任务；task_end=AI/人收尾时用 --task-end（推荐，不靠闹钟）；manual=只手动。task_end 忽略最小间隔，但仍尊重 enabled 与 min_pending_changes"
     },
     "notify": {
       "channels": ["alert_file", "console", "webhook"],

@@ -140,6 +140,7 @@ skill/contract/spec 版本并同步全部载体。详见 §七 与 `版本管理
 
 ```text
 定时发车：python scripts/auto_release.py          # 定时任务到点执行；按配置决策
+任务收尾：python scripts/auto_release.py --task-end   # 本次任务有改动就立即发车（不靠闹钟，推荐 AI 收尾用）
 看会不会发：python scripts/auto_release.py --dry-run
 看状态：  python scripts/auto_release.py --status
 装任务：  python scripts/auto_release.py --install-task   # 每天 12:00/18:00（可配）

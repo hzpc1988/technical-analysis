@@ -16,8 +16,9 @@
 用法::
 
     python scripts/auto_release.py                    # 按配置决策并执行（定时任务调用这个）
+    python scripts/auto_release.py --task-end        # 任务收尾触发：有改动就发，不等到点（推荐 AI 收尾）
     python scripts/auto_release.py --dry-run          # 只看决策，不动任何文件
-    python scripts/auto_release.py --force            # 忽略间隔/开关（有片段就发）
+    python scripts/auto_release.py --force            # 忽略开关与间隔（有片段就发）
     python scripts/auto_release.py --status           # 看状态（定时任务是否装、下次发车条件）
     python scripts/auto_release.py --install-task     # 注册每日 12:00 / 18:00 两班
     python scripts/auto_release.py --uninstall-task   # 删除已注册任务
@@ -118,13 +119,20 @@ def _parse_ts(text: str) -> Optional[dt.datetime]:
 # ---------------------------------------------------------------------------
 # 决策：该不该发车
 # ---------------------------------------------------------------------------
-def decide(v: Versioning, policy: Dict[str, Any], *, force: bool = False) -> Dict[str, Any]:
+def decide(
+    v: Versioning,
+    policy: Dict[str, Any],
+    *,
+    force: bool = False,
+    ignore_interval: bool = False,
+) -> Dict[str, Any]:
     auto = (policy.get("automation") or {}).get("auto_release") or {}
     enabled = bool(auto.get("enabled", False))
     pending = len(v.pending_changes())
     base = {
         "enabled": enabled,
         "pending_changes": pending,
+        "trigger_mode": str(auto.get("trigger_mode", "schedule")),
         "schedule": list(auto.get("schedule") or []),
         "min_pending_changes": int(auto.get("min_pending_changes", 1) or 1),
         "min_interval_minutes": int(auto.get("min_interval_minutes", 0) or 0),
@@ -136,13 +144,15 @@ def decide(v: Versioning, policy: Dict[str, Any], *, force: bool = False) -> Dic
         return {**base, "action": "skip", "reason": "没有待发布变更片段（干净状态，跳过）"}
     if not force and pending < base["min_pending_changes"]:
         return {**base, "action": "skip", "reason": f"待发布片段 {pending} < 最小片段数 {base['min_pending_changes']}"}
-    if not force and base["min_interval_minutes"] > 0 and base["last_release_time"]:
+    if not force and not ignore_interval and base["min_interval_minutes"] > 0 and base["last_release_time"]:
         last = _parse_ts(base["last_release_time"])
         if last is not None:
             elapsed = (dt.datetime.now() - last).total_seconds()
             if elapsed < base["min_interval_minutes"] * 60:
                 remain = int((base["min_interval_minutes"] * 60 - elapsed) // 60) + 1
                 return {**base, "action": "skip", "reason": f"距上次发布 {int(elapsed // 60)} 分钟，未到最小间隔 {base['min_interval_minutes']} 分钟（还需约 {remain} 分钟）"}
+    if ignore_interval and not force:
+        base["interval_skipped"] = "task_end（任务收尾触发，不等待定时/最小间隔）"
     return {**base, "action": "release", "reason": "满足发车条件"}
 
 
@@ -232,7 +242,7 @@ def run(args: argparse.Namespace) -> int:
         print(f"[失败] {exc}", file=sys.stderr)
         return 2
     policy = v.policy
-    decision = decide(v, policy, force=args.force)
+    decision = decide(v, policy, force=args.force, ignore_interval=bool(getattr(args, "task_end", False)))
     notify_result: Dict[str, Any] = {"delivered": [], "errors": []}
     result: Dict[str, Any] = {"ok": True, "decision": decision}
 
@@ -468,6 +478,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--json", action="store_true", help="机器可读输出")
     parser.add_argument("--dry-run", action="store_true", help="只看决策，不动文件")
     parser.add_argument("--force", action="store_true", help="忽略开关与间隔（有片段就发）")
+    parser.add_argument("--task-end", action="store_true", help="任务收尾触发：有片段就发、不等最小间隔（仍尊重 enabled/最小片段数）；推荐 AI 收尾使用")
     parser.add_argument("--note", default="", help="本次发车的说明（默认 auto-release：定时自动发车）")
     parser.add_argument("--status", action="store_true", help="显示自动化状态")
     parser.add_argument("--install-task", action="store_true", help="注册每日定时任务（Windows schtasks）")

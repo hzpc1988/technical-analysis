@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "chg-c99e897c22ea2861",
+  "ts": "2026-11-13T14:27:47",
+  "kind": "feat",
+  "scope": "automation",
+  "note": "新增 task_end 触发模式：任务收尾即发车（不等定时、不靠闹钟）；默认 trigger_mode=task_end，保留 schedule/manual",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "scripts/auto_release.py",
+      "status": "M",
+      "sha256": "188291cc875a3eeb767c7973a9ba78fa14c8e7108ae28a8fc1bf263d2fe29e27"
+    },
+    {
+      "path": "versioning.json",
+      "status": "M",
+      "sha256": "e5c8462067b2beb3ea74fef3a82f48decc1d5335967e00910251176476be0ec6"
+    },
+    {
+      "path": "tests/test_auto_release.py",
+      "status": "M",
+      "sha256": "588d6423bd312d17cb67331b50cb9a9f53c397ee41c78207d883743892621a31"
+    },
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "45b708c001b5349bca2c22c9138c0c6baedce64d2a05e7f7940115ef89274dab"
+    },
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "dbf7cf048a02aab7199e1d33fb1c6a3558ff19da3d8942ead4072fc2bd7fcc80"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "02a202b7227c79c0a698cb7d7a25fdca283d251f63cd2b0e550ec0110b67b486"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "2e77b916c49d96fe27a246fb1d85f98fc45fc7824e408699873110cda3731a8c"
+    },
+    {
+      "path": "版本管理方案.md",
+      "status": "M",
+      "sha256": "1a03804ba0853cadde2f36387446a9388e74ba27d56edf202ebdf05908460cf6"
+    },
+    {
+      "path": "论证过程记录.md",
+      "status": "M",
+      "sha256": "069ca0ebda7e9104be85ddcb7dccf3390dd5793b4d47afd2bd721927a9e9d057"
+    },
+    {
+      "path": "架构论证方案.md",
+      "status": "M",
+      "sha256": "12138f73aa9b3000f247e67171b744908785969147e4bc22cbdf7e2bbdb59c21"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 18,
+    "hash": "7488e80da54dfec67e3085e2211c37edb16d0fb3d9b1f674a3a00e4626fa482c"
+  }
+}

@@ -9,7 +9,7 @@ description: >-
   用户说「扫描」+ 多个标的 → 批量读数表。
   输出：四层方向、均线读数、8 类区间、离差、力度比较、技术状态评分；单文件 HTML 报告 + CSV/JSON。
   力度阈值与选股规则是基线草案，按甲方要求逐期迭代——改 spec 不改代码。
-version: 1.2.2
+version: 1.3.0
 ---
 
 # 技术面分析与选股技能（TAS）
@@ -91,8 +91,9 @@ python -m tas selftest                      # 离线自检（不联网）
 - **发布**：`python scripts/versionctl.py release --note "对外说明"`——聚合变更片段、自动升
   skill/contract/spec 版本、生成不可变发布清单（内容寻址）、自动写 CHANGELOG、打 git tag（可用时）。
 - **校验**：`python scripts/versionctl.py verify [--full]`；**回滚**：`restore <train> --to <目录>`。
-- **自动化**：`python scripts/auto_release.py`（定时任务调用，按配置决定是否发车；失败自动回滚并通知）；
-  `--install-task` 注册每日两班，`--status` 看状态，`--dry-run` 只演练。
+- **自动化**：默认“任务收尾即发”——任务结束时跑 `python scripts/auto_release.py --task-end`
+  （有改动就立即发一车，不等定时、不靠闹钟）；失败自动回滚并通知。
+  也可用定时模式（`--install-task` 注册每日两班）、`--status` 看状态、`--dry-run` 演练。
 - 机制与对照（为什么比整数版本/计数器版本更耐高频迭代）：见 `版本管理方案.md`；
   版本策略只在 `versioning.json` 改。
 
