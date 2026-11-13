@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "id": "chg-d486828d7677e283",
+  "ts": "2026-11-13T16:34:24",
+  "kind": "feat",
+  "scope": "divergence",
+  "note": "按甲方通达信公式逐行复刻底背离 DBL_1N..16N：引擎/维度/报告/口径文档；评分与选股降级为早期示例，单标的报告不再展示自造评分",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "tas/engine/divergence.py",
+      "status": "M",
+      "sha256": "f49eaf812c6a8ce5b578c2e60500fd00cfcf11ed2c5225c08bb8db3b528c4668"
+    },
+    {
+      "path": "tas/engine/README.md",
+      "status": "M",
+      "sha256": "0a0378daa8fa61d8a8b31e10ef5c6b720ece8d33617c6118a5370cb3076d61dd"
+    },
+    {
+      "path": "tas/dimensions/technical.py",
+      "status": "M",
+      "sha256": "0c445d93953d459fd4c06ab92d5bcbf7fca888428a3c7b6fc703ead933590401"
+    },
+    {
+      "path": "tas/report/sections.py",
+      "status": "M",
+      "sha256": "7fc19e3a30c62d65f548de23af66738dbd8c94459f66195f51b415ce56944d02"
+    },
+    {
+      "path": "tas/report/text.py",
+      "status": "M",
+      "sha256": "ad425a8cef789282b36c89e7069a2c687a757d13dcc234d8bbc4ca9ed968c03d"
+    },
+    {
+      "path": "tas/report/API.md",
+      "status": "M",
+      "sha256": "61c2651964b534fcc2c0bfca773de0dbabdcb3c27093317472841a573734bdea"
+    },
+    {
+      "path": "tests/test_divergence.py",
+      "status": "M",
+      "sha256": "34ca3796f9a709b2d8bf9b2bf0b84daac69494e4124f8dfa54f19617429c8bea"
+    },
+    {
+      "path": "tests/test_dimensions.py",
+      "status": "M",
+      "sha256": "1954bb2dd948ece3f0e0c2f154017e57a7943170b47faa1f711830b359d4b446"
+    },
+    {
+      "path": "tests/test_report_html.py",
+      "status": "M",
+      "sha256": "e0cc4744f3cff21f194d407227b272359e841c20b4d0b84b79bbfdb0f4ed7ca1"
+    },
+    {
+      "path": "tests/test_report_text.py",
+      "status": "M",
+      "sha256": "23dd15223669b89fb782d8722a0363ba3a64c71c910b08891a44501f23102672"
+    },
+    {
+      "path": "定义/背离口径-v1.md",
+      "status": "M",
+      "sha256": "01c1cff25bf6900535341ba9f870a88c48c60c891bb85021aec19350704fb1c4"
+    },
+    {
+      "path": "定义/力度与选股口径-v1.md",
+      "status": "M",
+      "sha256": "bd64862f5366ed20ef3a5eec824cbf9334dea406350cdf8ed8fb5cd7d106b882"
+    },
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "e2dea7dd3333b886c7f15d47bfad57a11d0c478933ba01e49f690bfe8a91e6a7"
+    },
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "a3f83d2177f325fbbb37f20136ead50f6ddacdbcba65134e0d0293d02a681860"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "694785708438d5e629a6d803706acb5941c2d08359b1c298ea37c605382afafa"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "d5c8900674552783d64dfbcc0a2ffcbf294f31bd4ec2d317f8a6ac56e66b15e5"
+    },
+    {
+      "path": "论证过程记录.md",
+      "status": "M",
+      "sha256": "9301a16ce40963f4b8879d90e1b73c5103024eff5343f197c1e89cb2d53ff7a0"
+    },
+    {
+      "path": "架构论证方案.md",
+      "status": "M",
+      "sha256": "a41d43e9a5a1543cdd3727fa77ab0df2b38fc1e8bd6abdce32bddcfb77abbb8f"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 26,
+    "hash": "4123a39d41689e218237c2501c9f661c2c0d49b7d130e4218893e7f822ce49e2"
+  }
+}

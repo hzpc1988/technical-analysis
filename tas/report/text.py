@@ -91,13 +91,12 @@ def render_text(candidate: Any) -> str:
     lines.append(_line("标的", f"{display}  品种 {kind}  市场 {market}"))
     lines.append(_line("数据截止", _cutoff_text(candidate, readings, technical)))
 
-    # 综合分 / 排名
+    # 综合分 / 排名：只在选股结果里展示（单标的分析不展示评分）
     score = _get(candidate, "score")
-    if score is None:
-        score = _get(technical, "score")
-    rank = _get(candidate, "rank")
-    rank_text = f"第 {fmt_int(rank)} 名" if _num_or_none(rank) is not None else DASH
-    lines.append(_line("综合分", f"{fmt_num(score)}  排名 {rank_text}"))
+    if _num_or_none(score) is not None:
+        rank = _get(candidate, "rank")
+        rank_text = f"第 {fmt_int(rank)} 名" if _num_or_none(rank) is not None else DASH
+        lines.append(_line("综合分", f"{fmt_num(score)}  排名 {rank_text}"))
 
     # 四层方向
     direction_parts: List[str] = []
@@ -113,6 +112,12 @@ def render_text(candidate: Any) -> str:
         alignment = _get(readings, "alignment")
         with_shi = _get(alignment, "with_shi")
     lines.append(_line("共振", f"{resonance}（与势同向 {fmt_int(with_shi)}/4）"))
+
+    # 力度比较之背离（甲方通达信公式复刻的底背离）
+    divergences = _get(readings, "divergences")
+    dbl_active = _get(divergences, "active") if isinstance(divergences, dict) else None
+    dbl_active = [fmt_text(item) for item in _as_list(dbl_active)] if dbl_active else []
+    lines.append(_line("底背离", "、".join(dbl_active) if dbl_active else "无（五档：1N/2N/4N/8N/16N）"))
 
     # 段/势 力度状态与同向力度比
     strength_parts: List[str] = []

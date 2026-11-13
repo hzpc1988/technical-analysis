@@ -234,11 +234,13 @@ class TestRenderTextDegraded:
         assert "—" in text
         assert len(text.splitlines()) <= MAX_TEXT_LINES
 
-    def test_score_falls_back_to_dimension_score(self):
+    def test_score_not_shown_for_single_analysis(self):
+        # 单标的分析不展示评分；维度分不再回退成“综合分”
         dimension = make_dimension(score=61.5)
         text = render(make_candidate(dimension=dimension, score=None, rank=None))
-        assert "61.50" in text
-        assert "排名 —" in text  # 排名缺失显示 —
+        assert "61.50" not in text
+        assert "综合分" not in text
+        assert "底背离" in text
 
     def test_degraded_items_capped(self):
         dimension = make_dimension(

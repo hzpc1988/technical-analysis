@@ -123,6 +123,20 @@ def make_readings() -> dict:
             "as_of": "2026-11-12",
         },
         "alignment": {"with_shi": 4, "all_up": True, "all_down": False},
+        "divergences": {
+            "direction": "bottom",
+            "levels": {
+                "DBL_1N": {"child_group": "1N", "parent_group": "4N", "active": False, "child_sum_dev": -3.2, "prior_sum_dev_low": -8.1, "bars_since_parent_peak": 12, "bars_since_parent_up_flip": 40, "child_prior_dev_low": -1.1, "active_with_dev_condition": False},
+                "DBL_2N": {"child_group": "2N", "parent_group": "8N", "active": True, "child_sum_dev": -2.1, "prior_sum_dev_low": -6.4, "bars_since_parent_peak": 18, "bars_since_parent_up_flip": 55, "child_prior_dev_low": -0.9, "active_with_dev_condition": True},
+                "DBL_4N": {"child_group": "4N", "parent_group": "16N", "active": False},
+                "DBL_8N": {"child_group": "8N", "parent_group": "32N", "active": False},
+                "DBL_16N": {"child_group": "16N", "parent_group": "64N", "active": False},
+            },
+            "active": ["DBL_2N"],
+            "any": True,
+            "use_dev_condition": False,
+            "assumptions": ["XXX=方向（±2↔±1）", "MA1=快线 F", "SUM_DEV=离差和"],
+        },
     }
 
 
@@ -148,6 +162,7 @@ def make_dimension(
                 "technical.ma",
                 "technical.levels",
                 "technical.strength",
+                "technical.divergence",
                 "technical.segments",
                 "technical.evidence",
             ]
@@ -280,6 +295,7 @@ class TestSingleReport:
             "均线读数",
             "四级方向与离差",
             "力度比较",
+            "力度比较 · 背离",
             "最近 8 类区间",
             "证据与降级",
             "运行清单",

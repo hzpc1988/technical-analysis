@@ -11,6 +11,7 @@ technical.summary      技术面总览            四层方向/8 类/离差/本�
 technical.ma           均线读数              四层 F/M/S、F−S 与 M−S 乖离%、排列
 technical.levels       四级方向与离差        逐层方向、b/c/a、DEV/SUM_DEV/MEAN_DEV、W、动量、valid
 technical.strength     力度比较              逐层 power/同向比/反向比/动量/状态/flags + 口径说明
+technical.divergence   力度比较 · 背离       甲方通达信公式复刻的底背离五档（1N/2N/4N/8N/16N）
 technical.segments     最近 8 类区间         每层最近 3 段：区间、标签、根数、涨跌%、均离差、power
 technical.evidence     证据与降级            evidence 列表 + degraded 列表（降级必须可见）
 global.manifest        运行清单              版本/契约/规格/维度版本/数据源/指纹/降级/备注
@@ -50,6 +51,7 @@ DEFAULT_TECHNICAL_SECTIONS: Tuple[str, ...] = (
     "technical.ma",
     "technical.levels",
     "technical.strength",
+    "technical.divergence",
     "technical.segments",
     "technical.evidence",
 )
@@ -495,23 +497,25 @@ class VerdictSection(SectionRenderer):
         candidate = ctx.candidate
         readings = ctx.readings if isinstance(ctx.readings, dict) else {}
         strength = _strength_of(readings)
-        dimension = ctx.dimension
-        score = _get(candidate, "score")
-        if score is None:
-            score = _get(dimension, "score")
-        rank = _get(candidate, "rank")
+        score = _num_or_none(_get(candidate, "score"))
+        rank = _num_or_none(_get(candidate, "rank"))
         alignment = _alignment_of(readings)
         with_shi = _get(strength, "alignment_with_shi")
         if with_shi is None:
             with_shi = _get(alignment, "with_shi")
-        rows = [
-            ["综合分", fmt_num(score)],
-            ["排名", f"第 {fmt_int(rank)} 名" if _num_or_none(rank) is not None else DASH],
-            ["共振", _text(_get(strength, "resonance"), "—（无力度读数）")],
-            ["与势同向", f"{fmt_int(with_shi)}/4"],
-            ["力度综合分", fmt_num(_get(strength, "composite"))],
-            ["数据截止", _cutoff_text(ctx)],
-        ]
+        rows: List[List[Any]] = []
+        # 评分/排名只在选股结果（candidate 已评分）里展示；单标的分析不展示自造评分
+        if score is not None:
+            rows.append(["综合分", fmt_num(score)])
+        if rank is not None:
+            rows.append(["排名", f"第 {fmt_int(rank)} 名"])
+        rows.extend(
+            [
+                ["共振", _text(_get(strength, "resonance"), "—（无力度读数）")],
+                ["与势同向", f"{fmt_int(with_shi)}/4"],
+                ["数据截止", _cutoff_text(ctx)],
+            ]
+        )
         parts: List[str] = [kv_table(rows), self._direction_line(readings), self._strength_line(strength)]
         rejected = _as_list(_get(candidate, "rejected_by"))
         if rejected:
@@ -801,6 +805,60 @@ class TechnicalStrengthSection(SectionRenderer):
 
 
 # ---------------------------------------------------------------------------
+# technical.divergence
+# ---------------------------------------------------------------------------
+class TechnicalDivergenceSection(SectionRenderer):
+    """力度比较 · 背离：甲方通达信公式复刻的底背离五档（1N/2N/4N/8N/16N）。"""
+
+    section_id = "technical.divergence"
+    title = "力度比较 · 背离"
+    order = 55
+    display_name = "力度比较 · 背离"
+    description = "按甲方数据公式复刻的底背离判断：子层向下段的离差和比父层高点以来最弱同向段更弱。"
+
+    _LEVELS: Tuple[str, ...] = ("DBL_1N", "DBL_2N", "DBL_4N", "DBL_8N", "DBL_16N")
+
+    def render(self, ctx: SectionContext) -> str:
+        readings = ctx.readings if isinstance(ctx.readings, dict) else {}
+        divergences = _dict(_get(readings, "divergences"))
+        levels = _dict(_get(divergences, "levels"))
+        rows: List[List[Any]] = []
+        for name in self._LEVELS:
+            item = _dict(levels.get(name))
+            if not item:
+                continue
+            rows.append(
+                [
+                    name,
+                    f"{_text(_get(item, 'child_group'))} → {_text(_get(item, 'parent_group'))}",
+                    "是" if bool(_get(item, "active")) else "—",
+                    fmt_num(_get(item, "child_sum_dev")),
+                    fmt_num(_get(item, "prior_sum_dev_low")),
+                    fmt_int(_get(item, "bars_since_parent_peak")),
+                    "是" if bool(_get(item, "active_with_dev_condition")) else "—",
+                ]
+            )
+        active = _as_list(_get(divergences, "active"))
+        summary = [
+            ["结论", "底背离：" + ("、".join(fmt_text(x) for x in active) if active else "无")],
+            ["方向", "底背离（甲方公式只提供 DBL；顶背离未提供、未自造）"],
+            ["变量映射", "XXX=方向（±2↔±1）· SUM_DEV=离差和 · MA1=快线 F"],
+            ["注释条件", "原公式注释掉的 DEV 第二条件默认未启用（最后一列为只读参考）"],
+        ]
+        parts: List[str] = [table(
+            ["级别", "子层 → 父层", "底背离", "子层离差和", "父层高点以来前低", "距父层高点(根)", "DEV 条件(注释)"],
+            rows,
+        ), kv_table(summary)]
+        if not rows:
+            parts.append(f'<p class="dash">{DASH} 无背离读数（数据降级或样本不足）。</p>')
+        else:
+            parts.append(
+                f'<p class="note">{esc("口径：逐行对应甲方通达信公式；父层高点 = 本轮上升段内快线最高点；只比较向下子段的离差和，不做买卖建议。")}</p>'
+            )
+        return "".join(parts)
+
+
+# ---------------------------------------------------------------------------
 # technical.segments
 # ---------------------------------------------------------------------------
 class TechnicalSegmentsSection(SectionRenderer):
@@ -1009,6 +1067,7 @@ BUILTIN_SECTION_RENDERERS: Tuple[SectionRenderer, ...] = (
     TechnicalMaSection(),
     TechnicalLevelsSection(),
     TechnicalStrengthSection(),
+    TechnicalDivergenceSection(),
     TechnicalSegmentsSection(),
     TechnicalEvidenceSection(),
     ManifestSection(),
@@ -1043,6 +1102,7 @@ __all__ = [
     "TechnicalMaSection",
     "TechnicalLevelsSection",
     "TechnicalStrengthSection",
+    "TechnicalDivergenceSection",
     "TechnicalSegmentsSection",
     "TechnicalEvidenceSection",
     "ManifestSection",

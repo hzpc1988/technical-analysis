@@ -67,9 +67,14 @@ class TestTechnicalDimension:
         assert result.meta["bars"] == len(synthetic_bars)
 
         readings = result.readings
-        for key in ("group_set", "N", "levels", "strength", "segments", "bars", "alignment"):
+        for key in ("group_set", "N", "levels", "strength", "segments", "bars", "alignment", "divergences"):
             assert key in readings, key
         assert set(readings["levels"]) == {"分型", "笔", "段", "势"}
+        divergences = readings["divergences"]
+        assert divergences["direction"] == "bottom"
+        assert set(divergences["levels"]) == {"DBL_1N", "DBL_2N", "DBL_4N", "DBL_8N", "DBL_16N"}
+        assert isinstance(divergences["active"], list)
+        assert any("底背离" in item for item in result.evidence)
         for level in ("分型", "笔", "段", "势"):
             item = readings["levels"][level]
             assert item["level"] == level

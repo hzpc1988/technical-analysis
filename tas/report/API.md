@@ -52,11 +52,12 @@ def table(headers: list[str], rows: list[list[str]], *, cls="") -> str
 | section_id | 标题 | 输入 | 内容 |
 |---|---|---|---|
 | `global.header` | — | candidate/manifest/spec | 标题、标的、as_of、生成时间、规格 id/版本、**合成数据横幅**（`meta["data_synthetic"]`）、降级横幅 |
-| `global.verdict` | 结论摘要 | candidate+technical | 综合分/排名（若有）、一句方向摘要（四层方向）、共振、力度要点（段/势 状态与 ratio）、数据截止日；无建议措辞 |
+| `global.verdict` | 结论摘要 | candidate+technical | 综合分/排名（仅选股结果，单标的分析不展示）、四层方向、共振、力度要点（段/势 状态与 ratio）、数据截止日；无建议措辞 |
 | `technical.summary` | 技术面总览 | readings | 四层方向/8 类/离差/离差和/均离差/本段/翻转/力度状态 一张表 |
 | `technical.ma` | 均线读数 | readings | 四层 F/M/S 数值 + F−S 乖离%、M−S 乖离%、排列 |
 | `technical.levels` | 四级方向与离差 | readings | 逐层：方向、b/c/a、DEV/SUM_DEV/MEAN_DEV、本段 W、动量、valid |
 | `technical.strength` | 力度比较 | readings.strength | 逐层 power、ratio_prev_same、ratio_prev_opposite、momentum、state、flags；附口径说明一句（阈值来自 spec） |
+| `technical.divergence` | 力度比较 · 背离 | readings.divergences | 甲方公式复刻的底背离五档：是否背离、子层离差和、父层高点以来前低、距高点根数、DEV 注释条件参考 |
 | `technical.segments` | 最近 8 类区间 | readings.segments | 每层最近 3 段：区间日期、标签、根数、涨跌%、均离差、power |
 | `technical.evidence` | 证据与降级 | dimension | evidence 列表 + degraded 列表（降级必须可见，不许藏） |
 | `global.manifest` | 运行清单 | manifest | 版本/契约/规格/维度版本/数据源/指纹/降级/备注 表格 |

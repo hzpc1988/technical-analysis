@@ -11,6 +11,7 @@
 | `resample.py` | `to_bars(df, n)`：每 n 根合成一根 | v10 基线逐行移植 |
 | `fenxingbiduanshi.py` | 均线组 / 方向 / 8 类 / 离差 / 分段 / `analyze` | v10 基线逐行移植 + `level_readings` 别名 |
 | `strength.py` | `segment_stats` / `strength_last` / `strength_profile` | 新增（v1 基线，阈值读 spec） |
+| `divergence.py` | 甲方通达信背离公式逐行复刻：DBL_1N…DBL_16N（底背离） | 新增（v1，只按甲方公式，未自造） |
 | `audit/ref.py` | 公式直译（`math.fsum`） | v10 基线移植 |
 | `audit/exact.py` | `Fraction` 精确有理数 | v10 基线移植 |
 | `audit/check.py` | 命令行三路互证 | 基线适配：目录改命令行参数，抽出 `compare_ref` / `compare_exact` |

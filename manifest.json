@@ -1,36 +1,36 @@
 {
   "manifest_version": 1,
-  "skill_version": "1.4.0",
+  "skill_version": "1.5.0",
   "contract_version": 1,
-  "file_count": 131,
-  "generated_at": "2026-11-13T15:40:21",
+  "file_count": 133,
+  "generated_at": "2026-11-13T16:34:29",
   "files": {
     ".ta-skill.json": {
       "sha256": "1ced062ce27b31ba8844e98ce1dd88af1cfbe7176df96986c7cef92eae41d8c5",
       "size": 2811
     },
     "AGENTS.md": {
-      "sha256": "651f3d35db86392d2a00da24c386fb88da7a1199e6d71fc146941228d8dc575f",
-      "size": 10976
+      "sha256": "e2dea7dd3333b886c7f15d47bfad57a11d0c478933ba01e49f690bfe8a91e6a7",
+      "size": 11343
     },
     "CHANGELOG.md": {
-      "sha256": "d931a256263bd338a08c39cb32736fcfab32d04b8b50d52dcc24fe42d656a1d4",
-      "size": 7774
+      "sha256": "0791b07fb82b663cbbad729b4d7369cfd6ed7f43f7b70deb30d5dea7db4411e2",
+      "size": 8063
     },
     "README.md": {
-      "sha256": "36212607cff754f66185f89ffd1f7ee43878528f20321957b1c33e2156a592f6",
-      "size": 9085
+      "sha256": "694785708438d5e629a6d803706acb5941c2d08359b1c298ea37c605382afafa",
+      "size": 9354
     },
     "SKILL.md": {
-      "sha256": "a27b91d2faea9f319d7e0cbdb18885744cd497889b805a493b67de2fd3ec4b0f",
-      "size": 9901
+      "sha256": "d286e2168a608119d6216060ee35cdb9ea0f90dca3d86cd5df393e4ee79486c4",
+      "size": 10286
     },
     "analyze.py": {
       "sha256": "8d3bcf76dc3824a04e784deef01c139a79df1e1668d1dd872e06c4753356ec2d",
       "size": 384
     },
     "pyproject.toml": {
-      "sha256": "134bdfe162d172e9b1eec32a97e6ed5256407234fb30916c108c61ca4bcd3510",
+      "sha256": "8fd823e8059f8a747ee79c5db197aace67494735c1f5fa757534109fbd8e4866",
       "size": 839
     },
     "scan.py": {
@@ -190,16 +190,16 @@
       "size": 1487
     },
     "tas/dimensions/technical.py": {
-      "sha256": "cc9b8aa71835bdd8e4a6d1a132ac12dcc2c4b48e21f92ada87046d4e06357e4c",
-      "size": 21093
+      "sha256": "0c445d93953d459fd4c06ab92d5bcbf7fca888428a3c7b6fc703ead933590401",
+      "size": 21850
     },
     "tas/engine/API.md": {
       "sha256": "d6522b01ce53f3e9643559149de10a690f566f14e1ab9637535ab718c84c26e1",
       "size": 8741
     },
     "tas/engine/README.md": {
-      "sha256": "76b26c89a4f9dd18cba1e8fcea5363cd15213d0b60f04213c2e43ec54ebc18e6",
-      "size": 2887
+      "sha256": "0a0378daa8fa61d8a8b31e10ef5c6b720ece8d33617c6118a5370cb3076d61dd",
+      "size": 3033
     },
     "tas/engine/__init__.py": {
       "sha256": "e3d5529342aacca7e6b67421ebf52f29678346aee26249733f2f41ecfa431db4",
@@ -224,6 +224,10 @@
     "tas/engine/audit/verify_full.py": {
       "sha256": "eb043de9b603849da9ec7b785daf7585f8ab5ce735c0e810a7d730331dbcb743",
       "size": 9515
+    },
+    "tas/engine/divergence.py": {
+      "sha256": "f49eaf812c6a8ce5b578c2e60500fd00cfcf11ed2c5225c08bb8db3b528c4668",
+      "size": 10968
     },
     "tas/engine/fenxingbiduanshi.py": {
       "sha256": "238fbeeddced5359f812e831a1c2c70509442015eac89d95b7916e6455e4f717",
@@ -270,8 +274,8 @@
       "size": 1561
     },
     "tas/report/API.md": {
-      "sha256": "f5a0a26f8d047a3fbe8677d79c8f07f2ceffafcdebe8e81dd637b713653cbf3b",
-      "size": 7020
+      "sha256": "61c2651964b534fcc2c0bfca773de0dbabdcb3c27093317472841a573734bdea",
+      "size": 7249
     },
     "tas/report/README.md": {
       "sha256": "8db520ca82258f87c591195b8ac610e8434f38b9cdabdf0d802ba842232af609",
@@ -294,12 +298,12 @@
       "size": 29998
     },
     "tas/report/sections.py": {
-      "sha256": "2b367ac67a761962f60fbd17aa7dc6090f3a535b3dca00019dd5f270b71f06cd",
-      "size": 44201
+      "sha256": "7fc19e3a30c62d65f548de23af66738dbd8c94459f66195f51b415ce56944d02",
+      "size": 47295
     },
     "tas/report/text.py": {
-      "sha256": "f3855f25c3b72a3c36edc4273ea4a954ba04d5fc57af355099d45fe8f4e1d4e4",
-      "size": 8852
+      "sha256": "ad425a8cef789282b36c89e7069a2c687a757d13dcc234d8bbc4ca9ed968c03d",
+      "size": 9322
     },
     "tas/screening/API.md": {
       "sha256": "18b9cc39341a1582e7209791fd79a3d02059afd5fa99bbb1190a8aa51cb9b6f9",
@@ -350,7 +354,7 @@
       "size": 3046
     },
     "tas/version.py": {
-      "sha256": "4ec38a46ea434b4828655e8a35a7fcd5841f6757a55caf10d21099392a45159d",
+      "sha256": "e49f2ce7fafbacf9e341f2941ee08bb4fbeda27c580fa8a44b0bcb4a70598c75",
       "size": 706
     },
     "tests/conftest.py": {
@@ -406,8 +410,12 @@
       "size": 10414
     },
     "tests/test_dimensions.py": {
-      "sha256": "261543d3387f5343bbda9aa1c98225709083f72d4a11a3d2e94691803d23a43b",
-      "size": 6371
+      "sha256": "1954bb2dd948ece3f0e0c2f154017e57a7943170b47faa1f711830b359d4b446",
+      "size": 6704
+    },
+    "tests/test_divergence.py": {
+      "sha256": "34ca3796f9a709b2d8bf9b2bf0b84daac69494e4124f8dfa54f19617429c8bea",
+      "size": 5534
     },
     "tests/test_engine_audit.py": {
       "sha256": "3975d2c1a549eec3c4cf3b1f4920f94a31cfe01fb434ea444b39bb8575db6a87",
@@ -454,16 +462,16 @@
       "size": 7524
     },
     "tests/test_report_html.py": {
-      "sha256": "792a566133d3e141b7a42ac1ab8d6527ebd93c039ecc05e5843e182edb8211aa",
-      "size": 17223
+      "sha256": "e0cc4744f3cff21f194d407227b272359e841c20b4d0b84b79bbfdb0f4ed7ca1",
+      "size": 18404
     },
     "tests/test_report_sections.py": {
       "sha256": "d91dadbfeb102222282bf2ee2c4569940da0be3b8555055004ed1d5d5d3147b4",
       "size": 18496
     },
     "tests/test_report_text.py": {
-      "sha256": "b31f52ba126f7e8d66820133399d22470f222a2aabcb39e6e3b54727e571d378",
-      "size": 9899
+      "sha256": "23dd15223669b89fb782d8722a0363ba3a64c71c910b08891a44501f23102672",
+      "size": 9998
     },
     "tests/test_resolve.py": {
       "sha256": "0de012a6d7d999dbfd580b9b693a1bacf1802599986ab9bc37a5322ecc99b339",
@@ -506,28 +514,28 @@
       "size": 5525
     },
     "交付说明.md": {
-      "sha256": "86f2b3dc81df8ce61a10a87d3c776819a5ae0ff8e121bef971a8bf567f84fe89",
-      "size": 12401
+      "sha256": "3fc876850bd1a996da3810c3820ec408ff12de14eeb5b4dafd1d7d85a2adb6c0",
+      "size": 12872
     },
     "定义/分型笔段势-均线组-方向-力度.md": {
       "sha256": "fc1afe8370c47d189e5a01a0a6b88513088e70f6ccc4dac67593bd19014d1e3e",
       "size": 6586
     },
     "定义/力度与选股口径-v1.md": {
-      "sha256": "bd13521c421660ed97ca3050b9838de4acaa055c83a5d8c30fda8f3c11a0f739",
-      "size": 12130
+      "sha256": "bd64862f5366ed20ef3a5eec824cbf9334dea406350cdf8ed8fb5cd7d106b882",
+      "size": 12813
     },
     "架构论证方案.md": {
-      "sha256": "5164b8596b757ed17b5fbf31a451584f016635cb4f2d90607a41a4e84c0de4e0",
-      "size": 53471
+      "sha256": "a41d43e9a5a1543cdd3727fa77ab0df2b38fc1e8bd6abdce32bddcfb77abbb8f",
+      "size": 53566
     },
     "版本管理方案.md": {
       "sha256": "39abb2b69260a2f9a7e8b4aa88d3fa96d38aa3780efa964b07a63e22e97fc998",
       "size": 37068
     },
     "论证过程记录.md": {
-      "sha256": "e0d3eae0e98647fc7da0821f85708698b10c630cc37742dea23aa41d5c6d15fa",
-      "size": 26624
+      "sha256": "9301a16ce40963f4b8879d90e1b73c5103024eff5343f197c1e89cb2d53ff7a0",
+      "size": 28090
     }
   }
 }

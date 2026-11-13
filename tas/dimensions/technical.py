@@ -1,16 +1,15 @@
-"""技术面维度：分型 / 笔 / 段 / 势 · 均线组 · 方向 · 力度。
+"""技术面维度：分型 / 笔 / 段 / 势 · 均线组 · 方向 · 力度 · 底背离。
 
-本维度是把计算内核（``tas.engine``）的纯数值结果，按**契约**装配成
-``DimensionResult``：四层读数、四层力度、最近 8 类区间、因子、信号、证据、评分。
+本维度把计算内核（``tas.engine``）的纯数值结果，按**契约**装配成
+``DimensionResult``：四层读数、四层力度、最近 8 类区间、底背离（甲方公式复刻）、
+因子、信号、证据。
 
-**评分只是“技术状态分”，不是买卖建议**：
+**范围纪律**：技术面主输出只到 分型/笔/段/势·均线组·方向·力度·背离；
+评分/选股是早期示例（待甲方选股要求后重做或删除），不作为交付口径。
+背离只做甲方给的底背离公式，不自造顶背离。
 
-- 0–100 分，用于同一时点截面排序（选股层再做跨标的归一）；
-- 分项与权重来自 ``spec/technical/default.json``（基线示例，待甲方按需求迭代）；
-- 任何降级（样本不足、数据陈旧、力度无方向）都写进 ``degraded``，报告必须可见。
-
-扩展方式：以后加“力度比较 v2 / 新因子”优先改规格（权重阈值）或加注册因子；
-只有出现**新的计算口径**时才改 ``tas/engine``，并同步升 ``version``。
+扩展方式：以后加“力度比较 v2 / 背离新档”优先按甲方公式补 `tas/engine/divergence.py`；
+只有出现**新的计算口径**时才改 ``tas/engine``，并同步升 ``version`` 与口径文档。
 """
 from __future__ import annotations
 
@@ -33,6 +32,7 @@ from ..contracts import (
     StrengthReading,
     direction_text,
 )
+from ..engine import divergence as divergence_mod
 from ..engine import fenxingbiduanshi as fbs
 from ..engine import strength as strength_mod
 from .base import (
@@ -123,15 +123,16 @@ class TechnicalDimension(AnalysisDimension):
 
     dimension_id = "technical"
     display_name = "技术面"
-    version = "1.0.0"
+    version = "1.1.0"
     status = "available"
-    description = "分型/笔/段/势（9 组均线组、3 组同周期四层）× 方向 × 离差 × 力度；含技术状态评分。"
+    description = "分型/笔/段/势（9 组均线组、3 组同周期四层）× 方向 × 离差 × 力度 × 底背离（甲方公式复刻）。"
     required_capabilities = (Capability.BARS,)
     report_sections = (
         "technical.summary",
         "technical.ma",
         "technical.levels",
         "technical.strength",
+        "technical.divergence",
         "technical.segments",
         "technical.evidence",
     )
@@ -236,12 +237,19 @@ class TechnicalDimension(AnalysisDimension):
             notes=tuple(str(x) for x in (strength_raw.get("notes") or ())),
         )
 
-        # 3) 每层最近 3 个 8 类段
+        # 3) 力度比较之背离（按甲方通达信公式逐行复刻；只做底背离）
+        divergence_raw: Dict[str, Any] = {}
+        try:
+            divergence_raw = divergence_mod.analyze(df, N=n)
+        except Exception as exc:  # noqa: BLE001 - 背离失败降级，主读数仍可用
+            degraded.append(f"背离计算降级：{type(exc).__name__}: {exc}")
+
+        # 4) 每层最近 3 个 8 类段
         segments_payload: Dict[str, List[Dict[str, Any]]] = {}
         for level in LEVELS:
             segments_payload[level] = self._segment_payload(df, level, n, set_)
 
-        # 4) 因子与评分（评分方向约定：分数越高 = 技术状态越偏多，见口径文档 §二）
+        # 5) 因子与评分（评分方向约定：分数越高 = 技术状态越偏多，见口径文档 §二）
         close_last = float(df["close"].iloc[-1])
         factors = self._factors(levels, dirs, strength_readings, close_last)
         components = self._score_components(levels, dirs, strength_readings, strength)
@@ -267,7 +275,12 @@ class TechnicalDimension(AnalysisDimension):
                 f"{level}：{r.state}；DEV {_fmt(r.dev)}，离差和 {_fmt(r.sum_dev)}，"
                 f"均离差 {_fmt(r.mean_dev)}，本段 {r.window} 根；力度 {s.state}（{s.momentum}）"
             )
-        evidence.append(f"四层共振：{resonance}；与势同向 {alignment}/4；技术状态分 {_fmt(score, 1)}/100")
+        evidence.append(f"四层共振：{resonance}；与势同向 {alignment}/4")
+        dbl_active = list((divergence_raw or {}).get("active") or [])
+        dbl_text = "、".join(dbl_active) if dbl_active else "无"
+        evidence.append(
+            f"底背离（甲方公式复刻）：{dbl_text}；五档 = 1N/2N/4N/8N/16N（子层/父层 = 1/4、2/8、4/16、8/32、16/64）"
+        )
 
         # 7) 装配读数（报告层契约，见 tas/report/API.md §4）
         payload = {
@@ -291,6 +304,7 @@ class TechnicalDimension(AnalysisDimension):
                 "all_up": bool(all(dirs[lv] == 1 for lv in LEVELS)),
                 "all_down": bool(all(dirs[lv] == -1 for lv in LEVELS)),
             },
+            "divergences": divergence_raw,
             "score_components": {k: _opt_num(v) for k, v in components.items()},
             "score_weights": {k: float(v) for k, v in weights.items()},
         }
