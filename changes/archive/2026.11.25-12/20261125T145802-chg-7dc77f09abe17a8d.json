@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "chg-7dc77f09abe17a8d",
+  "ts": "2026-11-25T14:58:02",
+  "kind": "fix",
+  "scope": "groups",
+  "note": "CLI 自动向前补历史到 1024N+，让第3组势在常规800根取数下也可算；三组别名与文档/报告同步",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "tas/cli.py",
+      "status": "M",
+      "sha256": "d0d2456206c4af48dcc8b3020f60b6213757c3415b39c4477e48e598fb37a38a"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "7d54d52533086ed3397a306d5145dddbc543c45c6f97cda662150d155bbc3078"
+    },
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "abca14f838796392c5a2bbb210c9bd9c489ef0a13e1c2330510267cd9cf6cf98"
+    },
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "f5387f51542e610b24783e9d6ae092a3380bb3a7591e884c09af76a4c6ffe591"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "0ea7a02823633e435c76da5a3965ef83cef4ca17bf0e7f91cfe11bd4276df952"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 54,
+    "hash": "f91e8aa14e34aad7157239ade6173243b75630be4a3f11ff88548d4b887ee544"
+  }
+}

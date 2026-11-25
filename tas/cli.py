@@ -15,6 +15,8 @@ import argparse
 import datetime as dt
 import json
 import sys
+
+import pandas as pd
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -191,6 +193,40 @@ def _collect_degraded(candidates: Sequence[Candidate]) -> List[str]:
 # ---------------------------------------------------------------------------
 # analyze / scan 共用：取数 → 维度分析 → Candidate
 # ---------------------------------------------------------------------------
+def _fetch_with_history(feed: Any, instrument: Any, start: str, end: Optional[str], as_of: Optional[str], *, min_bars: int) -> Any:
+    """取数；不足 min_bars 时向前分段补齐（第3组势需要 1024N 根）。"""
+    from .contracts import BarFrame
+
+    bars = feed.fetch(instrument, start=start, end=end, as_of=as_of)
+    if bool(getattr(feed, "synthetic", False)) or len(bars.frame) >= min_bars:
+        return bars
+    frame = bars.frame
+    for _ in range(5):
+        if len(frame) >= min_bars:
+            break
+        oldest = frame.index[0]
+        try:
+            older = feed.fetch(instrument, start=start, end=str(oldest)[:10], as_of=as_of)
+        except Exception:
+            break
+        if older.frame.empty:
+            break
+        merged = pd.concat([older.frame, frame])
+        merged = merged[~merged.index.duplicated(keep="last")].sort_index()
+        if len(merged) <= len(frame):
+            break
+        frame = merged
+    if len(frame) <= len(bars.frame):
+        return bars
+    meta = dict(bars.meta)
+    meta["history_extended"] = True
+    meta["requested_min_bars"] = int(min_bars)
+    return BarFrame(
+        instrument=bars.instrument, frame=frame, source=bars.source,
+        adjust=bars.adjust, as_of=bars.as_of, meta=meta,
+    )
+
+
 def _analyze_symbols(args: argparse.Namespace) -> Tuple[List[Candidate], Dict[str, Any]]:
     feed = _make_feed(args)
     base_cfg = _load_tech_config(getattr(args, "tech_spec", DEFAULT_TECH_SPEC))
@@ -218,7 +254,8 @@ def _analyze_symbols(args: argparse.Namespace) -> Tuple[List[Candidate], Dict[st
             print(f"[错误] 无法识别标的 {symbol!r}：{exc}", file=sys.stderr)
             continue
         try:
-            bars = feed.fetch(instrument, start=start, end=end, as_of=as_of)
+            needed = int(1024 * float(cfg.get("N", 1.0))) + 2  # 第3组势：256*4*N 根慢线
+            bars = _fetch_with_history(feed, instrument, start, end, as_of, min_bars=needed)
         except Exception as exc:  # noqa: BLE001 - 取数失败不中断其余标的
             print(f"[错误] {instrument.key} 取数失败：{exc}", file=sys.stderr)
             continue
