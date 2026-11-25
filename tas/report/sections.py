@@ -210,9 +210,6 @@ def _cutoff_text(ctx: SectionContext) -> str:
     readings = ctx.readings if isinstance(ctx.readings, dict) else {}
     bars = _bars_of(readings)
     candidates: List[Any] = []
-    screen = ctx.options.get("screen") if isinstance(ctx.options, dict) else None
-    if screen is not None:
-        candidates.append(_get(screen, "as_of"))
     candidates.extend(
         [
             _get(bars, "last_date"),
@@ -230,7 +227,7 @@ def _cutoff_text(ctx: SectionContext) -> str:
 
 
 def _spec_info(ctx: SectionContext) -> Tuple[str, Any]:
-    """规格 id / 版本：spec 参数优先，其次运行清单、选股结果、readings 自带。"""
+    """规格 id / 版本：spec 参数优先，其次运行清单、readings 自带。"""
     spec_id = ""
     spec_version: Any = None
     if ctx.spec is not None:
@@ -241,11 +238,6 @@ def _spec_info(ctx: SectionContext) -> Tuple[str, Any]:
         spec_id = fmt_text(_get(manifest, "spec_id"), "")
     if spec_version is None:
         spec_version = _get(manifest, "spec_version")
-    screen = ctx.options.get("screen") if isinstance(ctx.options, dict) else None
-    if not spec_id:
-        spec_id = fmt_text(_get(screen, "spec_id"), "")
-    if spec_version is None:
-        spec_version = _get(screen, "spec_version")
     readings = ctx.readings if isinstance(ctx.readings, dict) else {}
     if not spec_id:
         spec_id = fmt_text(_get(readings, "spec_id"), "")
@@ -278,42 +270,26 @@ def _meta_strip(pairs: Sequence[Sequence[Any]]) -> str:
 # global.header
 # ---------------------------------------------------------------------------
 class HeaderSection(SectionRenderer):
-    """页头：标题、标的（或选股样本）、数据截止、生成时间、规格；合成数据与降级横幅。"""
+    """页头：标题、标的、数据截止、生成时间、规格；合成数据与降级横幅。"""
 
     section_id = "global.header"
     title = ""
     order = 0
     display_name = "报告页头"
-    description = "标题、标的/样本、数据核对信息、合成数据与降级横幅。"
+    description = "标题、标的、数据核对信息、合成数据与降级横幅。"
 
     def render(self, ctx: SectionContext) -> str:
-        mode = self._mode(ctx)
-        parts = [self._render_header(ctx, mode)]
-        parts.extend(self._render_banners(ctx, mode))
+        parts = [self._render_header(ctx)]
+        parts.extend(self._render_banners(ctx))
         return "".join(parts)
 
-    # -- 内部 ---------------------------------------------------------------
-    @staticmethod
-    def _mode(ctx: SectionContext) -> str:
-        options = ctx.options if isinstance(ctx.options, dict) else {}
-        mode = options.get("mode")
-        if mode:
-            return str(mode)
-        return "candidate" if ctx.candidate is not None else "screen"
-
-    def _render_header(self, ctx: SectionContext, mode: str) -> str:
-        eyebrow = "TAS · 技术面分析与选股"
-        if mode == "screen":
-            h1 = "技术面选股结果"
-            sub = self._screen_sub(ctx)
-            meta = self._screen_meta(ctx)
-        else:
-            h1 = "技术面分析报告"
-            sub = self._candidate_sub(ctx.candidate)
-            meta = self._candidate_meta(ctx)
+    def _render_header(self, ctx: SectionContext) -> str:
+        h1 = "技术面分析报告"
+        sub = self._candidate_sub(ctx.candidate)
+        meta = self._candidate_meta(ctx)
         return (
             '<header class="rpt-header">'
-            f'<div class="rpt-eyebrow">{esc(eyebrow)}</div>'
+            f'<div class="rpt-eyebrow">{esc("TAS · 技术面分析")}</div>'
             f"<h1>{esc(h1)}</h1>"
             f'<p class="rpt-sub">{esc(sub)}</p>'
             f"{meta}"
@@ -333,21 +309,6 @@ class HeaderSection(SectionRenderer):
         extras = " · ".join(part for part in (kind, market) if part)
         return f"{display} · {extras}" if extras else display
 
-    @staticmethod
-    def _screen_sub(ctx: SectionContext) -> str:
-        screen = ctx.options.get("screen") if isinstance(ctx.options, dict) else None
-        spec_text = _spec_text(ctx)
-        selected_count = len(_as_list(_get(screen, "selected")))
-        universe = _get(screen, "universe_size")
-        analyzed = _get(screen, "analyzed")
-        pieces = [f"规格 {spec_text}"]
-        if universe is not None:
-            pieces.append(f"样本 {fmt_int(universe)}")
-        if analyzed is not None:
-            pieces.append(f"分析 {fmt_int(analyzed)}")
-        pieces.append(f"入选 {selected_count}")
-        return " · ".join(pieces)
-
     def _candidate_meta(self, ctx: SectionContext) -> str:
         readings = ctx.readings if isinstance(ctx.readings, dict) else {}
         group = fmt_text(_get(readings, "group_set"), DASH)
@@ -362,35 +323,15 @@ class HeaderSection(SectionRenderer):
             ]
         )
 
-    def _screen_meta(self, ctx: SectionContext) -> str:
-        return _meta_strip(
-            [
-                ("数据截止", _cutoff_text(ctx)),
-                ("生成时间", _generated_at(ctx)),
-                ("规格", _spec_text(ctx)),
-                ("标的数", fmt_int(self._screen_count(ctx, "universe_size"))),
-                ("入选数", fmt_int(len(_as_list(_get(self._screen(ctx), "selected"))))),
-            ]
-        )
-
-    @staticmethod
-    def _screen(ctx: SectionContext) -> Any:
-        return ctx.options.get("screen") if isinstance(ctx.options, dict) else None
-
-    @classmethod
-    def _screen_count(cls, ctx: SectionContext, key: str) -> Any:
-        return _get(cls._screen(ctx), key)
-
-    # -- 横幅 ---------------------------------------------------------------
-    def _render_banners(self, ctx: SectionContext, mode: str) -> List[str]:
+    def _render_banners(self, ctx: SectionContext) -> List[str]:
         parts: List[str] = []
-        synthetic = self._synthetic_text(ctx, mode)
+        synthetic = self._synthetic_text(ctx)
         if synthetic:
             parts.append(
                 '<div class="banner banner-synth"><strong>合成数据</strong>：'
                 f"{esc(synthetic)}</div>"
             )
-        degraded = self._degraded_items(ctx, mode)
+        degraded = self._degraded_items(ctx)
         if degraded:
             items = "".join(f"<li>{esc(item)}</li>" for item in degraded)
             parts.append(
@@ -400,23 +341,7 @@ class HeaderSection(SectionRenderer):
             )
         return parts
 
-    def _synthetic_text(self, ctx: SectionContext, mode: str) -> str:
-        if mode == "screen":
-            options = ctx.options if isinstance(ctx.options, dict) else {}
-            count = options.get("synthetic_count")
-            if count is None:
-                count = sum(
-                    1
-                    for cand in _as_list(_get(self._screen(ctx), "selected"))
-                    if self._is_synthetic(cand)
-                )
-            count_num = _num_or_none(count) or 0.0
-            if count_num <= 0:
-                return ""
-            return (
-                f"本次选股有 {fmt_int(count_num)} 个标的为合成/演示数据，"
-                "仅用于功能验证，不代表真实行情。"
-            )
+    def _synthetic_text(self, ctx: SectionContext) -> str:
         if self._is_synthetic(ctx.candidate):
             return "本报告基于合成/演示数据生成，仅用于功能验证，不代表真实行情。"
         return ""
@@ -426,7 +351,7 @@ class HeaderSection(SectionRenderer):
         meta = _get(candidate, "meta")
         return bool(_get(meta, "data_synthetic", False))
 
-    def _degraded_items(self, ctx: SectionContext, mode: str) -> List[str]:
+    def _degraded_items(self, ctx: SectionContext) -> List[str]:
         items: List[str] = []
 
         def add(text: Any) -> None:
@@ -438,43 +363,17 @@ class HeaderSection(SectionRenderer):
         for item in _as_list(_get(manifest, "degraded")):
             add(f"运行清单：{item}")
 
-        if mode == "screen":
-            screen = self._screen(ctx)
-            for item in _as_list(_get(screen, "degraded")):
-                add(f"选股：{item}")
-            degraded_candidates = 0
-            for candidate in _as_list(_get(screen, "selected")):
-                bad = False
-                symbol = fmt_text(_get(_get(candidate, "instrument"), "symbol"), DASH)
-                dimensions = _get(candidate, "dimensions", {}) or {}
-                if isinstance(dimensions, dict):
-                    for dim_id, dimension in dimensions.items():
-                        status = getattr(_get(dimension, "status"), "value", _get(dimension, "status"))
-                        if str(status) != "ok":
-                            add(f"{symbol} · {dim_id} 状态：{_status_text(_get(dimension, 'status'))}")
-                            bad = True
-                        for item in _as_list(_get(dimension, "degraded"))[:3]:
-                            add(f"{symbol} · {dim_id}：{item}")
-                            bad = True
-                for item in _as_list(_get(_get(candidate, "meta"), "degraded"))[:3]:
-                    add(f"{symbol}：{item}")
-                    bad = True
-                if bad:
-                    degraded_candidates += 1
-            if degraded_candidates:
-                add(f"共 {degraded_candidates} 个入选标的包含降级项（详见各读数卡与 CSV 明细）")
-        else:
-            candidate = ctx.candidate
-            dimensions = _get(candidate, "dimensions", {}) or {}
-            if isinstance(dimensions, dict):
-                for dim_id, dimension in dimensions.items():
-                    status = getattr(_get(dimension, "status"), "value", _get(dimension, "status"))
-                    if str(status) != "ok":
-                        add(f"维度「{dim_id}」状态：{_status_text(_get(dimension, 'status'))}")
-                    for item in _as_list(_get(dimension, "degraded")):
-                        add(f"{dim_id}：{item}")
-            for item in _as_list(_get(_get(candidate, "meta"), "degraded")):
-                add(f"标的：{item}")
+        candidate = ctx.candidate
+        dimensions = _get(candidate, "dimensions", {}) or {}
+        if isinstance(dimensions, dict):
+            for dim_id, dimension in dimensions.items():
+                status = getattr(_get(dimension, "status"), "value", _get(dimension, "status"))
+                if str(status) != "ok":
+                    add(f"维度「{dim_id}」状态：{_status_text(_get(dimension, 'status'))}")
+                for item in _as_list(_get(dimension, "degraded")):
+                    add(f"{dim_id}：{item}")
+        for item in _as_list(_get(_get(candidate, "meta"), "degraded")):
+            add(f"标的：{item}")
 
         limit = 12
         if len(items) > limit:
@@ -487,42 +386,27 @@ class HeaderSection(SectionRenderer):
 # global.verdict
 # ---------------------------------------------------------------------------
 class VerdictSection(SectionRenderer):
-    """结论摘要：综合分/排名、四层方向、共振、段/势力度要点、数据截止日。"""
+    """结论摘要：四层方向、共振、段/势力度要点、数据截止日。"""
 
     section_id = "global.verdict"
     title = "结论摘要"
     order = 10
     display_name = "结论摘要"
-    description = "综合分、方向共振与力度要点；只描述状态，不含买卖建议。"
+    description = "方向共振与力度要点；只描述状态，不含买卖建议。"
 
     def render(self, ctx: SectionContext) -> str:
-        candidate = ctx.candidate
         readings = ctx.readings if isinstance(ctx.readings, dict) else {}
         strength = _strength_of(readings)
-        score = _num_or_none(_get(candidate, "score"))
-        rank = _num_or_none(_get(candidate, "rank"))
         alignment = _alignment_of(readings)
         with_shi = _get(strength, "alignment_with_shi")
         if with_shi is None:
             with_shi = _get(alignment, "with_shi")
-        rows: List[List[Any]] = []
-        # 评分/排名只在选股结果（已排名）里展示；单标的分析不展示自造评分
-        if score is not None and rank is not None:
-            rows.append(["综合分", fmt_num(score)])
-        if rank is not None:
-            rows.append(["排名", f"第 {fmt_int(rank)} 名"])
-        rows.extend(
-            [
-                ["共振", _text(_get(strength, "resonance"), "—（无力度读数）")],
-                ["与势同向", f"{fmt_int(with_shi)}/4"],
-                ["数据截止", _cutoff_text(ctx)],
-            ]
-        )
+        rows = [
+            ["共振", _text(_get(strength, "resonance"), "—（无力度读数）")],
+            ["与势同向", f"{fmt_int(with_shi)}/4"],
+            ["数据截止", _cutoff_text(ctx)],
+        ]
         parts: List[str] = [kv_table(rows), self._direction_line(readings), self._strength_line(strength)]
-        rejected = _as_list(_get(candidate, "rejected_by"))
-        if rejected:
-            reason = "、".join(fmt_text(item) for item in rejected)
-            parts.append(f'<p class="verdict-line"><span class="verdict-label">否决规则</span>{esc(reason)}</p>')
         parts.append(
             f'<p class="note">{esc("本摘要只描述技术面读数与力度状态，不包含任何买卖建议。")}</p>'
         )
@@ -813,7 +697,6 @@ class TechnicalStrengthSection(SectionRenderer):
             ["共振", _text(_get(strength, "resonance"))],
             ["共振方向", dir_chip(_get(strength, "resonance_dir", 0))],
             ["与势同向", f"{fmt_int(_get(strength, 'alignment_with_shi'))}/4"],
-            ["力度综合分", fmt_num(_get(strength, "composite"))],
             ["力度规格版本", fmt_text(_get(strength, "spec_version"))],
             ["备注", _join_text(_get(strength, "notes"))],
         ]
@@ -1003,8 +886,6 @@ class TechnicalEvidenceSection(SectionRenderer):
             ["版本", fmt_text(_get(dimension, "version"))],
             ["状态", _status_text(status)],
             ["数据截止", fmt_text(_get(dimension, "as_of"))],
-            ["评分", fmt_num(_get(dimension, "score"))],
-            ["信号数", fmt_int(len(_as_list(_get(dimension, "signals"))))],
         ]
         parts: List[str] = [kv_table(rows), "<h3>证据</h3>"]
         evidence = [fmt_text(item, "") for item in _as_list(_get(dimension, "evidence"))]
@@ -1022,7 +903,7 @@ class TechnicalEvidenceSection(SectionRenderer):
             items = "".join(f"<li>{esc(item)}</li>" for item in degraded)
             parts.append(
                 '<div class="degraded-box"><strong>数据降级提示</strong>'
-                f'<p>以下降级项已按降级口径展示，未参与或仅部分参与评分：</p><ul>{items}</ul></div>'
+                f'<p>以下降级项已按降级口径展示，不代表完整技术条件：</p><ul>{items}</ul></div>'
             )
         else:
             parts.append(f'<p class="note">{esc("本维度无降级项。")}</p>')
@@ -1064,8 +945,6 @@ class ManifestSection(SectionRenderer):
             ["契约版本", fmt_int(_get(manifest, "contract_version"))],
             ["规格", self._spec_row(ctx, manifest)],
             ["维度版本", _join_text(_get(manifest, "dimension_versions"))],
-            ["因子版本", _join_text(_get(manifest, "factor_versions"))],
-            ["规则版本", _join_text(_get(manifest, "rule_versions"))],
             ["数据能力", _join_text(_get(manifest, "capabilities_used"))],
             ["数据源", _join_text(_get(manifest, "data_sources"))],
             ["代码指纹", _short(_get(manifest, "code_fingerprint"))],

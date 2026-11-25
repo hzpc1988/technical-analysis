@@ -6,10 +6,9 @@
    实现 :meth:`analyze` 返回 :class:`DimensionResult`；
 2. 在 ``dimensions/builtin.py`` 里注册（本仓库内维度），或在自己的包里用 entry point
    ``tas.dimensions = "your_pkg:register"``（第三方维度，本技能核心不用改一行）；
-3. 选股规格里把该维度 ``enabled`` 置 true 并给权重即可参与选股。
+3. 维度只输出读数/证据/降级，不做评分；选股规则等甲方要求后再开发。
 
-维度之间**不互相调用**：各自只产出自己的 ``DimensionResult``（score/factors/readings/signals），
-组合在评分层完成。这样基本面维度上线时，技术面维度的代码与测试完全不受影响。
+维度之间**不互相调用**：各自只产出自己的 ``DimensionResult``。
 """
 from __future__ import annotations
 
@@ -127,11 +126,6 @@ class AnalysisDimension(ABC):
     def analyze(self, ctx: DimensionContext) -> DimensionResult:
         """返回该维度对单标的的完整结果。实现必须自己处理降级并显式记录。"""
 
-    # -- 扩展钩子 -----------------------------------------------------------
-    def factors(self) -> Sequence[Any]:
-        """该维度自带的可注册因子（默认无；评分也可直接用 ``DimensionResult.factors``）。"""
-        return ()
-
 
 class PlannedDimension(AnalysisDimension):
     """预留维度：接口已冻结、实现未接入。返回 ``unsupported``，绝不产出假数据。"""
@@ -146,7 +140,7 @@ class PlannedDimension(AnalysisDimension):
             status=DimensionStatus.UNSUPPORTED,
             as_of=ctx.as_of,
             evidence=[f"「{self.display_name}」维度尚未实现。{self.roadmap}".strip()],
-            degraded=["planned：等待数据能力与口径接入；不参与评分"],
+            degraded=["planned：等待数据能力与口径接入；不参与技术条件判断"],
             meta={
                 **self.manifest(),
                 "required_capabilities": [c.value for c in self.required_capabilities],
@@ -170,7 +164,7 @@ def _hub_available(hub: Any, capability: Capability) -> bool:
 
 
 # ---------------------------------------------------------------------------
-# 结果构造与评分小工具（维度实现共用，避免各写一套）
+# 结果构造小工具（维度实现共用，避免各写一套）
 # ---------------------------------------------------------------------------
 def make_result(
     dimension: str,
@@ -178,10 +172,7 @@ def make_result(
     *,
     as_of: str = "",
     status: DimensionStatus = DimensionStatus.OK,
-    score: Optional[float] = None,
-    factors: Optional[Dict[str, float]] = None,
     readings: Optional[Dict[str, Any]] = None,
-    signals: Optional[List[Any]] = None,
     evidence: Optional[List[str]] = None,
     degraded: Optional[List[str]] = None,
     meta: Optional[Dict[str, Any]] = None,
@@ -191,33 +182,11 @@ def make_result(
         version=version,
         status=status,
         as_of=as_of,
-        score=score,
-        factors=dict(factors or {}),
         readings=dict(readings or {}),
-        signals=list(signals or []),
         evidence=list(evidence or []),
         degraded=list(degraded or []),
         meta=dict(meta or {}),
     )
-
-
-def clamp(value: float, low: float = 0.0, high: float = 100.0) -> float:
-    return max(low, min(high, float(value)))
-
-
-def weighted_score(components: Dict[str, Optional[float]], weights: Dict[str, float]) -> Optional[float]:
-    """分项分（0–100）× 权重 → 综合分；缺失分项按权重重新归一，全缺失返回 None。"""
-    total_w = 0.0
-    acc = 0.0
-    for name, weight in weights.items():
-        value = components.get(name)
-        if weight <= 0 or value is None:
-            continue
-        acc += float(weight) * clamp(float(value))
-        total_w += float(weight)
-    if total_w <= 0:
-        return None
-    return clamp(acc / total_w)
 
 
 def direction_summary(dirs: Dict[str, int]) -> str:
@@ -234,7 +203,5 @@ __all__ = [
     "AnalysisDimension",
     "PlannedDimension",
     "make_result",
-    "clamp",
-    "weighted_score",
     "direction_summary",
 ]

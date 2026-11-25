@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "id": "chg-c007001068ec5690",
+  "ts": "2026-11-25T11:38:27",
+  "kind": "breaking",
+  "scope": "cleanup",
+  "note": "清理未要求功能：删除评分/选股/因子/规则层、选股规格、股票池、screen/scan/session 入口与相关测试文档；仓库只保留三个技术条件",
+  "axes": {
+    "skill": "major",
+    "contract": "bump"
+  },
+  "files": [
+    {
+      "path": "tas/contracts/results.py",
+      "status": "M",
+      "sha256": "410cbf1aaa70d394ba258f5fd762f3796bfa262af6744d5e708591d72d1d6605"
+    },
+    {
+      "path": "tas/dimensions/base.py",
+      "status": "M",
+      "sha256": "7c3e54f96b8979fc31ad10d1c5c0e503faca6151626651c7cac05c3dc2b331d7"
+    },
+    {
+      "path": "tas/dimensions/technical.py",
+      "status": "M",
+      "sha256": "8838720b29a690bf4ba07c97f97e6f9dfaeb0cccffb9d233709c77810837790f"
+    },
+    {
+      "path": "tas/report/html.py",
+      "status": "M",
+      "sha256": "86f4249388967269f53b52ba6120c1592f3aebcbce70c510c994462628103540"
+    },
+    {
+      "path": "tas/report/sections.py",
+      "status": "M",
+      "sha256": "7bb9a627b536ae7ef9bef39a4e7b7cfa30fd1e4f2049fff4ee35f44797b47d89"
+    },
+    {
+      "path": "tas/report/base.py",
+      "status": "M",
+      "sha256": "cc4743c59caf7dbda56852330ee0434f4b03fe26ba9012ed5c540098ff146b39"
+    },
+    {
+      "path": "tas/report/text.py",
+      "status": "M",
+      "sha256": "1f452755322fa8274d7930f200cc1b28694b8a8fa13f21bc8d6d8902fc087a98"
+    },
+    {
+      "path": "tas/cli.py",
+      "status": "M",
+      "sha256": "44af9fca36475e488335629d40bf3e604195b5ce1f50e0a42b5e6743cc4ffb20"
+    },
+    {
+      "path": "tas/bootstrap.py",
+      "status": "M",
+      "sha256": "7317f822c6aa3d8cf2a200bc96131ed03b71bd5ce4fc6350165be699b159d208"
+    },
+    {
+      "path": "tas/registry.py",
+      "status": "M",
+      "sha256": "107c86017bf203f780318bdef4d66708fb111e89460933cb983d854f334fe49c"
+    },
+    {
+      "path": "tas/skill/triggers.py",
+      "status": "M",
+      "sha256": "67d2eb3b53688b7a09feefcbb292cfed613ece0f1b663a4062a244f25871bb9c"
+    },
+    {
+      "path": "tas/__init__.py",
+      "status": "M",
+      "sha256": "d4f0ffabaa0161340f073f0b9495c6d89a3c89df2edfb0559c41952bafe3cc31"
+    },
+    {
+      "path": "scripts/build_manifest.py",
+      "status": "M",
+      "sha256": "e5059df270b706cd511b3521683ed4f277b7d0f1cc7a6e07a74a66f5234c8cd8"
+    },
+    {
+      "path": "scripts/check_integrity.py",
+      "status": "M",
+      "sha256": "4790a87c4fcca40aa926262d587d9a6a9ba6623cf391d1f37be566b0353b0d32"
+    },
+    {
+      "path": "spec/technical/default.json",
+      "status": "M",
+      "sha256": "0adfcd84db2e8d97abf09b29bff886eb26c118f6ba6a6b3376a6b452f5a490c5"
+    },
+    {
+      "path": "定义/力度口径-v1.md",
+      "status": "M",
+      "sha256": "60047f13d2f7a19b5da9a6552c5b88e7f509e3e002ec651d70522afa85931064"
+    },
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "70664aaba36147a9447bbd82edd8dc0ff0ffda43dc7694b8710c0da0ebbb8e21"
+    },
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "48d7dfda5c3f72081a0c68c934c4b3c1aa9e7fcdf190e8ff10588c1206547e08"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "b475597661b4d2bd865a10787431e8f91079bc5ff33ce9509c7deaea128edaed"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "a9460968d1fd02395897ae08071183359e368525d8450122fe8a9eb2be7465ac"
+    },
+    {
+      "path": "架构论证方案.md",
+      "status": "M",
+      "sha256": "7902209eac72f119e512371d789d2cebd20602240dc05c1d491878f9d3f6e21e"
+    },
+    {
+      "path": "论证过程记录.md",
+      "status": "M",
+      "sha256": "6c05d32e4f9bbe8a243bb022e04fde0bb4c5a04e023f0e389ec447430aca6753"
+    },
+    {
+      "path": ".ta-skill.json",
+      "status": "M",
+      "sha256": "3726dda679c61050acde0801da11773064e745766a1cadb1363cb078d8fcaad1"
+    },
+    {
+      "path": "pyproject.toml",
+      "status": "M",
+      "sha256": "f65c75b87c9c0f0619ef4dff93d1f4ea55698bd495c8ee5c5e9920316a524168"
+    },
+    {
+      "path": "versioning.json",
+      "status": "M",
+      "sha256": "9b355167fc18abc0045af2600b10a3d66c769490213bf1dbc75178237a3883cd"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 36,
+    "hash": "ba5a0d2a3484606a00f17aa6406cf9aa92248a3c574dab4dfa0761e85a9e8d44"
+  }
+}

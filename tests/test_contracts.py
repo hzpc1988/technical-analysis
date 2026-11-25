@@ -26,7 +26,6 @@ from tas.contracts import (
     Market,
     Registry,
     RunManifest,
-    Signal,
     StrengthProfile,
     StrengthReading,
     code_fingerprint,
@@ -259,23 +258,23 @@ class TestResults:
         assert data["levels"]["段"]["flags"] == ["力度增强"]
 
     def test_dimension_result_and_candidate_json(self):
-        signal = Signal(signal_id="technical.shi.up", dimension="technical", direction=1, strength=60, confidence=0.6, as_of="2024-01-02")
         result = DimensionResult(
-            dimension="technical", version="1.0.0", status=DimensionStatus.OK,
-            as_of="2024-01-02", score=61.5, factors={"x": float("nan")},
-            readings={"a": 1}, signals=[signal], evidence=["e"], degraded=[],
+            dimension="technical", version="2.0.0", status=DimensionStatus.OK,
+            as_of="2024-01-02",
+            readings={"a": 1}, evidence=["e"], degraded=[],
         )
-        candidate = Candidate(instrument=Instrument("sh600519"), dimensions={"technical": result}, score=61.5)
+        candidate = Candidate(instrument=Instrument("sh600519"), dimensions={"technical": result})
         data = json.loads(dumps(candidate))
         assert data["dimensions"]["technical"]["status"] == "ok"
-        assert data["dimensions"]["technical"]["factors"]["x"] is None
-        assert data["dimensions"]["technical"]["signals"][0]["signal_id"] == "technical.shi.up"
+        assert data["dimensions"]["technical"]["readings"]["a"] == 1
+        assert "score" not in data["dimensions"]["technical"]
+        assert "score" not in data
 
     def test_manifest_json_and_run_id(self):
         manifest = RunManifest(
             run_id=new_run_id(), started_at="2026-11-13T10:00:00",
             as_of="2026-11-13", skill_version="1.0.0", contract_version=1,
-            spec_id="technical-baseline", spec_version=1,
+            spec_id="technical-default", spec_version=1,
             data_sources=("tencent",), capabilities_used=("bars",),
         )
         data = json.loads(dumps(manifest))

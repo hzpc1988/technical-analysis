@@ -5,9 +5,9 @@
 内容（与 ``tas/report/API.md`` §6 一致）：
 
 - 标的与数据截止日；
-- 综合分 / 排名；
-- 四层方向一行；
+- 四层方向；
 - 共振与段/势力度状态、同向力度比；
+- 背离与均线多头条件；
 - 关键证据 3–5 条；
 - 降级提示（若有必须显示；无则显示“无”）；
 - 合成数据提示（若 ``candidate.meta["data_synthetic"]`` 为真，必须显式可见）。
@@ -90,13 +90,6 @@ def render_text(candidate: Any) -> str:
     market = fmt_text(_get(_get(instrument, "market"), "text"), DASH)
     lines.append(_line("标的", f"{display}  品种 {kind}  市场 {market}"))
     lines.append(_line("数据截止", _cutoff_text(candidate, readings, technical)))
-
-    # 综合分 / 排名：只在选股结果里展示（单标的分析不展示评分）
-    score = _get(candidate, "score")
-    rank = _get(candidate, "rank")
-    if _num_or_none(score) is not None and _num_or_none(rank) is not None:
-        rank_text = f"第 {fmt_int(rank)} 名"
-        lines.append(_line("综合分", f"{fmt_num(score)}  排名 {rank_text}"))
 
     # 四层方向
     direction_parts: List[str] = []

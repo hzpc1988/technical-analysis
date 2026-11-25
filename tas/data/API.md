@@ -178,9 +178,9 @@ class DataFeed:
 ```python
 def load_universe(path: str | Path, as_of: str = "") -> list[Instrument]
 ```
-- 读 `spec/universe/*.json`：`{"as_of": "...", "instruments": [{"symbol","market","kind","name"}...]}`；
+
 - 去重、校验、错误带行号；
-- 预留：以后 `IndexMembersProvider` 提供的成分股可直接产出同样的 `list[Instrument]`，选股管线不区分来源。
+
 
 ## 8. 测试要求（data 写域内，全部离线）
 

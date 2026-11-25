@@ -10,7 +10,7 @@
    ``available=False`` + 原因；``get`` 对 BARS 之外的能力一律抛 :class:`CapabilityNotAvailable`；
 5. entry point 组 ``tas.providers`` 的插件发现（loader 接收 hub）。
 
-**线程安全**：``ProviderHub`` 可被 ``ThreadPoolExecutor`` 并发调用（选股管线取数阶段就是如此）。
+**线程安全**：``ProviderHub`` 可被 ``ThreadPoolExecutor`` 并发调用（批量取数阶段就是如此）。
 内部用实例级 ``threading.RLock`` 保护「供应方列表 / ``hub.log`` 追加 / 内存 memo / 插件发现」
 这些共享状态；取数本身（网络 IO）不持锁，不同标的可并行。``DiskCache`` 自带锁。
 """

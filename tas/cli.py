@@ -1,17 +1,13 @@
 """TAS 命令行入口。
 
 用户不用记命令——``SKILL.md`` 的触发词与裸标的路由由 :mod:`tas.skill.triggers` 负责；
-本模块只实现四个动作：
+本模块只实现两个动作：
 
     analyze  单标的/多标的技术面分析（终端摘要 + 可选单文件 HTML + JSON）
-    screen   按声明式规格跑技术面选股（CSV/JSON/HTML 四件套）
-    scan     一批标的的紧凑读数表（不做筛选结论）
-    metacmd  dimensions / providers / spec / selftest / version
+    metacmd  dimensions / providers / selftest / version
 
+技术条件只包括：均线组方向及力度、背离、均线多头。
 退出码约定：0 成功；1 运行失败（有可读中文原因）；2 用法错误。
-
-**兼容性纪律**：本文件的命令名、参数名与输出文件名为对外接口；
-改动须同步 SKILL.md / AGENTS.md / CHANGELOG 并升 SKILL_VERSION。
 """
 from __future__ import annotations
 
@@ -19,7 +15,6 @@ import argparse
 import datetime as dt
 import json
 import sys
-from dataclasses import replace
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -39,28 +34,18 @@ from .dimensions.base import DimensionContext
 from .dimensions.technical import TechnicalDimension, resolve_params
 from .registry import DIMENSIONS
 from .report import render_report, render_text
-from .screening.outputs import write_outputs
-from .screening.pipeline import analyze_instruments, run_screening
-from .screening.spec import describe_spec, load_selection_spec, load_technical_spec
-from .skill.triggers import SCREEN_TRIGGERS, describe_triggers, route
+from .skill.triggers import describe_triggers, route
 from .version import CONTRACT_VERSION, SKILL_VERSION
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_TECH_SPEC = REPO_ROOT / "spec" / "technical" / "default.json"
-DEFAULT_SELECTION_SPEC = REPO_ROOT / "spec" / "selection" / "technical_baseline.json"
 REPORTS_DIR = REPO_ROOT / "reports"
 
 KNOWN_COMMANDS = {
     "analyze",
     "分析",
-    "screen",
-    "选股",
-    "筛选",
-    "scan",
-    "扫描",
     "dimensions",
     "providers",
-    "spec",
     "selftest",
     "version",
     "-h",
@@ -114,20 +99,25 @@ def _make_feed(args: argparse.Namespace):
 
 
 def _load_tech_config(path: str | Path) -> Dict[str, Any]:
-    """读技术面规格；优先走 spec 层，规格层不可用时给等价的最小解析（便于排查）。"""
+    """读技术面规格 JSON，返回 params（strength_spec 路径解析为内联 dict）。"""
     resolved = _resolve_path(path)
-    try:
-        return load_technical_spec(resolved)
-    except Exception:  # noqa: BLE001 - 规格层故障时降级到直接读 JSON，并保持同一结构
-        data = json.loads(resolved.read_text(encoding="utf-8"))
-        cfg: Dict[str, Any] = dict(data.get("params") or {})
-        cfg["spec_id"] = str(data.get("spec_id", ""))
-        cfg["spec_version"] = int(data.get("spec_version", 0))
-        strength = cfg.get("strength_spec")
-        if isinstance(strength, str):
-            strength_path = _resolve_path(strength)
-            cfg["strength_spec"] = json.loads(strength_path.read_text(encoding="utf-8")).get("params", {})
-        return cfg
+    if not resolved.exists():
+        return {}
+    data = json.loads(resolved.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError(f"技术面规格必须是 JSON 对象：{resolved}")
+    params = data.get("params", data)
+    if not isinstance(params, dict):
+        raise ValueError(f"技术面规格 params 必须是对象：{resolved}")
+    params = dict(params)
+    params.setdefault("spec_id", data.get("spec_id", ""))
+    params.setdefault("spec_version", data.get("spec_version", 0))
+    strength_spec = params.get("strength_spec")
+    if isinstance(strength_spec, str) and strength_spec:
+        strength_path = _resolve_path(strength_spec)
+        if strength_path.exists():
+            params["strength_spec"] = json.loads(strength_path.read_text(encoding="utf-8"))
+    return params
 
 
 def _apply_overrides(cfg: Dict[str, Any], args: argparse.Namespace) -> Dict[str, Any]:
@@ -141,8 +131,8 @@ def _apply_overrides(cfg: Dict[str, Any], args: argparse.Namespace) -> Dict[str,
     return out
 
 
-def _fmt_score(score: Optional[float]) -> str:
-    return "—" if score is None else f"{float(score):.1f}"
+def _dir_word(direction: int) -> str:
+    return {1: "向上", -1: "向下", 0: "无方向"}.get(int(direction), "无方向")
 
 
 def _dir_word(direction: int) -> str:
@@ -249,8 +239,6 @@ def _analyze_symbols(args: argparse.Namespace) -> Tuple[List[Candidate], Dict[st
         candidate = Candidate(
             instrument=instrument,
             dimensions={dimension.dimension_id: result},
-            score=result.score,
-            factors=dict(result.factors),
             meta={
                 "bars": len(bars),
                 "first_date": bars.first_date,
@@ -301,118 +289,25 @@ def _cmd_analyze(args: argparse.Namespace) -> int:
             print(f"  - {item}")
     html = getattr(args, "html", None)
     if html:
-        payload: Any = candidates[0] if len(candidates) == 1 else candidates
-        title = "技术面分析报告"
-        path = render_report(
-            payload,
-            _resolve_path(html),
-            manifest=manifest,
-            spec=extra["config"],
-            title=title,
-        )
-        print(f"[报告] {path}")
+        if len(candidates) == 1:
+            paths = [(_resolve_path(html), candidates[0])]
+        else:
+            base = _resolve_path(html)
+            paths = [(base.with_name(f"{base.stem}_{cand.instrument.symbol}{base.suffix or '.html'}"), cand) for cand in candidates]
+        for path, candidate in paths:
+            path = render_report(
+                candidate,
+                path,
+                manifest=manifest,
+                spec=extra["config"],
+                title="技术面分析报告",
+            )
+            print(f"[报告] {path}")
     json_out = getattr(args, "json_out", None)
     if json_out:
         payload = [candidate.as_dict() for candidate in candidates] if len(candidates) > 1 else candidates[0].as_dict()
         path = dump({"manifest": manifest.as_dict(), "candidates": payload} if len(candidates) > 1 else {"manifest": manifest.as_dict(), "candidate": payload}, _resolve_path(json_out))
         print(f"[JSON] {path}")
-    return 0
-
-
-def _cmd_scan(args: argparse.Namespace) -> int:
-    candidates, extra = _analyze_symbols(args)
-    if not candidates:
-        print("[失败] 没有任何标的扫描成功。", file=sys.stderr)
-        return 1
-    print("代码        名称        技术分  势   段   笔   分型  共振      段力度  数据截至")
-    for candidate in candidates:
-        tech = candidate.dimensions.get("technical")
-        readings = (tech.readings if tech else {}) or {}
-        levels = readings.get("levels", {})
-        strength = (readings.get("strength") or {}).get("levels", {})
-        res = (readings.get("strength") or {}).get("resonance", "—")
-        seg_state = (strength.get("段") or {}).get("state", "—")
-        print(
-            f"{candidate.instrument.symbol:<11} {candidate.instrument.name[:6]:<8} "
-            f"{_fmt_score(candidate.score):>6}  "
-            f"{_dir_word(levels.get('势', {}).get('direction', 0)):<4}"
-            f"{_dir_word(levels.get('段', {}).get('direction', 0)):<4}"
-            f"{_dir_word(levels.get('笔', {}).get('direction', 0)):<4}"
-            f"{_dir_word(levels.get('分型', {}).get('direction', 0)):<5}"
-            f"{res:<8}{seg_state:<5}{candidate.meta.get('last_date', '—')}"
-        )
-    manifest: RunManifest = extra["manifest"]
-    print(f"\n[清单] 数据源 {', '.join(manifest.data_sources) or '—'} · 降级 {len(manifest.degraded)} 项")
-    for item in manifest.degraded:
-        print(f"  - {item}")
-    return 0
-
-
-def _cmd_screen(args: argparse.Namespace) -> int:
-    spec_path = _resolve_path(getattr(args, "spec", DEFAULT_SELECTION_SPEC))
-    spec = load_selection_spec(spec_path)
-    as_of_override = getattr(args, "as_of", None)
-    if as_of_override:
-        spec = replace(spec, data=replace(spec.data, as_of=as_of_override))
-    feed = _make_feed(args)
-    if getattr(args, "dry_run", False):
-        print(describe_spec(spec))
-        print("[dry-run] 未取数、未评分；去掉 --dry-run 执行。")
-        return 0
-    try:
-        result = run_screening(
-            spec,
-            feed.hub,
-            workers=int(getattr(args, "workers", None) or spec.data.workers or 4),
-            now=_now_iso(),
-        )
-    except Exception as exc:  # noqa: BLE001 - 管线失败要给中文原因与退出码
-        print(f"[失败] 选股运行失败：{type(exc).__name__}: {exc}", file=sys.stderr)
-        return 1
-    outdir = (
-        _resolve_path(args.out)
-        if getattr(args, "out", None)
-        else REPORTS_DIR / f"screen_{_today()}"
-    )
-    paths = write_outputs(result, outdir)
-    html_path = _resolve_path(args.html) if getattr(args, "html", None) else outdir / "report.html"
-    report_path = render_report(
-        result,
-        html_path,
-        manifest=result.manifest,
-        spec=spec,
-        title="技术面选股报告",
-        csv_path=str(paths["selected"]),
-    )
-    print(describe_spec(spec))
-    print()
-    print(
-        f"[结果] 股票池 {result.universe_size} 只 → 完成分析 {result.analyzed} 只 → "
-        f"入选 {len(result.selected)} 只"
-    )
-    if result.selected:
-        print("排名  代码        名称        技术分  势   段   笔   分型")
-        for candidate in result.selected:
-            tech = candidate.dimensions.get("technical")
-            levels = ((tech.readings if tech else {}) or {}).get("levels", {})
-            print(
-                f"{candidate.rank if candidate.rank is not None else '—':<5} "
-                f"{candidate.instrument.symbol:<11} {candidate.instrument.name[:6]:<8} "
-                f"{_fmt_score(candidate.score):>6}  "
-                f"{_dir_word(levels.get('势', {}).get('direction', 0)):<4}"
-                f"{_dir_word(levels.get('段', {}).get('direction', 0)):<4}"
-                f"{_dir_word(levels.get('笔', {}).get('direction', 0)):<4}"
-                f"{_dir_word(levels.get('分型', {}).get('direction', 0)):<5}"
-            )
-    if result.degraded:
-        print(f"\n[降级] {len(result.degraded)} 项（报告与 results.json 均有记录）")
-        for item in result.degraded[:10]:
-            print(f"  - {item}")
-    print()
-    print(f"[结果文件] {paths['selected']}")
-    print(f"[明细文件] {paths['rejected']}")
-    print(f"[JSON]     {paths['results']}")
-    print(f"[报告]     {report_path}")
     return 0
 
 
@@ -433,7 +328,7 @@ def _cmd_dimensions(args: argparse.Namespace) -> int:
             print(f"    {meta['description']}")
     print()
     print("说明：planned 维度是已冻结的接口占位（基本面 / 基金指数 / 资金面），")
-    print("      选股规格里启用后会自动跳过并在结果中标注降级，不会产出假数据。")
+    print("      等甲方给出数据与口径后再接入；当前不产出假数据。")
     return 0
 
 
@@ -463,20 +358,6 @@ def _cmd_providers(args: argparse.Namespace) -> int:
     return 0
 
 
-def _cmd_spec(args: argparse.Namespace) -> int:
-    path = _resolve_path(args.path)
-    try:
-        spec = load_selection_spec(path)
-    except Exception as exc:  # noqa: BLE001 - 规格错误要清楚报出来
-        print(f"[失败] 规格不合法：{type(exc).__name__}: {exc}", file=sys.stderr)
-        return 1
-    if getattr(args, "json", False):
-        print(json.dumps(spec.as_dict(), ensure_ascii=False, indent=2))
-        return 0
-    print(describe_spec(spec))
-    return 0
-
-
 def _cmd_selftest(args: argparse.Namespace) -> int:
     """离线自检：注册表 + 合成数据全链路 + 报告生成。不联网。"""
     failures: List[str] = []
@@ -490,7 +371,7 @@ def _cmd_selftest(args: argparse.Namespace) -> int:
             print(f"[FAIL] {name}：{type(exc).__name__}: {exc}")
 
     check("注册表：维度", lambda: f"{len(DIMENSIONS)} 个：{', '.join(DIMENSIONS.keys())}")
-    check("注册表：因子/规则/报告段落", lambda: _registry_counts())
+    check("注册表：报告段落", lambda: _registry_counts())
 
     ns = argparse.Namespace(
         symbols=["sh600519"],
@@ -519,7 +400,7 @@ def _cmd_selftest(args: argparse.Namespace) -> int:
             raise RuntimeError(f"维度状态异常：{result.status.value} {result.degraded}")
         holder["candidates"] = candidates
         holder["manifest"] = extra["manifest"]
-        return f"技术状态分 {_fmt_score(candidate.score)}，证据 {len(result.evidence)} 条"
+        return f"技术条件读数 {len(result.readings)} 组，证据 {len(result.evidence)} 条"
 
     check("合成数据全链路（取数→维度）", step_analyze)
 
@@ -544,13 +425,13 @@ def _cmd_selftest(args: argparse.Namespace) -> int:
 
 
 def _registry_counts() -> str:
-    from .registry import FACTORS, REPORT_SECTIONS, RULES
+    from .registry import REPORT_SECTIONS
 
-    return f"因子 {len(FACTORS)} / 规则 {len(RULES)} / 报告段落 {len(REPORT_SECTIONS)}"
+    return f"报告段落 {len(REPORT_SECTIONS)}"
 
 
 def _cmd_version(args: argparse.Namespace) -> int:
-    print(f"TAS 技术面分析与选股技能")
+    print("TAS 技术面分析技能")
     print(f"技能版本   {SKILL_VERSION}")
     print(f"契约版本   {CONTRACT_VERSION}")
     print(f"仓库根     {REPO_ROOT}")
@@ -573,8 +454,8 @@ def _add_io_options(parser: argparse.ArgumentParser) -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="tas",
-        description="技术面分析与选股技能：分型/笔/段/势 · 均线组 · 方向 · 力度 · 可扩展选股管线",
-        epilog="也可以直接说：tas 600519（分析）；tas 选股（跑基线选股）；tas 扫描 600519 000001",
+        description="技术面分析技能：分型/笔/段/势 · 均线组 · 方向 · 力度 · 背离 · 均线多头",
+        epilog="也可以直接说：tas 600519（分析）",
     )
     parser.add_argument("--version", action="version", version=f"tas {SKILL_VERSION}（契约 {CONTRACT_VERSION}）")
     sub = parser.add_subparsers(dest="command", metavar="<command|触发词|标的>")
@@ -592,35 +473,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_analyze.add_argument("--html", default=None, help="生成单文件 HTML 报告")
     p_analyze.add_argument("--json", dest="json_out", default=None, help="结果 JSON 落盘")
 
-    p_scan = sub.add_parser("scan", aliases=["扫描"], help="一批标的的紧凑读数表")
-    p_scan.add_argument("symbols", nargs="+")
-    _add_io_options(p_scan)
-    p_scan.add_argument("--group-set", choices=["第1组", "第2组", "第3组"], default=None)
-    p_scan.add_argument("--N", type=float, default=None)
-    p_scan.add_argument("--start", default=None)
-    p_scan.add_argument("--end", default=None)
-    p_scan.add_argument("--as-of", dest="as_of", default=None)
-    p_scan.add_argument("--min-bars", type=int, default=None)
-    p_scan.add_argument("--tech-spec", default=str(DEFAULT_TECH_SPEC))
-
-    p_screen = sub.add_parser("screen", aliases=["选股", "筛选"], help="按声明式规格跑选股管线")
-    p_screen.add_argument("--spec", default=str(DEFAULT_SELECTION_SPEC), help="选股规格 JSON")
-    p_screen.add_argument("--out", default=None, help="输出目录（默认 reports/screen_<日期>）")
-    p_screen.add_argument("--html", default=None, help="HTML 报告路径（默认 <out>/report.html）")
-    p_screen.add_argument("--dry-run", action="store_true", help="只校验规格并打印，不取数")
-    _add_io_options(p_screen)
-    p_screen.add_argument("--as-of", dest="as_of", default=None, help="PIT 截止日（覆盖规格）")
-
     p_dim = sub.add_parser("dimensions", help="列出分析维度与接口状态（含 planned 路线图）")
     p_dim.add_argument("--json", action="store_true", help="输出 JSON 快照")
 
     p_prov = sub.add_parser("providers", help="列出数据能力与供应方")
     p_prov.add_argument("--json", action="store_true")
     _add_io_options(p_prov)
-
-    p_spec = sub.add_parser("spec", help="校验/说明一个选股规格")
-    p_spec.add_argument("path")
-    p_spec.add_argument("--json", action="store_true")
 
     p_self = sub.add_parser("selftest", help="离线自检（注册表 + 合成数据全链路 + 报告）")
     p_self.add_argument("--out", default=None, help="自检报告输出路径")
@@ -637,10 +495,6 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         intent, rest = route(raw)
         if intent == "analyze":
             raw = ["analyze", *rest]
-        elif intent == "screen":
-            raw = ["screen", *rest]
-        elif intent == "scan":
-            raw = ["scan", *rest]
         elif intent == "help":
             raw = ["--help"]
         else:
@@ -657,14 +511,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     dispatch = {
         "analyze": _cmd_analyze,
         "分析": _cmd_analyze,
-        "scan": _cmd_scan,
-        "扫描": _cmd_scan,
-        "screen": _cmd_screen,
-        "选股": _cmd_screen,
-        "筛选": _cmd_screen,
         "dimensions": _cmd_dimensions,
         "providers": _cmd_providers,
-        "spec": _cmd_spec,
         "selftest": _cmd_selftest,
         "version": _cmd_version,
     }

@@ -240,7 +240,7 @@ class Versioning:
 
     def docs_sha256(self) -> str:
         parts = []
-        for name in ("SKILL.md", "AGENTS.md", "README.md", "架构论证方案.md", "论证过程记录.md", "定义/力度与选股口径-v1.md"):
+        for name in ("SKILL.md", "AGENTS.md", "README.md", "架构论证方案.md", "论证过程记录.md", "定义/力度口径-v1.md"):
             path = self.root / name
             if path.exists():
                 parts.append(f"{name}:{sha256_file(path)}")

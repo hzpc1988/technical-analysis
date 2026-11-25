@@ -1,21 +1,21 @@
 """契约层 · 分析结果与运行清单。
 
-对象分四组，全部可 JSON 化（``as_dict()``）：
+对象分三组，全部可 JSON 化（``as_dict()``）：
 
 一、单标的读数
     ``LevelReading``      某一层级（分型/笔/段/势）当根读数
     ``SegmentPower``      一个 8 类段（同标签连续区间）的力度统计
     ``StrengthReading``   某一层级的力度读数（当前段 vs 前同向段/前反向段）
-    ``StrengthProfile``   四层力度汇总（共振、综合）
+    ``StrengthProfile``   四层力度汇总（共振）
 
 二、维度结果
-    ``Signal`` / ``DimensionResult``
+    ``DimensionResult``  一个维度对单标的的读数/证据/降级
 
-三、选股结果
-    ``Candidate`` / ``ScreenResult``
-
-四、运行清单
+三、运行清单
     ``RunManifest``       数据源、版本、指纹、降级项——报告可复现的依据
+
+> 评分、因子、选股结果等**未要求的功能已移除**；技术面只输出
+> 均线组方向及力度、背离、均线多头三个技术条件。
 """
 from __future__ import annotations
 
@@ -159,7 +159,6 @@ class StrengthProfile:
     resonance: str = ""             # 四项同向 / 分歧 / 含无方向
     resonance_dir: int = 0          # 四项同向时的方向；否则 0
     alignment_with_shi: int = 0     # 与“势”同向的层级数（0–4，含势自身）
-    composite: Optional[float] = None  # 综合力度分（维度层按评分规格计算）
     spec_version: str = ""
     notes: Tuple[str, ...] = ()
 
@@ -170,38 +169,15 @@ class StrengthProfile:
 # ---------------------------------------------------------------------------
 # 二、维度结果
 # ---------------------------------------------------------------------------
-@dataclass(frozen=True)
-class Signal:
-    """可被选股/报告消费的信号。强度 0–100，置信度 0–1。"""
-
-    signal_id: str
-    dimension: str
-    direction: int = 0
-    strength: float = 0.0
-    confidence: float = 0.0
-    note: str = ""
-    as_of: str = ""
-
-    def as_dict(self) -> Dict[str, Any]:
-        return to_jsonable(self)
-
-
 @dataclass
 class DimensionResult:
-    """一个分析维度对单标的的完整产出。
-
-    组合规则（选股层）：各维度只产出自己的 ``score`` 与 ``factors``，
-    多维度加权在评分层完成；**维度之间不互相调用**。
-    """
+    """一个分析维度对单标的的完整产出（读数/证据/降级）。"""
 
     dimension: str
     version: str = "0.0.0"
     status: DimensionStatus = DimensionStatus.OK
     as_of: str = ""
-    score: Optional[float] = None          # 0–100，越高表示该维度技术状态越强（见口径文档）
-    factors: Dict[str, float] = field(default_factory=dict)
     readings: Dict[str, Any] = field(default_factory=dict)
-    signals: List[Signal] = field(default_factory=list)
     evidence: List[str] = field(default_factory=list)
     degraded: List[str] = field(default_factory=list)
     meta: Dict[str, Any] = field(default_factory=dict)
@@ -211,56 +187,23 @@ class DimensionResult:
     def ok(self) -> bool:
         return self.status in (DimensionStatus.OK, DimensionStatus.DEGRADED)
 
-    def signal(self, signal_id: str) -> Optional[Signal]:
-        for sig in self.signals:
-            if sig.signal_id == signal_id:
-                return sig
-        return None
-
     def as_dict(self) -> Dict[str, Any]:
         return to_jsonable(self)
 
 
 # ---------------------------------------------------------------------------
-# 三、选股结果
+# 三、分析容器（单标的，不含评分/排名/选股）
 # ---------------------------------------------------------------------------
 @dataclass
 class Candidate:
-    """一个进入选股管线的标的（无论是否通过）。"""
+    """单标的分析结果的容器：标的 + 各维度结果。"""
 
     instrument: Instrument
     dimensions: Dict[str, DimensionResult] = field(default_factory=dict)
-    score: Optional[float] = None
-    rank: Optional[int] = None
-    factors: Dict[str, float] = field(default_factory=dict)
-    passed_rules: List[str] = field(default_factory=list)
-    rejected_by: List[str] = field(default_factory=list)
     meta: Dict[str, Any] = field(default_factory=dict)
 
     def dimension(self, dimension_id: str) -> Optional[DimensionResult]:
         return self.dimensions.get(dimension_id)
-
-    @property
-    def passed(self) -> bool:
-        return not self.rejected_by
-
-    def as_dict(self) -> Dict[str, Any]:
-        return to_jsonable(self)
-
-
-@dataclass
-class ScreenResult:
-    """一次选股运行的结果。``rejected`` 只留摘要，完整明细在明细 CSV。"""
-
-    spec_id: str
-    spec_version: int
-    as_of: str = ""
-    universe_size: int = 0
-    analyzed: int = 0
-    selected: List[Candidate] = field(default_factory=list)
-    rejected: List[Dict[str, Any]] = field(default_factory=list)
-    degraded: List[str] = field(default_factory=list)
-    manifest: Optional["RunManifest"] = None
 
     def as_dict(self) -> Dict[str, Any]:
         return to_jsonable(self)
@@ -282,8 +225,6 @@ class RunManifest:
     spec_id: str = ""
     spec_version: int = 0
     dimension_versions: Dict[str, str] = field(default_factory=dict)
-    factor_versions: Dict[str, str] = field(default_factory=dict)
-    rule_versions: Dict[str, str] = field(default_factory=dict)
     capabilities_used: Tuple[str, ...] = ()
     data_sources: Tuple[str, ...] = ()
     code_fingerprint: str = ""
@@ -331,10 +272,8 @@ __all__ = [
     "SegmentPower",
     "StrengthReading",
     "StrengthProfile",
-    "Signal",
     "DimensionResult",
     "Candidate",
-    "ScreenResult",
     "RunManifest",
     "new_run_id",
     "code_fingerprint",

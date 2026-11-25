@@ -17,9 +17,7 @@ from tas.data import (
     DataFeed,
     LocalBarProvider,
     default_local_dir,
-    load_universe,
     normalize,
-    parse_universe,
 )
 
 END = "2026-11-13"
@@ -238,82 +236,3 @@ def test_default_local_dir_env_override(tmp_path, monkeypatch):
 # ---------------------------------------------------------------------------
 # universe
 # ---------------------------------------------------------------------------
-def test_load_sample_universe(repo_root):
-    instruments = load_universe(repo_root / "spec" / "universe" / "sample_cn.json")
-    assert len(instruments) == 25
-    assert all(isinstance(instrument, Instrument) for instrument in instruments)
-    assert instruments[0].symbol == "sh600519"
-    assert instruments[0].name == "贵州茅台"
-    assert instruments[0].kind is InstrumentKind.STOCK
-    assert {instrument.market for instrument in instruments} == {Market.CN}
-
-
-def test_universe_deduplicates(tmp_path):
-    path = tmp_path / "u.json"
-    path.write_text(
-        json.dumps(
-            {
-                "as_of": "2026-11-13",
-                "instruments": [
-                    {"symbol": "sh600519", "market": "cn", "kind": "stock", "name": "贵州茅台"},
-                    {"symbol": "600519", "market": "cn", "kind": "stock", "name": "重复项"},
-                    {"symbol": "510300", "market": "cn", "kind": "etf", "name": "沪深300ETF"},
-                ],
-            },
-            ensure_ascii=False,
-        ),
-        encoding="utf-8",
-    )
-    instruments = load_universe(path)
-    assert [instrument.symbol for instrument in instruments] == ["sh600519", "sh510300"]
-    assert instruments[0].name == "贵州茅台"
-
-
-def test_universe_error_has_line_number(tmp_path):
-    path = tmp_path / "u.json"
-    path.write_text(
-        '{\n  "instruments": [\n    {"symbol": "sh600519", "market": "hk", "kind": "stock"}\n  ]\n}\n',
-        encoding="utf-8",
-    )
-    with pytest.raises(DataError) as excinfo:
-        load_universe(path)
-    message = str(excinfo.value)
-    assert "不一致" in message
-    assert "第 3 行" in message
-
-
-def test_universe_missing_symbol(tmp_path):
-    path = tmp_path / "u.json"
-    path.write_text('{"instruments": [{"market": "cn"}]}', encoding="utf-8")
-    with pytest.raises(DataError) as excinfo:
-        load_universe(path)
-    assert "symbol" in str(excinfo.value)
-
-
-def test_universe_invalid_json_and_missing_file(tmp_path):
-    bad = tmp_path / "bad.json"
-    bad.write_text("{不是JSON", encoding="utf-8")
-    with pytest.raises(DataError):
-        load_universe(bad)
-    with pytest.raises(DataError):
-        load_universe(tmp_path / "nope.json")
-
-
-def test_universe_pit_guard():
-    payload = {"as_of": "2026-11-13", "instruments": [{"symbol": "sh600519"}]}
-    with pytest.raises(DataError) as excinfo:
-        parse_universe(payload, as_of="2026-01-01")
-    assert "PIT" in str(excinfo.value)
-    assert len(parse_universe(payload, as_of="2026-12-31")) == 1
-
-
-def test_universe_top_level_list_accepted():
-    instruments = parse_universe([{"symbol": "sh600519"}, {"symbol": "00700"}])
-    assert [instrument.key for instrument in instruments] == ["cn:sh600519", "hk:00700"]
-
-
-def test_universe_bad_market_and_kind():
-    with pytest.raises(DataError):
-        parse_universe([{"symbol": "sh600519", "market": "mars"}])
-    with pytest.raises(DataError):
-        parse_universe([{"symbol": "sh600519", "kind": "crypto"}])

@@ -62,7 +62,6 @@ class TestTechnicalDimension:
         result = TechnicalDimension().analyze(_ctx(synthetic_bars))
         assert result.dimension == "technical"
         assert result.status in (DimensionStatus.OK, DimensionStatus.DEGRADED)
-        assert result.score is not None and 0 <= result.score <= 100
         assert len(result.evidence) >= 5
         assert result.meta["bars"] == len(synthetic_bars)
 
@@ -134,13 +133,6 @@ class TestTechnicalDimension:
         assert result.status is DimensionStatus.ERROR
         assert any("均线组" in item for item in result.degraded)
 
-    def test_signals_are_contract(self, synthetic_bars):
-        result = TechnicalDimension().analyze(_ctx(synthetic_bars))
-        for signal in result.signals:
-            assert signal.dimension == "technical"
-            assert 0 <= signal.strength <= 100
-            assert 0 <= signal.confidence <= 1
-
 
 class TestPlannedDimensions:
     @pytest.mark.parametrize(
@@ -157,7 +149,6 @@ class TestPlannedDimensions:
         assert capability in dimension.required_capabilities
         result = dimension.analyze(_ctx(synthetic_bars))
         assert result.status is DimensionStatus.UNSUPPORTED
-        assert result.score is None
         assert result.degraded  # 必须显式说明“未实现”
         assert any("尚未实现" in item or "planned" in item for item in result.degraded + result.evidence)
 

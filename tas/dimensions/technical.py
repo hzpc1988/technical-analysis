@@ -28,7 +28,6 @@ from ..contracts import (
     LEVELS,
     LevelReading,
     SegmentPower,
-    Signal,
     StrengthProfile,
     StrengthReading,
     direction_text,
@@ -41,10 +40,8 @@ from ..engine import strength as strength_mod
 from .base import (
     AnalysisDimension,
     DimensionContext,
-    clamp,
     direction_summary,
     make_result,
-    weighted_score,
 )
 
 #: 与 ``spec/technical/default.json`` 的 params 保持一致（规格缺失时作为兜底默认值）
@@ -54,22 +51,9 @@ DEFAULT_PARAMS: Dict[str, Any] = {
     "start": "2018-01-01",
     "min_bars": 300,
     "strength_spec": None,
-    "score": {
-        "method": "weighted_sum",
-        "weights": {
-            "resonance": 0.30,
-            "shi_direction": 0.20,
-            "power_ratio_same": 0.20,
-            "power_momentum": 0.15,
-            "bull_alignment": 0.15,
-        },
-        "component_range": [0, 100],
-    },
     "spec_id": "technical-default",
     "spec_version": 1,
 }
-
-_MOMENTUM_SCORE = {"增强": 100.0, "持平": 50.0, "衰减": 0.0, "—": 50.0}
 
 
 def _fmt(x: Any, digits: int = 2) -> str:
@@ -126,7 +110,7 @@ class TechnicalDimension(AnalysisDimension):
 
     dimension_id = "technical"
     display_name = "技术面"
-    version = "1.1.0"
+    version = "2.0.0"
     status = "available"
     description = "分型/笔/段/势（9 组均线组、3 组同周期四层）× 方向 × 离差 × 力度 × 背离 × 均线多头（JX）。"
     required_capabilities = (Capability.BARS,)
@@ -236,7 +220,6 @@ class TechnicalDimension(AnalysisDimension):
             resonance=resonance,
             resonance_dir=resonance_dir,
             alignment_with_shi=alignment,
-            composite=None,
             spec_version=str(strength_raw.get("spec_version") or ""),
             notes=tuple(str(x) for x in (strength_raw.get("notes") or ())),
         )
@@ -259,16 +242,6 @@ class TechnicalDimension(AnalysisDimension):
         segments_payload: Dict[str, List[Dict[str, Any]]] = {}
         for level in LEVELS:
             segments_payload[level] = self._segment_payload(df, level, n, set_)
-
-        # 5) 因子与评分（评分方向约定：分数越高 = 技术状态越偏多，见口径文档 §二）
-        close_last = float(df["close"].iloc[-1])
-        factors = self._factors(levels, dirs, strength_readings, close_last)
-        components = self._score_components(levels, dirs, strength_readings, strength)
-        weights = (params.get("score") or {}).get("weights") or DEFAULT_PARAMS["score"]["weights"]
-        score = weighted_score(components, {k: float(v) for k, v in weights.items()})
-
-        # 5) 信号
-        signals = self._signals(levels, dirs, strength_readings, strength, score, bars.last_date)
 
         # 6) 证据
         p_per_level = {lv: fbs.GROUP_SETS[set_][lv] for lv in LEVELS}
@@ -332,8 +305,6 @@ class TechnicalDimension(AnalysisDimension):
             "divergences": divergence_raw,
             "divergence_summary": divergence_summary,
             "ma_alignment": alignment_raw,
-            "score_components": {k: _opt_num(v) for k, v in components.items()},
-            "score_weights": {k: float(v) for k, v in weights.items()},
         }
 
         status = DimensionStatus.DEGRADED if degraded else DimensionStatus.OK
@@ -342,10 +313,7 @@ class TechnicalDimension(AnalysisDimension):
             self.version,
             as_of=bars.last_date,
             status=status,
-            score=score,
-            factors=factors,
             readings=payload,
-            signals=signals,
             evidence=evidence,
             degraded=degraded,
             meta={
@@ -395,169 +363,6 @@ class TechnicalDimension(AnalysisDimension):
                 ).as_dict()
             )
         return out
-
-    # ------------------------------------------------------------------
-    @staticmethod
-    def _factors(
-        levels: Dict[str, LevelReading],
-        dirs: Dict[str, int],
-        strength: Dict[str, StrengthReading],
-        close_last: float,
-    ) -> Dict[str, float]:
-        seg = strength["段"]
-        shi = strength["势"]
-        bull = sum(
-            1
-            for lv in LEVELS
-            if levels[lv].valid and levels[lv].f > levels[lv].m > levels[lv].s
-        ) / 4.0
-        mom = (_MOMENTUM_SCORE.get(seg.momentum, 50.0) + _MOMENTUM_SCORE.get(shi.momentum, 50.0)) / 2.0
-        factors = {
-            "resonance": float(sum(1 for lv in LEVELS if dirs[lv] != 0 and dirs[lv] == dirs["势"])),
-            "shi_direction": float(dirs["势"]),
-            "power_ratio_same": seg.ratio_prev_same if seg.ratio_prev_same is not None else math.nan,
-            "power_ratio_shi": shi.ratio_prev_same if shi.ratio_prev_same is not None else math.nan,
-            "momentum": mom,
-            "bull_alignment": bull,
-            "bars_since_flip_shi": float(levels["势"].bars_since_flip),
-            "price.close": float(close_last),
-            "dir.分型": float(dirs["分型"]),
-            "dir.笔": float(dirs["笔"]),
-            "dir.段": float(dirs["段"]),
-            "dir.势": float(dirs["势"]),
-        }
-        return factors
-
-    # ------------------------------------------------------------------
-    @staticmethod
-    def _momentum_component(reading: StrengthReading) -> float:
-        """力度动量分，方向归一：向上段“增强”加分；向下段“增强”减分（更空）。"""
-        base = _MOMENTUM_SCORE.get(reading.momentum, 50.0)
-        return base if reading.direction >= 0 else (100.0 - base)
-
-    @staticmethod
-    def _score_components(
-        levels: Dict[str, LevelReading],
-        dirs: Dict[str, int],
-        strength: Dict[str, StrengthReading],
-        profile: StrengthProfile,
-    ) -> Dict[str, Optional[float]]:
-        # 多头共振度：四层中方向向上的层数（0–4）× 25；向下层不加分（不是“越共振越高”）
-        up_count = sum(1 for lv in LEVELS if dirs[lv] == 1)
-        resonance_component = 25.0 * up_count
-        shi_component = {1: 100.0, 0: 50.0, -1: 0.0}[dirs["势"]]
-        ratio = strength["段"].ratio_prev_same
-        if ratio is None:
-            ratio_component = None
-        else:
-            base = clamp((float(ratio) - 0.5) / 1.0 * 100.0)
-            ratio_component = base if strength["段"].direction >= 0 else (100.0 - base)
-        momentum_component = (
-            TechnicalDimension._momentum_component(strength["段"])
-            + TechnicalDimension._momentum_component(strength["势"])
-        ) / 2.0
-        bull = sum(
-            1
-            for lv in LEVELS
-            if levels[lv].valid and levels[lv].f > levels[lv].m > levels[lv].s
-        ) / 4.0
-        return {
-            "resonance": clamp(resonance_component),
-            "shi_direction": clamp(shi_component),
-            "power_ratio_same": ratio_component,
-            "power_momentum": clamp(momentum_component),
-            "bull_alignment": clamp(bull * 100.0),
-        }
-
-    # ------------------------------------------------------------------
-    @staticmethod
-    def _signals(
-        levels: Dict[str, LevelReading],
-        dirs: Dict[str, int],
-        strength: Dict[str, StrengthReading],
-        profile: StrengthProfile,
-        score: Optional[float],
-        as_of: str,
-    ) -> List[Signal]:
-        signals: List[Signal] = []
-        sig_strength = float(score) if score is not None else 50.0
-        if profile.resonance == "四项同向" and profile.resonance_dir == 1:
-            signals.append(
-                Signal(
-                    signal_id="technical.resonance.up",
-                    dimension="technical",
-                    direction=1,
-                    strength=sig_strength,
-                    confidence=0.7,
-                    note="分型/笔/段/势四层同向向上",
-                    as_of=as_of,
-                )
-            )
-        elif profile.resonance == "四项同向" and profile.resonance_dir == -1:
-            signals.append(
-                Signal(
-                    signal_id="technical.resonance.down",
-                    dimension="technical",
-                    direction=-1,
-                    strength=sig_strength,
-                    confidence=0.7,
-                    note="分型/笔/段/势四层同向向下",
-                    as_of=as_of,
-                )
-            )
-        bull = sum(
-            1 for lv in LEVELS if levels[lv].valid and levels[lv].f > levels[lv].m > levels[lv].s
-        )
-        if bull == 4:
-            signals.append(
-                Signal(
-                    signal_id="technical.ma.bull_align",
-                    dimension="technical",
-                    direction=1,
-                    strength=100.0,
-                    confidence=0.6,
-                    note="四层均线全部多头排列（F>M>S）",
-                    as_of=as_of,
-                )
-            )
-        for level in ("段", "势"):
-            if "同向力度衰减" in strength[level].flags:
-                signals.append(
-                    Signal(
-                        signal_id=f"technical.strength.weakening.{level}",
-                        dimension="technical",
-                        direction=strength[level].direction,
-                        strength=sig_strength,
-                        confidence=0.55,
-                        note=f"{level}层同向力度衰减（规格阈值判定，基线口径）",
-                        as_of=as_of,
-                    )
-                )
-        if dirs["势"] == 1:
-            signals.append(
-                Signal(
-                    signal_id="technical.shi.up",
-                    dimension="technical",
-                    direction=1,
-                    strength=sig_strength,
-                    confidence=0.6,
-                    note="势向上（慢线基准最大的一层）",
-                    as_of=as_of,
-                )
-            )
-        elif dirs["势"] == -1:
-            signals.append(
-                Signal(
-                    signal_id="technical.shi.down",
-                    dimension="technical",
-                    direction=-1,
-                    strength=sig_strength,
-                    confidence=0.6,
-                    note="势向下（慢线基准最大的一层）",
-                    as_of=as_of,
-                )
-            )
-        return signals
 
 
 __all__ = ["TechnicalDimension", "DEFAULT_PARAMS", "resolve_params"]

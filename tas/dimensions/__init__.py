@@ -10,10 +10,8 @@ from .base import (
     AnalysisDimension,
     DimensionContext,
     PlannedDimension,
-    clamp,
     direction_summary,
     make_result,
-    weighted_score,
 )
 
 __all__ = [
@@ -21,7 +19,5 @@ __all__ = [
     "DimensionContext",
     "PlannedDimension",
     "make_result",
-    "clamp",
-    "weighted_score",
     "direction_summary",
 ]

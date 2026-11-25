@@ -58,7 +58,7 @@ def benchmark(sizes: Sequence[int], *, repeats: int = 1, symbols: int = 5000, wo
         "repeats": repeats,
         "projection": {"symbols": int(symbols), "workers": int(workers)},
         "rows": rows,
-        "note": "合成数据、只测计算；真实全市场还受取数/IO 限制，选股管线有缓存与并发。",
+        "note": "合成数据、只测计算；真实全市场还受取数/IO 限制，批量分析需自行处理缓存与并发。",
     }
 
 

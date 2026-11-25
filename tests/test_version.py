@@ -53,15 +53,4 @@ class TestSpecs:
             assert data["spec_version"] <= SPEC_API_VERSION, path
             assert data.get("status") in ("draft", "active", "deprecated"), path
 
-    def test_selection_spec_keeps_planned_dimensions_disabled(self, repo_root: Path):
-        data = json.loads(_read(repo_root / "spec" / "selection" / "technical_baseline.json"))
-        dims = data["dimensions"]
-        assert dims["technical"]["enabled"] is True
-        for planned in ("fundamental", "fund", "capital"):
-            assert dims[planned]["enabled"] is False, "planned 维度默认必须关闭，防止误以为有结果"
-
-    def test_universe_spec(self, repo_root: Path):
-        data = json.loads(_read(repo_root / "spec" / "universe" / "sample_cn.json"))
-        assert len(data["instruments"]) >= 10
-        for item in data["instruments"]:
-            assert item["symbol"] and item["market"] in ("cn", "hk", "us")
+    

@@ -23,8 +23,8 @@
       },
       {
         "path": "交付说明.md",
-        "pattern": "^# 交付说明 · 技术面分析与选股技能 v[0-9][0-9.]*$",
-        "replace": "# 交付说明 · 技术面分析与选股技能 v{version}",
+        "pattern": "^# 交付说明 · 技术面分析技能 v[0-9][0-9.]*$",
+        "replace": "# 交付说明 · 技术面分析技能 v{version}",
         "flags": "M"
       }
     ]
@@ -40,7 +40,9 @@
     "id_field": "spec_id",
     "api_version_file": "tas/version.py",
     "api_version_pattern": "SPEC_API_VERSION\\s*=\\s*(\\d+)",
-    "bump_on_kinds": ["spec"]
+    "bump_on_kinds": [
+      "spec"
+    ]
   },
   "files": {
     "explicit": [
@@ -57,27 +59,77 @@
       ".gitignore",
       ".ta-skill.json",
       "versioning.json",
-      "analyze.py",
-      "screen.py",
-      "scan.py",
-      "session_start.py"
+      "analyze.py"
     ],
-    "dirs": ["定义", "参考", "vendor", "spec", "tas", "tests", "scripts"],
-    "exclude_parts": ["__pycache__", ".pytest_tmp", "pytest-cache-files", "reports", ".git", ".pytest_cache", "cache"],
-    "exclude_suffix": [".pyc", ".pyo"],
-    "exclude_files": ["manifest.json"]
+    "dirs": [
+      "定义",
+      "参考",
+      "vendor",
+      "spec",
+      "tas",
+      "tests",
+      "scripts"
+    ],
+    "exclude_parts": [
+      "__pycache__",
+      ".pytest_tmp",
+      "pytest-cache-files",
+      "reports",
+      ".git",
+      ".pytest_cache",
+      "cache"
+    ],
+    "exclude_suffix": [
+      ".pyc",
+      ".pyo"
+    ],
+    "exclude_files": [
+      "manifest.json"
+    ]
   },
   "change_kinds": {
-    "breaking": {"skill": "major", "contract": "bump", "title": "破坏性变更"},
-    "contract": {"skill": "minor", "contract": "bump", "title": "契约变更"},
-    "feat": {"skill": "minor", "title": "新功能"},
-    "fix": {"skill": "patch", "title": "修复"},
-    "perf": {"skill": "patch", "title": "性能"},
-    "refactor": {"skill": "patch", "title": "重构"},
-    "docs": {"skill": "patch", "title": "文档"},
-    "spec": {"skill": "patch", "title": "规格/阈值"},
-    "test": {"skill": "none", "title": "测试"},
-    "chore": {"skill": "none", "title": "杂务"}
+    "breaking": {
+      "skill": "major",
+      "contract": "bump",
+      "title": "破坏性变更"
+    },
+    "contract": {
+      "skill": "minor",
+      "contract": "bump",
+      "title": "契约变更"
+    },
+    "feat": {
+      "skill": "minor",
+      "title": "新功能"
+    },
+    "fix": {
+      "skill": "patch",
+      "title": "修复"
+    },
+    "perf": {
+      "skill": "patch",
+      "title": "性能"
+    },
+    "refactor": {
+      "skill": "patch",
+      "title": "重构"
+    },
+    "docs": {
+      "skill": "patch",
+      "title": "文档"
+    },
+    "spec": {
+      "skill": "patch",
+      "title": "规格/阈值"
+    },
+    "test": {
+      "skill": "none",
+      "title": "测试"
+    },
+    "chore": {
+      "skill": "none",
+      "title": "杂务"
+    }
   },
   "release": {
     "mode": "train",
@@ -87,13 +139,22 @@
     "gates": [
       {
         "name": "tests",
-        "cmd": ["{python}", "-m", "pytest", "tests", "-q"],
+        "cmd": [
+          "{python}",
+          "-m",
+          "pytest",
+          "tests",
+          "-q"
+        ],
         "timeout_s": 900,
         "note": "全量离线测试"
       },
       {
         "name": "integrity",
-        "cmd": ["{python}", "scripts/check_integrity.py"],
+        "cmd": [
+          "{python}",
+          "scripts/check_integrity.py"
+        ],
         "timeout_s": 120,
         "note": "版本载体 + manifest 哈希 + 规格可加载"
       }
@@ -104,7 +165,10 @@
   "automation": {
     "auto_release": {
       "enabled": true,
-      "schedule": ["12:00", "18:00"],
+      "schedule": [
+        "12:00",
+        "18:00"
+      ],
       "min_pending_changes": 1,
       "min_interval_minutes": 240,
       "trigger_mode": "task_end",
@@ -112,7 +176,11 @@
       "note": "trigger_mode: schedule=定时任务；task_end=AI/人收尾时用 --task-end（推荐，不靠闹钟）；manual=只手动。task_end 忽略最小间隔，但仍尊重 enabled 与 min_pending_changes"
     },
     "notify": {
-      "channels": ["alert_file", "console", "webhook"],
+      "channels": [
+        "alert_file",
+        "console",
+        "webhook"
+      ],
       "alert_file": "versioning/alerts/latest.json",
       "alert_history": "versioning/alerts/history.jsonl",
       "webhook_url_env": "TAS_RELEASE_WEBHOOK",

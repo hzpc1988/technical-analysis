@@ -4,7 +4,7 @@
 
     from tas.report import render_report, render_text, SectionContext, register_builtin_sections
 
-- :func:`render_report`：生成单文件 HTML（单标的 / 选股结果两形态）；
+- :func:`render_report`：生成单标的单文件 HTML；
 - :func:`render_text`：CLI 用的终端摘要（≤ 40 行、无 emoji）；
 - :class:`SectionContext`：段落渲染上下文；
 - :func:`register_builtin_sections`：幂等注册内置段落，供 bootstrap 调用。

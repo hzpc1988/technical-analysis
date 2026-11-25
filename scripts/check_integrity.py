@@ -77,16 +77,6 @@ def check_specs(problems: list[str]) -> None:
         return
     for path in sorted((ROOT / "spec").rglob("*.json")):
         rel = path.relative_to(ROOT).as_posix()
-        # spec/universe/*.json 是“数据”（股票池），不是“规格”，不要求 spec_id/spec_version
-        if rel.startswith("spec/universe/"):
-            try:
-                data = json.loads(_read(path))
-            except Exception as exc:  # noqa: BLE001
-                problems.append(f"股票池 JSON 解析失败：{rel}：{exc}")
-                continue
-            if not isinstance(data, dict) or not data.get("instruments"):
-                problems.append(f"股票池缺 instruments：{rel}")
-            continue
         try:
             data = json.loads(_read(path))
         except Exception as exc:  # noqa: BLE001 - 规格坏就是闸门失败
@@ -113,8 +103,9 @@ def check_required_docs(problems: list[str]) -> None:
         "架构论证方案.md",
         "论证过程记录.md",
         "定义/分型笔段势-均线组-方向-力度.md",
-        "定义/力度与选股口径-v1.md",
-        "spec/selection/technical_baseline.json",
+        "定义/力度口径-v1.md",
+        "定义/背离口径-v2.md",
+        "定义/均线多头口径-v1.md",
         "spec/strength/default.json",
         "spec/technical/default.json",
     ]

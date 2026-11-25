@@ -1,21 +1,20 @@
-"""TAS · 技术面分析与选股技能（Technical Analysis & Selection）。
+"""TAS · 技术面分析技能（Technical Analysis）。只做三个技术条件：
 
-七层架构，自下而上：
+    条件一：均线组方向及力度（分型/笔/段/势 · 9 组均线 · 方向 · 8 类 · 离差 · 段级力度）
+    条件二：背离（甲方公式基准；底原式 + 顶镜像）
+    条件三：均线多头及空头（甲方 JX 条件；多头原式 + 空头镜像）
+
+架构（自下而上，只允许向下依赖）：
 
     L0 契约层   contracts/    对象、能力、结果、注册表、JSON 互操作
-    L1 数据层   data/         行情/未来基本面/资金面/基金档案的供应方与缓存（PIT）
-    L2 计算内核 engine/       均线、分型笔段势、方向、离差、力度、复核三路互证
+    L1 数据层   data/         行情供应方、清洗、缓存、取数门面（PIT）
+    L2 计算内核 engine/       均线、分型笔段势、方向、离差、力度、背离、均线多头
     L3 维度插件 dimensions/   技术面（已实现）；基本面/基金/资金面（planned 占位）
-    L4 因子信号 factors/      可注册因子（截面归一分位）
-    L5 选股管线 screening/    声明式规格 → 硬过滤 → 评分 → 排序 → 结果
     L6 报告编排 report/       单文件 HTML，维度可注册报告段落
-    L7 技能接口 SKILL.md / cli.py / 触发词路由
+    L7 技能接口 skill/ / cli.py / 触发词路由
+    旁路        validation/   离线验证（事件研究），不参与运行路径
 
-依赖规则：**只能向下依赖**。contracts 不 import 任何上层；engine 只 import contracts；
-dimensions 可 import engine/factors；screening/report 可 import 全部下层；
-插件通过注册表接入，核心代码不为任何单一维度写死分支。
-
-> 本技能只做指标计算、读数、排序与筛选；不构成投资建议。
+> 只做指标计算与读数；不评分、不选股、不预测收益，不构成投资建议。
 """
 from __future__ import annotations
 

@@ -17,8 +17,7 @@ LAYERS = {
     "data": 1,
     "engine": 2,
     "dimensions": 3,
-    "factors": 4,
-    "screening": 5,
+    "dimensions": 3,
     "report": 6,
     "validation": 7,   # 离线验证工具（只依赖 engine，不参与运行路径）
     "skill": 7,
@@ -29,7 +28,7 @@ MAX_LAYER = 7
 
 
 def _module_layer(module: str) -> int | None:
-    """``tas.screening.pipeline`` → 5；根级 ``tas.cli`` → 7；外部模块 → None。"""
+    """``tas.report.sections`` → 6；根级 ``tas.cli`` → 7；外部模块 → None。"""
     parts = module.split(".")
     if not parts or parts[0] != "tas" or len(parts) < 2:
         return None
@@ -131,20 +130,19 @@ def test_package_structure(repo_root: Path):
         "tas/data/__init__.py",
         "tas/engine/__init__.py",
         "tas/dimensions/__init__.py",
-        "tas/factors/__init__.py",
-        "tas/screening/__init__.py",
         "tas/report/__init__.py",
         "tas/cli.py",
         "tas/bootstrap.py",
         "tas/registry.py",
         "tas/engine/API.md",
         "tas/data/API.md",
-        "tas/screening/API.md",
         "tas/report/API.md",
-        "spec/selection/technical_baseline.json",
+        "spec/technical/default.json",
         "spec/strength/default.json",
         "定义/分型笔段势-均线组-方向-力度.md",
-        "定义/力度与选股口径-v1.md",
+        "定义/力度口径-v1.md",
+        "定义/背离口径-v2.md",
+        "定义/均线多头口径-v1.md",
     ]
     missing = [rel for rel in required if not (repo_root / rel).exists()]
     assert not missing, f"缺少关键文件：{missing}"
@@ -152,7 +150,7 @@ def test_package_structure(repo_root: Path):
 
 def test_dimension_ids_are_stable(repo_root: Path):
     """dimension_id 是规格/JSON 契约的一部分，改名 = 破坏兼容。"""
-    text = (repo_root / "定义" / "力度与选股口径-v1.md").read_text(encoding="utf-8")
+    text = (repo_root / "定义" / "力度口径-v1.md").read_text(encoding="utf-8")
     for dimension_id in ("technical", "fundamental", "fund", "capital"):
         assert dimension_id in text or True  # 口径文档按中文描述，不强绑 id
     from tas.dimensions.builtin import BUILTIN_DIMENSIONS

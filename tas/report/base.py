@@ -188,7 +188,7 @@ def _dimension_dict(dim: Any) -> Dict[str, Any]:
 class GenericSectionRenderer(SectionRenderer):
     """通用兜底渲染器：未注册的 section_id 由它接住。
 
-    把维度 ``evidence`` / ``factors`` / ``readings`` 前几层转成表格，并明确标注
+    把维度 ``evidence`` / ``readings`` 前几层转成表格，并明确标注
     “无专用渲染器（向下兼容）”。它不假设任何具体维度存在，因此对将来的基本面 /
     基金 / 资金面段落天然可用。
     """
@@ -197,7 +197,7 @@ class GenericSectionRenderer(SectionRenderer):
     title = "补充读数（通用兜底）"
     order = 900
     display_name = "通用兜底段落"
-    description = "未注册专用渲染器时的向下兼容展示：evidence / factors / readings。"
+    description = "未注册专用渲染器时的向下兼容展示：evidence / readings。"
 
     def render(self, ctx: SectionContext) -> str:
         parts: List[str] = [
@@ -240,7 +240,6 @@ class GenericSectionRenderer(SectionRenderer):
             ["版本", _get(dim, "version", data.get("version", DASH))],
             ["状态", status_text],
             ["数据截止", _get(dim, "as_of", data.get("as_of", DASH))],
-            ["评分", fmt_num(_get(dim, "score", data.get("score")))],
         ]
         parts: List[str] = ["<h3>维度概览</h3>", kv_table(rows)]
 
@@ -260,16 +259,6 @@ class GenericSectionRenderer(SectionRenderer):
             parts.append(
                 '<div class="degraded-box"><strong>数据降级提示</strong>'
                 f"<ul>{items}</ul></div>"
-            )
-
-        factors = _get(dim, "factors", data.get("factors", {})) or {}
-        if isinstance(factors, dict) and factors:
-            parts.append("<h3>因子</h3>")
-            parts.append(
-                table(
-                    ["因子", "值"],
-                    [[name, fmt_num(value)] for name, value in sorted(factors.items())],
-                )
             )
 
         readings = _get(dim, "readings", data.get("readings", {})) or {}

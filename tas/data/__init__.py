@@ -43,7 +43,6 @@ from .providers import (
     parse_kline,
     tencent_code,
 )
-from .universe import load_universe, parse_universe
 
 __all__ = [
     # normalize
@@ -78,7 +77,4 @@ __all__ = [
     "DataFeed",
     "default_local_dir",
     "DEFAULT_LOCAL_ENV",
-    # universe
-    "load_universe",
-    "parse_universe",
 ]
