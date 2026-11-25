@@ -103,9 +103,7 @@ def check_required_docs(problems: list[str]) -> None:
         "架构论证方案.md",
         "论证过程记录.md",
         "定义/分型笔段势-均线组-方向-力度.md",
-        "定义/力度口径-v1.md",
-        "定义/背离口径-v2.md",
-        "定义/均线多头口径-v1.md",
+        "定义/三个技术条件口径.md",
         "spec/strength/default.json",
         "spec/technical/default.json",
     ]

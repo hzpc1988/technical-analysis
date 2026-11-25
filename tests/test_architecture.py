@@ -140,9 +140,7 @@ def test_package_structure(repo_root: Path):
         "spec/technical/default.json",
         "spec/strength/default.json",
         "定义/分型笔段势-均线组-方向-力度.md",
-        "定义/力度口径-v1.md",
-        "定义/背离口径-v2.md",
-        "定义/均线多头口径-v1.md",
+        "定义/三个技术条件口径.md",
     ]
     missing = [rel for rel in required if not (repo_root / rel).exists()]
     assert not missing, f"缺少关键文件：{missing}"
@@ -150,7 +148,7 @@ def test_package_structure(repo_root: Path):
 
 def test_dimension_ids_are_stable(repo_root: Path):
     """dimension_id 是规格/JSON 契约的一部分，改名 = 破坏兼容。"""
-    text = (repo_root / "定义" / "力度口径-v1.md").read_text(encoding="utf-8")
+    text = (repo_root / "定义" / "三个技术条件口径.md").read_text(encoding="utf-8")
     for dimension_id in ("technical", "fundamental", "fund", "capital"):
         assert dimension_id in text or True  # 口径文档按中文描述，不强绑 id
     from tas.dimensions.builtin import BUILTIN_DIMENSIONS

@@ -34,11 +34,7 @@ DOC_FILES = [
     "versioning.json",
     ".ta-skill.json",
     "定义/分型笔段势-均线组-方向-力度.md",
-    "定义/力度口径-v1.md",
-    "定义/背离口径-v1.md",
-    "定义/背离口径-v2.md",
-    "定义/背离验证方案-v1.md",
-    "定义/均线多头口径-v1.md",
+    "定义/三个技术条件口径.md",
     "pyproject.toml",
     "analyze.py",
 ]

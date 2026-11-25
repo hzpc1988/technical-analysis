@@ -9,7 +9,7 @@
 
 输出：``reports/validation/divergence_event_study.json`` + ``.md``。
 
-定位：统计描述，不是买卖建议、不是收益承诺。方法与边界见 `定义/背离验证方案-v1.md`。
+定位：统计描述，不是买卖建议、不是收益承诺。方法与边界见 `定义/三个技术条件口径.md`。
 """
 from __future__ import annotations
 

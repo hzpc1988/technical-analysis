@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "chg-0303450cf02fbf26",
+  "ts": "2026-11-25T12:32:51",
+  "kind": "docs",
+  "scope": "docs",
+  "note": "定义目录整合：五份口径文档合并为《三个技术条件口径》一份；基础 v10 文档保持单列；更新引用与校验清单",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "定义/三个技术条件口径.md",
+      "status": "M",
+      "sha256": "929fdd0d919b2558968cd9e8e3384b1daba968c264f627329c5d331bb2e138dc"
+    },
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "26b3867e7ec30d5ed622637fa2ec31acbe49c40e09b8bfd3e760dcdbee728d26"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "b4b29e3ae22071f879f7358bd9268d050f40a3d760408823e52df865c512215c"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "2ae449348b24f866e852d56bb339dbf7bd58fbd24fab2dd54774baae38ea6af3"
+    },
+    {
+      "path": "架构论证方案.md",
+      "status": "M",
+      "sha256": "160fb6fe8a8506ce65a7155a60c34be54af5a165ecbd6326b599afd88a091715"
+    },
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "2bb97a2bf9b46953113c533769c275196cde1e95fe30b94bff9dcd8056fb3275"
+    },
+    {
+      "path": "tests/test_architecture.py",
+      "status": "M",
+      "sha256": "9f8a6feb2ff43f2b2ecc81110a82c1a1fd5837c0b00510add0d192313b7488e8"
+    },
+    {
+      "path": "scripts/build_manifest.py",
+      "status": "M",
+      "sha256": "50d7fdf4e91bf8ff1caa0e10fee1eb30699100ed534f7dbad933cdb3a74d7e4e"
+    },
+    {
+      "path": "scripts/check_integrity.py",
+      "status": "M",
+      "sha256": "175fb9f49649605bcf673e3ed388d18ccda6b8412b25d5664f74873f3de11e31"
+    },
+    {
+      "path": "scripts/validate_divergence.py",
+      "status": "M",
+      "sha256": "a7374528dcd97349136c88e07e3d7cfbe857fd1a15ebee86e6c5a8b025fa7bdf"
+    },
+    {
+      "path": "scripts/versionctl.py",
+      "status": "M",
+      "sha256": "61a6e75e97efb0e3ca6fa8291954a311dd0b34de036683f6f2529e912e6ab1bb"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 44,
+    "hash": "4cbf9ebb3634ff2656006398291ee09ecba39f710d20cf1582e08032a666fa21"
+  }
+}
