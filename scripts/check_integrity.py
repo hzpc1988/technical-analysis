@@ -99,6 +99,7 @@ def check_required_docs(problems: list[str]) -> None:
         "SKILL.md",
         "AGENTS.md",
         "README.md",
+        "文件索引.md",
         "CHANGELOG.md",
         "架构论证方案.md",
         "论证过程记录.md",

@@ -59,7 +59,8 @@
       ".gitignore",
       ".ta-skill.json",
       "versioning.json",
-      "analyze.py"
+      "analyze.py",
+      "文件索引.md"
     ],
     "dirs": [
       "定义",

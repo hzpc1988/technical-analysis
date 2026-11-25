@@ -35,6 +35,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     results: dict[str, bool] = {}
     results["pytest"] = _run("pytest", [sys.executable, "-m", "pytest", "tests", "-q"])
+    results["file_index"] = _run("文件索引", [sys.executable, "scripts/build_file_index.py", "--check"])
     results["integrity"] = _run("完整性闸门", [sys.executable, "scripts/check_integrity.py"])
     if not args.quick:
         results["selftest"] = _run("离线自检", [sys.executable, "-m", "tas", "selftest"])

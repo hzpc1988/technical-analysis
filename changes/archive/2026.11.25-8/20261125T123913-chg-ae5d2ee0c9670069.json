@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "chg-ae5d2ee0c9670069",
+  "ts": "2026-11-25T12:39:13",
+  "kind": "feat",
+  "scope": "docs",
+  "note": "新增文件索引：自动扫描仓库文件生成英文路径（中文功能）索引；CI/测试校验不陈旧",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "fb041fa07eb7b94cd7713250c4c7908f2c4d2cbd98d122223ae6b161bea21c6f"
+    },
+    {
+      "path": "scripts/build_file_index.py",
+      "status": "M",
+      "sha256": "13a3246a4ed806b00ff2c13d0eba7333b0b4d73129aa1603d676480b53932132"
+    },
+    {
+      "path": "scripts/build_manifest.py",
+      "status": "M",
+      "sha256": "a523708aaeaba405513c827a70e2a77c029cdb5c9f79973f2e4977de3894d25a"
+    },
+    {
+      "path": "scripts/check_integrity.py",
+      "status": "M",
+      "sha256": "03da74e835510ed7cc8b766a5b39a561ec9e49a33e0b1f5a9ff8683dcd4131c6"
+    },
+    {
+      "path": "scripts/ci_check.py",
+      "status": "M",
+      "sha256": "7436555948f7ff20adc58f13a8561657708ada4aad6d56a0412d53c34a8027dc"
+    },
+    {
+      "path": "tests/test_file_index.py",
+      "status": "M",
+      "sha256": "775cfa2a0c09d9921c9b699007d5bef4259a37421f7229bd46baa866bc6b876f"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "79dfa1c0734f9a4c3af7542f5dc224d87a48ad0198733b8dcc073390df1aac99"
+    },
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "a176eb6214122b9097e15924f889fbd6aee522a16a8f8f8def2fbdb262978c7c"
+    },
+    {
+      "path": "versioning.json",
+      "status": "M",
+      "sha256": "9a871df15f9db8cf32187dff710a5d401190b15c7abc070bc91a149897084172"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 46,
+    "hash": "9fe9b2e609714999422877208a9ea99443e9f5f222fdad0ad275b20c91365c7a"
+  }
+}
