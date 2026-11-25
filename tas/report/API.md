@@ -1,6 +1,6 @@
 # 报告层 API（单标的）
 
-> 仅单标的报告；选股结果/评分/排名已移除。
+> 仅单标的报告。
 
 ## 1. 入口
 
@@ -11,7 +11,7 @@ render_report(candidate, "reports/x.html", manifest=manifest, spec=spec, generat
 render_text(candidate)
 ```
 
-- `candidate` 必须是 `Candidate`（标的 + 维度结果）；列表/`ScreenResult` 已不支持；
+- `candidate` 必须是 `Candidate`（标的 + 维度结果）；
 - `manifest` 为 `RunManifest`；`spec` 为技术面规格（可 None）；
 - 固定 `generated_at` 时，同样输入生成字节一致。
 
@@ -20,7 +20,7 @@ render_text(candidate)
 | section_id | 标题 | 数据来源 |
 |---|---|---|
 | `global.header` | 页头 | 标的、数据截止、生成时间、规格、合成/降级横幅 |
-| `global.verdict` | 结论摘要 | 四层方向、共振、段/势力度要点、数据截止（无评分/排名） |
+| `global.verdict` | 结论摘要 | 四层方向、共振、段/势力度要点、数据截止 |
 | `technical.summary` | 技术面总览 | 四层方向/8 类/离差/本段/翻转/力度状态 |
 | `technical.ma` | 均线读数 | 四层 F/M/S、乖离%、排列 |
 | `technical.alignment` | 均线多头条件 | `readings.ma_alignment`：JX 档位/MA1/MA2/MA4/慢线参考/状态 |
@@ -37,4 +37,4 @@ render_text(candidate)
 - 单文件：`<meta charset="utf-8">` + 内联 CSS，无 http(s) 外链、无 script；
 - 数字格式统一 `tas.report.format`（NaN/None → —）；
 - 段落渲染异常只降级该段，不整页报错；
-- 不出现评分、排名、选股结论、收益预测或买卖建议。
+- 不出现收益预测或买卖建议。

@@ -4,13 +4,12 @@
 
 | 模块 | 职责 |
 |---|---|
-| `triggers.py` | 用户话术 → 意图（`analyze` / `screen` / `scan` / `help` / `unknown`） |
+| `triggers.py` | 用户话术 → 意图（`analyze` / `help` / `unknown`） |
 | `resolve.py` | 标的解析：代码 / 中文名 / 拼音简称 → `Instrument` |
 
 ## 触发词路由
 
 
-- 扫描类（`扫描`/`批量读数`…）+ 多个标的 → 读数表；
 - 动作词 + 标的（`分析`/`看下`/`跑`…）→ 单标的分析；
 - 裸标的 → 单标的分析；认不出 → `unknown`（CLI 打用法，退出码 2，**不猜**）。
 

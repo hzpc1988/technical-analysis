@@ -6,4 +6,4 @@
 - `text.py`：CLI 终端摘要（≤40 行、无 emoji）；
 - `html.py`：单标的单文件 HTML 编排。
 
-只接受 `Candidate`；选股结果/评分/排名/CSV 明细已移除。
+只接受 `Candidate`（单标的）。

@@ -173,16 +173,7 @@ class DataFeed:
 - `fetch_many` 用 `ThreadPoolExecutor`（默认 4）；单个失败不拖垮整批，返回异常对象并记录；
 - `end/as_of` 默认 = 调用当天（`date.today()`）；测试可注入固定值。
 
-## 7. `tas/data/universe.py`
-
-```python
-def load_universe(path: str | Path, as_of: str = "") -> list[Instrument]
-```
-
-- 去重、校验、错误带行号；
-
-
-## 8. 测试要求（data 写域内，全部离线）
+## 7. 测试要求（data 写域内，全部离线）
 
 - `tests/test_data_normalize.py`：README 代码识别表全覆盖 + 错误样例。
 - `tests/test_data_clean.py`：0 值行 / OHLC 矛盾 / 开头负价 / 中途负价 / 行数不足。

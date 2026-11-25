@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "id": "chg-2107643f163414b6",
+  "ts": "2026-11-25T12:21:10",
+  "kind": "fix",
+  "scope": "docs",
+  "note": "清理文档中失效/重复/越界文字：CHANGELOG 只保留当前有效历史；删除未使用模块章节与生成报告；术语统一",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "status": "M",
+      "sha256": "647f9b5cfa449126fe469d95b4ae094145b570d2a9b1bcf747ce51a4a476dc19"
+    },
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "2bb97a2bf9b46953113c533769c275196cde1e95fe30b94bff9dcd8056fb3275"
+    },
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "9092703b5fe632f8aac11a7a7310b62b32074bc72b444b83a72240a156a38519"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "fd4d414c89a4244a439ebb0430169e0da708c84c14b2493f33ce57533cd94cf1"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "c1976e7e2beab7b0649def58cb3b9eeab953e0f6ef60e04e3d616f9f9ecaeb6b"
+    },
+    {
+      "path": "架构论证方案.md",
+      "status": "M",
+      "sha256": "6010a8b8772697398f3600076f023cb5538eb67c8faf005af008fb63f0039d34"
+    },
+    {
+      "path": "论证过程记录.md",
+      "status": "M",
+      "sha256": "05fce07221c033d5d3b84dd7e073254b67baaa7c87937834a7f06b577f601afa"
+    },
+    {
+      "path": "版本管理方案.md",
+      "status": "M",
+      "sha256": "242870028e7fdcf6dc83eddf0fd6137f2b87481877d239bba5fe9f21a3034d0e"
+    },
+    {
+      "path": "定义/力度口径-v1.md",
+      "status": "M",
+      "sha256": "f4f538dc81b12f6f318e35c091354de4a0170358f44f626d7de123eee83c2360"
+    },
+    {
+      "path": "定义/均线多头口径-v1.md",
+      "status": "M",
+      "sha256": "5fafa003033ec883420fe1095aa2ca32271ba9938408b57165355876928e8fce"
+    },
+    {
+      "path": "定义/背离口径-v1.md",
+      "status": "M",
+      "sha256": "a4a96c007ec793afd113fdc03ac050b7755e67c96fd139e988dae34ac86b7de0"
+    },
+    {
+      "path": "定义/背离口径-v2.md",
+      "status": "M",
+      "sha256": "7c0e1cb186d22679e3d50ce142bf108bfcf244eb5c9ebac96f579238eb74ae9a"
+    },
+    {
+      "path": "定义/背离验证方案-v1.md",
+      "status": "M",
+      "sha256": "26f3c593f92562f537a0e5a3a4010d72582d129b19e06e34c5bd0de37444c372"
+    },
+    {
+      "path": "tas/data/API.md",
+      "status": "M",
+      "sha256": "9c8cfa24d70c0f9d4239146f726cddbaeffd1bce6ef36aa15977f451086f3e44"
+    },
+    {
+      "path": "tas/report/API.md",
+      "status": "M",
+      "sha256": "1f7743b014265727ad85c5672616e55d3c1a55a04dadab4abb80335daf26fa4e"
+    },
+    {
+      "path": "tas/report/README.md",
+      "status": "M",
+      "sha256": "14a23366dfeae1ec01431657cbd124c5bfb6914671131234d6eb044c5929869c"
+    },
+    {
+      "path": "tas/skill/README.md",
+      "status": "M",
+      "sha256": "4571189d98da7976bc12ce8a44c564c45d9f844cb9e084877552ac99974844e6"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 42,
+    "hash": "17da9f067f7577a2c4c8d5d7a18465f6ad67b166e3b10e5aa47a1cce3441e040"
+  }
+}
