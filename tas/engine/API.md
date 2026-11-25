@@ -2,7 +2,7 @@
 
 > 本文是 `tas/engine/**` 的**接口契约**。实现必须逐条满足；口径以
 > `定义/分型笔段势-均线组-方向-力度.md` 为唯一依据，代码与定义冲突时改代码。
-> 交付包里 `参考/交付包/代码/tdx_quant/fenxingbiduanshi.py` 是 v10 基线实现，
+> `vendor/tdx_quant/fenxingbiduanshi.py` 是 v10 基线实现，
 > `vendor/tdx_quant/` 是同一份基线副本，用于**逐字段对拍**。
 
 ## 0. 总原则

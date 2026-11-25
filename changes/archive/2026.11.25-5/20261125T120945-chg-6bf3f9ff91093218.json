@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "id": "chg-6bf3f9ff91093218",
+  "ts": "2026-11-25T12:09:45",
+  "kind": "fix",
+  "scope": "cleanup",
+  "note": "删除重复参考包(参考/交付包 与 vendor 逐文件相同)、无效缓存/旧报告、未使用导入与死代码；文档同步",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "tas/engine/divergence.py",
+      "status": "M",
+      "sha256": "c05643ccdd9d82d8a6b8730f37e464c6b97df1a3fbb3365e2ef489fd3fd68994"
+    },
+    {
+      "path": "tas/dimensions/technical.py",
+      "status": "M",
+      "sha256": "5d0eb600b8915eba0c5203d3a8cd8b189e8f602d50fde3a0b1c0618b96ea2784"
+    },
+    {
+      "path": "tas/skill/resolve.py",
+      "status": "M",
+      "sha256": "0483c927f2d3bb4a3028735dbfab7116926a048e47591efe071e5c84caee2c6a"
+    },
+    {
+      "path": "tas/contracts/results.py",
+      "status": "M",
+      "sha256": "71a9a4e6a59b11475d37d2dcc389bc99cfee3e02627ce9bec545a087d236c9b9"
+    },
+    {
+      "path": "tas/report/base.py",
+      "status": "M",
+      "sha256": "0613c57ac37c3849b1ec87d363290e965198101ea923a22c1bf84195de491e42"
+    },
+    {
+      "path": "tas/report/html.py",
+      "status": "M",
+      "sha256": "8bcfefeb6051f3db1bbe91b3b5fed23d4adbf18c62b03d5a4c51952e80138e01"
+    },
+    {
+      "path": "tas/dimensions/base.py",
+      "status": "M",
+      "sha256": "140d1f1f3a071061812a2486398ec26e60eeef726446e00f27e34526df46b7ef"
+    },
+    {
+      "path": "tas/cli.py",
+      "status": "M",
+      "sha256": "a56347f639f8e10198349f7e2cf5f2dca503d464f0ff7b522de10d35cc209581"
+    },
+    {
+      "path": "tas/validation/__init__.py",
+      "status": "M",
+      "sha256": "3305b0cb5133442cd4d9ba4e9f74447c483531e453eebf5b59e333df3e0a5043"
+    },
+    {
+      "path": "tas/validation/event_study.py",
+      "status": "M",
+      "sha256": "40b5d36d8068de79ae601c33728b152afcb6d87d1a9a48fd70cebde0fe221f2f"
+    },
+    {
+      "path": "tas/engine/ma_alignment.py",
+      "status": "M",
+      "sha256": "1aebde6a3e37ef01b22f6870dade15e6ebaa8d2c32f8194586b9d077c38564cc"
+    },
+    {
+      "path": "tas/data/API.md",
+      "status": "M",
+      "sha256": "b1771b87cb63db178d7d0521943ba20fa2cc1a8a79f413d02a701918c3022ada"
+    },
+    {
+      "path": "tas/engine/API.md",
+      "status": "M",
+      "sha256": "3794fc0c6c0cc2e3d96bf797f9ba47d5402c1058851178690c7d052435f090c0"
+    },
+    {
+      "path": "versioning.json",
+      "status": "M",
+      "sha256": "0a9d974b25be33d64f726949a26b14242f13cfec82d7037b1246a3d0606b280a"
+    },
+    {
+      "path": "版本管理方案.md",
+      "status": "M",
+      "sha256": "f1f1d95828a031c5ec3aec8c529a35d1a12c254890dbf8af651309ee2aaca64a"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 40,
+    "hash": "54f448028d236e8e446d84ec0a4c37f55c2443625884a470a679401efddf41f7"
+  }
+}

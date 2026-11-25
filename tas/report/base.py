@@ -20,7 +20,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
-from .format import DASH, compact_value, esc, fmt_num, kv_table, table
+from .format import DASH, compact_value, esc, kv_table, table
 
 if TYPE_CHECKING:  # 仅类型检查期引入，避免报告层 import 时拉起重型依赖
     from ..contracts.results import Candidate, DimensionResult, RunManifest

@@ -22,16 +22,14 @@ from .bootstrap import bootstrap, status as bootstrap_status
 from .contracts import (
     Candidate,
     DimensionStatus,
-    Instrument,
     RunManifest,
     code_fingerprint,
     dump,
     new_run_id,
-    sha256_json,
     direction_text,
 )
 from .dimensions.base import DimensionContext
-from .dimensions.technical import TechnicalDimension, resolve_params
+from .dimensions.technical import TechnicalDimension
 from .registry import DIMENSIONS
 from .report import render_report, render_text
 from .skill.triggers import describe_triggers, route

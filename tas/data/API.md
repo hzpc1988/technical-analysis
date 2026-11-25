@@ -115,7 +115,7 @@ class AkshareBarProvider:
     priority = 30
     # 未安装 akshare 时 supports() 返回 False，绝不 ImportError 冒到上层
 ```
-- 复用基线 `参考/交付包/代码/tdx_quant/datafeed.py` 的清洗口径，但**只取数**；
+- 复用基线 `vendor/tdx_quant/datafeed.py` 的清洗口径，但**只取数**；
 - 装 `pip install .[akshare]` 后自动可用。
 
 ## 4. `tas/data/cache.py`

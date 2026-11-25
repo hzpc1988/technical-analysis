@@ -20,15 +20,13 @@
 from __future__ import annotations
 
 import datetime as dt
-import hashlib
 import uuid
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from ..version import CONTRACT_VERSION
-from .capabilities import Capability
-from .core import Direction, Instrument, direction_text
+from .core import Instrument, direction_text
 from .interop import to_jsonable
 
 

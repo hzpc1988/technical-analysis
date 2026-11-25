@@ -14,23 +14,12 @@ from __future__ import annotations
 import datetime as dt
 import re
 from pathlib import Path
-from typing import Any, List, Optional, Sequence, Tuple
+from typing import Any, List, Optional, Sequence
 
 from ..contracts.results import Candidate, DimensionResult, RunManifest
 from ..version import CONTRACT_VERSION, SKILL_VERSION
 from .base import SectionContext, render_section
-from .format import (
-    DASH,
-    dir_chip,
-    esc,
-    fmt_bool,
-    fmt_int,
-    fmt_num,
-    fmt_pct,
-    fmt_ratio,
-    fmt_text,
-    table,
-)
+from .format import esc, fmt_text
 from .sections import DEFAULT_TECHNICAL_SECTIONS, register_builtin_sections
 
 #: 页面标题里的日期（取生成时间的日期部分；缺省时取当天）。

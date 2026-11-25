@@ -19,14 +19,9 @@
 from __future__ import annotations
 
 import codecs
-import json
-import math
-import os
 import re
 import urllib.parse
 import urllib.request
-from dataclasses import dataclass
-from pathlib import Path
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 from ..contracts import (

@@ -16,9 +16,8 @@ from __future__ import annotations
 
 import copy
 import math
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
-import numpy as np
 import pandas as pd
 
 from ..contracts import (
@@ -30,7 +29,6 @@ from ..contracts import (
     SegmentPower,
     StrengthProfile,
     StrengthReading,
-    direction_text,
 )
 from ..engine import divergence as divergence_mod
 from ..engine import divergence_confluence as dconf_mod
@@ -40,7 +38,6 @@ from ..engine import strength as strength_mod
 from .base import (
     AnalysisDimension,
     DimensionContext,
-    direction_summary,
     make_result,
 )
 

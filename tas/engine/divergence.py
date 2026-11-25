@@ -29,8 +29,8 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-from dataclasses import dataclass, field, replace
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
+from dataclasses import dataclass
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
@@ -179,18 +179,6 @@ def _rolling_extreme(x: np.ndarray, n: Any, mode: str) -> np.ndarray:
         if dq:
             out[i] = arr[dq[0]]
     return out
-
-
-def tdx_hhv(x: np.ndarray, n: Any) -> np.ndarray:
-    return _rolling_naive(x, n, np.nanmax) if np.ndim(n) == 0 or np.size(n) <= 16 else _rolling_extreme(x, n, "max")
-
-
-def tdx_llv(x: np.ndarray, n: Any) -> np.ndarray:
-    return _rolling_naive(x, n, np.nanmin) if np.ndim(n) == 0 or np.size(n) <= 16 else _rolling_extreme(x, n, "min")
-
-
-def tdx_if(cond: np.ndarray, a: Any, b: Any) -> np.ndarray:
-    return np.where(np.asarray(cond, dtype=bool), a, b)
 
 
 # ---------------------------------------------------------------------------
@@ -493,9 +481,6 @@ __all__ = [
     "DEFAULT_CONFIG",
     "tdx_ref",
     "tdx_barslast",
-    "tdx_hhv",
-    "tdx_llv",
-    "tdx_if",
     "dev_series_precise",
     "series",
     "analyze",
