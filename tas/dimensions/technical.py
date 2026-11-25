@@ -34,6 +34,7 @@ from ..contracts import (
     direction_text,
 )
 from ..engine import divergence as divergence_mod
+from ..engine import divergence_confluence as dconf_mod
 from ..engine import fenxingbiduanshi as fbs
 from ..engine import strength as strength_mod
 from .base import (
@@ -284,6 +285,13 @@ class TechnicalDimension(AnalysisDimension):
         bottom_text = "、".join(bottom) if bottom else "无"
         top_text = "、".join(top) if top else "无"
         evidence.append(f"背离：底背离 {bottom_text}；顶背离 {top_text}（甲方公式 + 镜像对称扩展，五档/方向）")
+        divergence_summary = dconf_mod.summarize(divergence_raw, strength.as_dict())
+        evidence.append(
+            "背离组合："
+            f"命中 {divergence_summary['active_count']} 档（底 {divergence_summary['bottom_count']} / 顶 {divergence_summary['top_count']}）；"
+            f"方向状态 {divergence_summary['direction_state']}；"
+            f"仅描述，不设阈值、不构成买卖建议"
+        )
 
         # 7) 装配读数（报告层契约，见 tas/report/API.md §4）
         payload = {
@@ -308,6 +316,7 @@ class TechnicalDimension(AnalysisDimension):
                 "all_down": bool(all(dirs[lv] == -1 for lv in LEVELS)),
             },
             "divergences": divergence_raw,
+            "divergence_summary": divergence_summary,
             "score_components": {k: _opt_num(v) for k, v in components.items()},
             "score_weights": {k: float(v) for k, v in weights.items()},
         }

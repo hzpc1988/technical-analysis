@@ -130,6 +130,8 @@ python scripts/versionctl.py restore <train> --to <目录>
   失败自动回滚 + 告警文件/console/webhook 通知；`--status` 看状态、`--dry-run` 演练；
 - **发布到 Gitee**：`python scripts/publish_gitee.py`（git 原子 push + 回读一致性校验；首次 `--force`；
   `--verify-only` 只校验）。只发布已发布快照，本地 reports/缓存/凭据不上传；
+- **专业验证/监控**：`validate_divergence.py`（事件研究）、`cross_market_check.py`（多周期/跨市场）、
+  `bench_divergence.py`（性能基准）、`divergence_alert.py`（新背离告警）；说明见 `定义/背离验证方案-v1.md`；
 - 详细设计、与 iia/analysis-engine 的对照、迁移方案见 [`版本管理方案.md`](版本管理方案.md)。
 
 ## 七、测试
@@ -166,6 +168,7 @@ python -m tas selftest
 | [`定义/分型笔段势-均线组-方向-力度.md`](定义/分型笔段势-均线组-方向-力度.md) | 基础口径（交付包 v10） |
 | [`定义/力度与选股口径-v1.md`](定义/力度与选股口径-v1.md) | 力度比较口径（评分/选股为早期示例，非交付口径） |
 | [`定义/背离口径-v2.md`](定义/背离口径-v2.md) | 背离口径 v2：甲方公式为基准，补偿求和/双向/可配置/事件（v1 为历史复刻记录） |
+| [`定义/背离验证方案-v1.md`](定义/背离验证方案-v1.md) | 5 项专业验证：事件研究/多周期/组合/性能/告警 |
 | [`CHANGELOG.md`](CHANGELOG.md) | 变更记录 |
 
 ## 十、边界

@@ -20,6 +20,7 @@ LAYERS = {
     "factors": 4,
     "screening": 5,
     "report": 6,
+    "validation": 7,   # 离线验证工具（只依赖 engine，不参与运行路径）
     "skill": 7,
     "cli": 7,
     "bootstrap": 7,

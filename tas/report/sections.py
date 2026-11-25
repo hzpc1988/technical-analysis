@@ -844,8 +844,10 @@ class TechnicalDivergenceSection(SectionRenderer):
                 ]
             )
         config = _dict(_get(divergences, "config"))
+        summary_payload = _dict(_get(readings, "divergence_summary"))
         summary = [
             ["结论", f"底背离 {'、'.join(bottom) if bottom else '无'}；顶背离 {'、'.join(top) if top else '无'}"],
+            ["组合描述", f"命中 {_text(summary_payload.get('active_count'))} 档（底 {_text(summary_payload.get('bottom_count'))} / 顶 {_text(summary_payload.get('top_count'))}）；方向状态 {_text(summary_payload.get('direction_state'))}"],
             ["公式来源", "底背离 = 甲方通达信原式；顶背离 = 镜像对称扩展（已标注，非原式）"],
             ["数值口径", f"{_text(config.get('numerical'))} · 比较 {_text(config.get('compare'))} · 指纹 {_text(config.get('fingerprint'))}"],
             ["变量映射", "XXX=方向（±2↔±1）· SUM_DEV=区段离差和 · MA1=快线 F"],

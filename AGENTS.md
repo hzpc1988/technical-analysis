@@ -152,6 +152,10 @@ skill/contract/spec 版本并同步全部载体。详见 §七 与 `版本管理
 失败时：自动回滚 + 告警文件 + console + 可选 webhook（环境变量 TAS_RELEASE_WEBHOOK）
 发布到 Gitee：python scripts/publish_gitee.py             # 推送+回读校验（首次 --force）
 只校验云端：  python scripts/publish_gitee.py --verify-only
+事件研究：    python scripts/validate_divergence.py --symbols 600519 sh000001
+多周期检查：  python scripts/cross_market_check.py --symbols 600519 --frames 1,4,16
+性能基准：    python scripts/bench_divergence.py
+背离告警：    python scripts/divergence_alert.py --symbols 600519 --notify
 ```
 
 **什么算“一次任务收尾”（必须同时满足 4 条）**：

@@ -120,6 +120,9 @@ def render_text(candidate: Any) -> str:
     bottom = [name for name, item in div_levels.items() if isinstance(item, dict) and item.get("direction") == "bottom" and item.get("active")]
     top = [name for name, item in div_levels.items() if isinstance(item, dict) and item.get("direction") == "top" and item.get("active")]
     div_text = f"底背离 {'、'.join(bottom) if bottom else '无'}；顶背离 {'、'.join(top) if top else '无'}"
+    summary_payload = _get(readings, "divergence_summary")
+    if isinstance(summary_payload, dict) and summary_payload.get("active_count") is not None:
+        div_text += f"（共 {summary_payload.get('active_count')} 档）"
     lines.append(_line("背离", div_text))
 
     # 段/势 力度状态与同向力度比

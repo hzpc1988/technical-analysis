@@ -27,3 +27,7 @@ versioning/automation/
 # Gitee 发布校验状态（运行态，不入库）
 versioning/publish_state.json
 versioning/publish_history.jsonl
+
+# 背离监控运行态（不入库）
+versioning/divergence_state.json
+versioning/divergence_alerts/

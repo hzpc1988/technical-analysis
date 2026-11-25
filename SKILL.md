@@ -9,7 +9,7 @@ description: >-
   用户说「扫描」+ 多个标的 → 批量读数表。
   输出：四层方向、均线读数、8 类区间、离差、力度比较、底背离（甲方公式复刻）；单文件 HTML 报告 + CSV/JSON。
   力度阈值与选股规则是基线草案，按甲方要求逐期迭代——改 spec 不改代码。
-version: 1.6.0
+version: 1.7.0
 ---
 
 # 技术面分析与选股技能（TAS）
@@ -98,6 +98,8 @@ python -m tas selftest                      # 离线自检（不联网）
   也可用定时模式（`--install-task` 注册每日两班）、`--status` 看状态、`--dry-run` 演练。
 - **发布到 Gitee**：`python scripts/publish_gitee.py`（原子 push + 回读一致性校验；首次 `--force`；
   只校验用 `--verify-only`）。只发布已发布快照，本地 reports/缓存/凭据不上传。
+- **专业验证/监控**：`python scripts/validate_divergence.py`（事件研究）、`cross_market_check.py`（多周期）、
+  `bench_divergence.py`（性能）、`divergence_alert.py`（新背离告警）；方法见 `定义/背离验证方案-v1.md`。
 - 机制与对照（为什么比整数版本/计数器版本更耐高频迭代）：见 `版本管理方案.md`；
   版本策略只在 `versioning.json` 改。
 

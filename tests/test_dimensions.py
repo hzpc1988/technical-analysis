@@ -78,7 +78,12 @@ class TestTechnicalDimension:
             assert "status" in item and "child_group" in item and "parent_group" in item
         assert isinstance(divergences["active"], list)
         assert "config" in divergences and divergences["config"]["fingerprint"]
+        summary = readings["divergence_summary"]
+        assert summary["active_count"] == len(divergences["active"])
+        assert summary["direction_state"] in ("none", "bottom_only", "top_only", "mixed")
+        assert "不构成买卖建议" in summary["note"]
         assert any("背离" in item and "底背离" in item for item in result.evidence)
+        assert any("背离组合" in item for item in result.evidence)
         for level in ("分型", "笔", "段", "势"):
             item = readings["levels"][level]
             assert item["level"] == level

@@ -230,19 +230,34 @@ def dev_series_precise(f: np.ndarray, m: np.ndarray, s: np.ndarray, d: np.ndarra
 
 def _sum_dev(child: Dict[str, np.ndarray], numerical: str) -> np.ndarray:
     if numerical == "compensated":
-        return dev_series_precise(child["f"], child["m"], child["s"], child["direction"])["SUM_DEV"]
+        return child["sum_dev_precise"]
     return child["sum_dev_core"]
+
+
+def _dev_series(child: Dict[str, np.ndarray], numerical: str) -> np.ndarray:
+    if numerical == "compensated":
+        return child["dev_precise"]
+    return child["dev_core"]
 
 
 # ---------------------------------------------------------------------------
 # 单组与配对
 # ---------------------------------------------------------------------------
-def _group_series(close: np.ndarray, base: str, N: float) -> Dict[str, np.ndarray]:
+def _group_series(close: np.ndarray, base: str, N: float, *, need_core: bool) -> Dict[str, np.ndarray]:
     b = int(base.replace("N", ""))
     f, m, s = lines_by_base(close, b, N=N)
     d = direction(f, m, s)
-    dv = dev_series(f, m, s, d)
-    return {"f": f, "m": m, "s": s, "direction": d, "sum_dev_core": dv["SUM_DEV"], "dev_core": dv["DEV"]}
+    precise = dev_series_precise(f, m, s, d)
+    out = {
+        "f": f, "m": m, "s": s, "direction": d,
+        "sum_dev_precise": precise["SUM_DEV"], "dev_precise": precise["DEV"],
+        "sum_dev_core": np.full(f.size, np.nan), "dev_core": np.full(f.size, np.nan),
+    }
+    if need_core:
+        core = dev_series(f, m, s, d)
+        out["sum_dev_core"] = core["SUM_DEV"]
+        out["dev_core"] = core["DEV"]
+    return out
 
 
 def _prepare(close: np.ndarray, N: float, config: DivergenceConfig) -> Dict[str, Dict[str, np.ndarray]]:
@@ -251,7 +266,8 @@ def _prepare(close: np.ndarray, N: float, config: DivergenceConfig) -> Dict[str,
         for level in (*config.levels, *config.top_levels)
         for base in level[1:]
     })
-    return {f"{b}N": _group_series(close, f"{b}N", N) for b in bases}
+    need_core = config.numerical == "naive"
+    return {f"{b}N": _group_series(close, f"{b}N", N, need_core=need_core) for b in bases}
 
 
 def _bottom_pair(child: Dict[str, np.ndarray], parent: Dict[str, np.ndarray], config: DivergenceConfig) -> Dict[str, np.ndarray]:
@@ -259,7 +275,7 @@ def _bottom_pair(child: Dict[str, np.ndarray], parent: Dict[str, np.ndarray], co
     pd = parent["direction"]
     cf = child["f"]
     sum_dev = _sum_dev(child, config.numerical)
-    dev = dev_series_precise(child["f"], child["m"], child["s"], child["direction"])["DEV"] if config.numerical == "compensated" else child["dev_core"]
+    dev = _dev_series(child, config.numerical)
 
     parent_up_flip = (pd == _UP) & (tdx_ref(pd, 1) == _DOWN)
     bars_since_up = tdx_barslast(parent_up_flip) + 1.0
@@ -295,7 +311,7 @@ def _top_pair(child: Dict[str, np.ndarray], parent: Dict[str, np.ndarray], confi
     pd = parent["direction"]
     cf = child["f"]
     sum_dev = _sum_dev(child, config.numerical)
-    dev = dev_series_precise(child["f"], child["m"], child["s"], child["direction"])["DEV"] if config.numerical == "compensated" else child["dev_core"]
+    dev = _dev_series(child, config.numerical)
 
     parent_down_flip = (pd == _DOWN) & (tdx_ref(pd, 1) == _UP)
     bars_since_down = tdx_barslast(parent_down_flip) + 1.0

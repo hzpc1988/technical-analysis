@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "id": "chg-1e8fa72f1b80711d",
+  "ts": "2026-11-25T10:26:51",
+  "kind": "feat",
+  "scope": "validation",
+  "note": "五项专业验证：事件研究/多周期跨市场/组合描述/性能基准/背离告警；背离引擎性能优化（补偿求和预计算，800根0.58s→0.23s）",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "tas/engine/divergence.py",
+      "status": "M",
+      "sha256": "2f829b2624ce13d512ed9813731f50e720e4e281571581af6fc150df163070bd"
+    },
+    {
+      "path": "tas/engine/divergence_confluence.py",
+      "status": "M",
+      "sha256": "341a5c231451e8b3406a44c0896f3b06d5ba87538f791964cd3f2964e3584895"
+    },
+    {
+      "path": "tas/validation/__init__.py",
+      "status": "M",
+      "sha256": "6d969c8bd58bb8379c2708891f6fd4b73087cc70a903f845a6a48d3da03b2a14"
+    },
+    {
+      "path": "tas/validation/event_study.py",
+      "status": "M",
+      "sha256": "6d6ccc6188c8529377cfe3bee015be9ea60919c35e120153ab3b0cf334606702"
+    },
+    {
+      "path": "tas/dimensions/technical.py",
+      "status": "M",
+      "sha256": "bee1b824aa09dcc991353be25835e82359335f97746a5ca04092c1b522b218e0"
+    },
+    {
+      "path": "tas/report/sections.py",
+      "status": "M",
+      "sha256": "ccd254063ae8b8258c715700bd43b7c420de12531638c355f6baa614ded64475"
+    },
+    {
+      "path": "tas/report/text.py",
+      "status": "M",
+      "sha256": "d90d0eaf04e2b74b5a8f1b99568638529c6204c081b85389d0e5d7c9b5c71413"
+    },
+    {
+      "path": "scripts/validate_divergence.py",
+      "status": "M",
+      "sha256": "91a2b86109e061beb318cda628e110cf87883550b72917d333def73049d00683"
+    },
+    {
+      "path": "scripts/cross_market_check.py",
+      "status": "M",
+      "sha256": "6bd91d683c03287702fc16bb909bcdfed61bff3b12f7ff09c8ce34ae87c76326"
+    },
+    {
+      "path": "scripts/bench_divergence.py",
+      "status": "M",
+      "sha256": "a5b05533b5a3091687eb3940af964dab439d1f1952e3ab451864b3e70fed9c7d"
+    },
+    {
+      "path": "scripts/divergence_alert.py",
+      "status": "M",
+      "sha256": "1c7adccc74eee69c006fe947971d33a5b7528d6af953e07b766406e41c4d2f42"
+    },
+    {
+      "path": "scripts/build_manifest.py",
+      "status": "M",
+      "sha256": "18c0567acb90500ebfa26dbca47cabffaa7b75b937ab7313c9fc50a049d9764f"
+    },
+    {
+      "path": "tests/test_event_study.py",
+      "status": "M",
+      "sha256": "5eb31df5801a8199284ac17c3e89f9e9338fbe38283fa993779c7b882dc42d8b"
+    },
+    {
+      "path": "tests/test_divergence_confluence.py",
+      "status": "M",
+      "sha256": "3e224fa3dd3b6bd7355948b75f25ec3984d2acc6abdc8ea0f97f9b26d1563a08"
+    },
+    {
+      "path": "tests/test_validation_scripts.py",
+      "status": "M",
+      "sha256": "99b8793853569651bcb06bf6a236fb8da81bfebb79576fac6a79816e84d2509b"
+    },
+    {
+      "path": "tests/test_dimensions.py",
+      "status": "M",
+      "sha256": "715bcb381b69307ca2c8b305cc95a706d1f2af63f4f604b214077e9d03b13c9b"
+    },
+    {
+      "path": "tests/test_architecture.py",
+      "status": "M",
+      "sha256": "f341744ee4a43c7be8b3ff274c35b9cadcd984eb64467c1a7c7827f0ff2a2728"
+    },
+    {
+      "path": "定义/背离验证方案-v1.md",
+      "status": "M",
+      "sha256": "bbc119d806e6a245fc48d53a97e951b671fccc0e874bbf571f636ca7da3bb39a"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "eb9b4e870df6ff6c4f2ba60fa5bcfdd45103757ac0245ed9d0892afc2fd0ef4b"
+    },
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "3bd61c7f5a7a717be46aa20fd2d13521a6a6f0d5b712266dbd60706cd59b580f"
+    },
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "efee8855b692194fd175cfc6457d6c3fefc3caccad007da7cb7cce3a197b9b96"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "76d932a0bdf0488f44fe002dd7c25eb62126b7b2342562cfa9b63f6ed101a134"
+    },
+    {
+      "path": "论证过程记录.md",
+      "status": "M",
+      "sha256": "2999583dc4e56c9fceb586f62215e570ed4fae1d3d528d572408135002f014b3"
+    },
+    {
+      "path": "架构论证方案.md",
+      "status": "M",
+      "sha256": "84efe6402e2675a011c8744bd189b07e6e61976298a984456ce4191751eb1ffc"
+    },
+    {
+      "path": ".gitignore",
+      "status": "M",
+      "sha256": "99c0f6f4760486411a7d324c6322e7aedc8a45848825dac514c52849e47877ec"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 32,
+    "hash": "73480a2754705816a38ee4f88c0d2e5d54fd60d1fec92e04d0d95d48df4e267f"
+  }
+}
