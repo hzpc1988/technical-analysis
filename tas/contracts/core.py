@@ -34,7 +34,7 @@ class Market(str, Enum):
 
 
 class InstrumentKind(str, Enum):
-    """品种。选股/选基/选指数共用一套标的抽象，区别在品种与供应方。"""
+    """品种。个股/指数/ETF 共用一套标的抽象，区别在品种与供应方。"""
 
     STOCK = "stock"
     ETF = "etf"
@@ -100,7 +100,7 @@ class GroupSet(str, Enum):
 
 @dataclass(frozen=True)
 class Instrument:
-    """标的。选股 / 选基 / 选指数共用；供应方按 ``market``/``kind`` 决定路由。"""
+    """标的。个股/指数/ETF 共用；供应方按 ``market``/``kind`` 决定路由。"""
 
     symbol: str
     market: Market = Market.CN

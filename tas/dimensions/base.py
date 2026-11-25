@@ -64,7 +64,7 @@ class AnalysisDimension(ABC):
 
     子类必须设置：
 
-    - ``dimension_id``：稳定小写 id（写进选股规格与 JSON 契约，**改名即破坏兼容**）
+    - ``dimension_id``：稳定小写 id（写进 JSON 契约，**改名即破坏兼容**）
     - ``display_name``：报告显示名
     - ``version``：维度口径版本；口径变化必须升版本并写进运行清单
     - ``required_capabilities``：需要的数据能力；``ProviderHub`` 缺能力时维度自动降级为

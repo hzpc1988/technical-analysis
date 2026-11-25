@@ -36,9 +36,6 @@ from .sections import DEFAULT_TECHNICAL_SECTIONS, register_builtin_sections
 #: 页面标题里的日期（取生成时间的日期部分；缺省时取当天）。
 _DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
-#: 选股结果中展开读数卡的标的数量上限；其余给 CSV 路径提示。
-MAX_COMPACT_CARDS = 10
-
 #: 单标的报告体积上限（API.md §5：< 300KB）。
 MAX_SINGLE_REPORT_BYTES = 300 * 1024
 
@@ -99,31 +96,17 @@ table.tbl-kv td:last-child{white-space:normal}
 .verdict-line{margin:8px 0;font-size:13px}
 .verdict-label{display:inline-block;min-width:76px;color:var(--muted);margin-right:8px}
 .dir-item{display:inline-flex;gap:4px;align-items:center;margin-right:14px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:14px;margin:10px 0}
-.rpt-card{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:12px 14px}
-.card-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;
-  border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:8px}
-.card-rank{font-weight:700;color:var(--accent);font-size:15px}
-.card-name{font-weight:700;font-size:15px}
-.card-score{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
-.card-line{margin:5px 0;font-size:12.5px}
-.card-line .label{color:var(--muted);margin-right:6px}
-.cards .table-wrap{margin:6px 0 0;border:0;background:transparent}
-.cards table.tbl{min-width:0}
-.cards table.tbl th,.cards table.tbl td{padding:4px 7px;white-space:normal;font-size:12px}
 .rpt-foot{margin-top:36px;border-top:1px solid var(--line);padding-top:12px;
   font-size:12px;color:var(--muted);text-align:center}
 code{background:#eef1f5;border-radius:3px;padding:0 4px;font-size:12px}
 @media (max-width:640px){
   .rpt-page{padding:18px 12px 40px}
   .rpt-header h1{font-size:21px}
-  .cards{grid-template-columns:1fr}
 }
 @media print{
   body{background:#fff}
   .table-wrap{overflow:visible;border:0}
   table.tbl{min-width:0}
-  .rpt-card{break-inside:avoid}
 }
 """.strip()
 

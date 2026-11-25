@@ -34,7 +34,7 @@ class CapabilityNotAvailable(TASError):
 
 
 class SpecError(TASError):
-    """规格文件（选股/权重/力度阈值）不合法：未知规则、非法权重、版本不兼容等。"""
+    """规格文件（技术面参数/力度阈值）不合法：字段未知、数值非法、版本不兼容等。"""
 
 
 class DataError(TASError):

@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "chg-a0571f6504002c6c",
+  "ts": "2026-11-25T11:58:44",
+  "kind": "fix",
+  "scope": "cleanup",
+  "note": "清理残留注释/样式/无用常量与口头语；测试同步",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "tas/report/html.py",
+      "status": "M",
+      "sha256": "de978191bd5957ea09355ebdd8160a0bf8965b772fb34769995c9986e35ffb45"
+    },
+    {
+      "path": "tas/skill/resolve.py",
+      "status": "M",
+      "sha256": "0d697142004c8b623daf88330f3245979bc08874856387350539757c1f1e1a11"
+    },
+    {
+      "path": "tas/engine/divergence_confluence.py",
+      "status": "M",
+      "sha256": "5a4a6c9c5c2fbc294f9b559c9829931d387bca32715d56483806924ae3042d2c"
+    },
+    {
+      "path": "tas/dimensions/technical.py",
+      "status": "M",
+      "sha256": "6d194cc08d2abd5f882eaeb675e6b48d317e4b8a4844eaa7d93a752c72d350cd"
+    },
+    {
+      "path": "tas/dimensions/base.py",
+      "status": "M",
+      "sha256": "90b61526cd636ebae26a21d75dfb83097e791179c0d7a19969444ddd5316397f"
+    },
+    {
+      "path": "tas/contracts/errors.py",
+      "status": "M",
+      "sha256": "c6615eea0221755344eb3bd072e1e26b4489d951ed8696552488ed231ed4120e"
+    },
+    {
+      "path": "tas/contracts/core.py",
+      "status": "M",
+      "sha256": "fd3f702463c7650eefec18f0c1d701babcae7e597c1eff17470a8d2eef59be53"
+    },
+    {
+      "path": "tests/test_resolve.py",
+      "status": "M",
+      "sha256": "0de012a6d7d999dbfd580b9b693a1bacf1802599986ab9bc37a5322ecc99b339"
+    },
+    {
+      "path": "tests/test_triggers.py",
+      "status": "M",
+      "sha256": "3e93e1d7c0e8fdf28b90c9c2d89126e58343af80a554d4f1c62b9bae8ebfc19a"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 38,
+    "hash": "8de49f8db0fde873803dc04e78589aac9f20cbab7a6a818dd9981ba341be6e73"
+  }
+}
