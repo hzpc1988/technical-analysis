@@ -10,7 +10,7 @@ build-backend = "setuptools.build_meta"
 
 name = "tas-skill"
 
-version = "2.1.2"
+version = "2.2.0"
 
 description = "技术面分析技能：分型/笔/段/势 · 均线组 · 方向 · 力度 · 背离 · 均线多头"
 

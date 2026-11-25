@@ -1,8 +1,8 @@
 """技术面维度：分型 / 笔 / 段 / 势 · 均线组 · 方向 · 力度 · 背离（v2）· 均线多头（JX）。
 
 本维度把计算内核（``tas.engine``）的纯数值结果，按**契约**装配成
-``DimensionResult``：四层读数、四层力度、最近 8 类区间、背离 v2（甲方公式基准）、
-因子、信号、证据。
+``DimensionResult``：三组四层读数、四层力度、最近 8 类区间、背离 v2（甲方公式基准）、
+均线多头、证据。
 
 **范围纪律**：技术面主输出只到 分型/笔/段/势·均线组·方向·力度·背离·均线多头；
 评分/选股等未要求功能已清理，不在本维度输出。
@@ -29,6 +29,7 @@ from ..contracts import (
     SegmentPower,
     StrengthProfile,
     StrengthReading,
+    direction_text,
 )
 from ..engine import divergence as divergence_mod
 from ..engine import divergence_confluence as dconf_mod
@@ -93,8 +94,7 @@ def resolve_params(config: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     if isinstance(raw, dict) and isinstance(raw.get("params"), dict):
         raw = raw["params"]
     params = _deep_merge(DEFAULT_PARAMS, raw if isinstance(raw, dict) else {})
-    if params["group_set"] not in fbs.GROUP_SETS:
-        raise ValueError(f"未知均线组：{params['group_set']}；可选 {sorted(fbs.GROUP_SETS)}")
+    params["group_set"] = fbs.normalize_group_set(params["group_set"])
     params["N"] = float(params["N"])
     if params["N"] <= 0:
         raise ValueError(f"N 必须为正数，收到 {params['N']}")
@@ -107,7 +107,7 @@ class TechnicalDimension(AnalysisDimension):
 
     dimension_id = "technical"
     display_name = "技术面"
-    version = "2.0.0"
+    version = "2.1.0"
     status = "available"
     description = "分型/笔/段/势（9 组均线组、3 组同周期四层）× 方向 × 离差 × 力度 × 背离 × 均线多头（JX）。"
     required_capabilities = (Capability.BARS,)
@@ -141,7 +141,7 @@ class TechnicalDimension(AnalysisDimension):
         params = resolve_params(ctx.config)
         bars = ctx.require_bars()
         df = bars.frame
-        set_ = params["group_set"]
+        primary_set = params["group_set"]
         n = params["N"]
         degraded: List[str] = []
         evidence: List[str] = []
@@ -153,99 +153,58 @@ class TechnicalDimension(AnalysisDimension):
         if bars.as_of and bars.last_date and bars.last_date != bars.as_of:
             degraded.append(f"数据截止 {bars.last_date} 早于运行基准日 {bars.as_of}")
 
-        # 1) 四层读数（口径与基础定义逐字段一致）
-        readings_raw = fbs.analyze(df, N=n, set_=set_)
-        levels: Dict[str, LevelReading] = {}
-        dirs: Dict[str, int] = {}
-        for level in LEVELS:
-            st = readings_raw[level]
-            reading = LevelReading(
-                level=level,
-                p=int(st.p),
-                f=float(st.f),
-                m=float(st.m),
-                s=float(st.s),
-                b=int(st.b),
-                c=int(st.c),
-                a=int(st.a),
-                direction=int(st.direction),
-                perm=str(st.perm),
-                state=str(st.state_txt),
-                dev=float(st.dev),
-                sum_dev=float(st.sum_dev),
-                mean_dev=float(st.mean_dev),
-                window=int(st.bars_since_flip),
-                momentum=str(st.momentum),
-                bars_since_flip=int(st.bars_since_flip),
-                flips=int(st.flips),
-                valid=bool(st.valid),
-            )
-            levels[level] = reading
-            dirs[level] = reading.direction
-            if not reading.valid:
-                degraded.append(f"{level}层无方向（三线缺值或样本不足），该层不参与强度判断")
+        # 1) 三组都算：第1组（默认/标准）、第2组（2倍）、第3组（4倍）
+        snapshots = {
+            group: self._group_snapshot(df, n, group, params)
+            for group in fbs.GROUP_ORDER_CANONICAL
+        }
+        primary = snapshots[primary_set]
+        levels = primary["levels"]
+        strength = primary["strength"]
+        strength_readings = primary["strength_readings"]
+        segments_payload = primary["segments"]
+        dirs = primary["dirs"]
+        resonance = primary["resonance"]
+        alignment = primary["alignment"]
 
-        # 2) 力度（段级：当前段 vs 前同向段 / 前反向段）
-        strength_raw: Dict[str, Any] = {}
-        try:
-            strength_raw = strength_mod.strength_profile(df, N=n, set_=set_, spec=params.get("strength_spec"))
-        except Exception as exc:  # noqa: BLE001 - 力度失败降级，但读数仍可用
-            degraded.append(f"力度计算降级：{type(exc).__name__}: {exc}")
-        strength_readings: Dict[str, StrengthReading] = {}
-        for level in LEVELS:
-            item = ((strength_raw.get("levels") or {}).get(level)) or {}
-            strength_readings[level] = StrengthReading(
-                level=level,
-                direction=int(item.get("direction") or 0),
-                power=_num(item.get("power")),
-                power_prev_same=_opt_num(item.get("power_prev_same")),
-                ratio_prev_same=_opt_num(item.get("ratio_prev_same")),
-                power_prev_opposite=_opt_num(item.get("power_prev_opposite")),
-                ratio_prev_opposite=_opt_num(item.get("ratio_prev_opposite")),
-                momentum=str(item.get("momentum") or "—"),
-                state=str(item.get("state") or "—"),
-                flags=tuple(str(f) for f in (item.get("flags") or ())),
-                spec_version=str(item.get("spec_version") or ""),
-            )
-        resonance = str(strength_raw.get("resonance") or "含无方向")
-        resonance_dir = int(strength_raw.get("resonance_dir") or 0)
-        alignment = int(((strength_raw.get("alignment") or {}).get("with_势")) or 0)
-        strength = StrengthProfile(
-            as_of=bars.last_date,
-            group_set=set_,
-            levels=strength_readings,
-            resonance=resonance,
-            resonance_dir=resonance_dir,
-            alignment_with_shi=alignment,
-            spec_version=str(strength_raw.get("spec_version") or ""),
-            notes=tuple(str(x) for x in (strength_raw.get("notes") or ())),
-        )
+        # 只有主组异常/缺层才把整体标降级；其他组在 groups 表中显式标状态。
+        for msg in primary["degraded"]:
+            degraded.append(f"{primary['label']}：{msg}")
+        for group, snap in snapshots.items():
+            if group != primary_set and snap["status"] == "error":
+                degraded.append(f"{snap['label']}：{'; '.join(snap['degraded']) or '计算异常'}")
+            elif group != primary_set and snap["status"] == "degraded":
+                degraded.append(f"{snap['label']}：力度降级")
 
-        # 3) 力度比较之背离（按甲方通达信公式逐行复刻；只做底背离）
+        # 2) 力度比较之背离（按甲方通达信公式逐行复刻；只做底背离）
         divergence_raw: Dict[str, Any] = {}
         try:
             divergence_raw = divergence_mod.analyze(df, N=n)
         except Exception as exc:  # noqa: BLE001 - 背离失败降级，主读数仍可用
             degraded.append(f"背离计算降级：{type(exc).__name__}: {exc}")
 
-        # 4) 均线多头（甲方 JX 条件；镜像空头可选）
+        # 3) 均线多头（甲方 JX 条件；镜像空头可选）
         alignment_raw: Dict[str, Any] = {}
         try:
             alignment_raw = ma_align_mod.analyze(df, N=n)
         except Exception as exc:  # noqa: BLE001 - 均线条件失败降级
             degraded.append(f"均线多头计算降级：{type(exc).__name__}: {exc}")
 
-        # 5) 每层最近 3 个 8 类段
-        segments_payload: Dict[str, List[Dict[str, Any]]] = {}
-        for level in LEVELS:
-            segments_payload[level] = self._segment_payload(df, level, n, set_)
-
-        # 6) 证据
-        p_per_level = {lv: fbs.GROUP_SETS[set_][lv] for lv in LEVELS}
+        # 4) 证据（主组逐层 + 三组概括）
+        p_per_level = {lv: fbs.GROUP_SETS[primary_set][lv] for lv in LEVELS}
         evidence.append(
-            f"均线组 {set_}：分型 p={p_per_level['分型']} · 笔 p={p_per_level['笔']} · "
+            f"均线组 {primary['label']}：分型 p={p_per_level['分型']} · 笔 p={p_per_level['笔']} · "
             f"段 p={p_per_level['段']} · 势 p={p_per_level['势']}（三线周期 = p·N 的 1/2/4 倍，N={n:g}）"
         )
+        group_parts: List[str] = []
+        for group in fbs.GROUP_ORDER_CANONICAL:
+            snap = snapshots[group]
+            group_parts.append(
+                f"{snap['label']}："
+                + " · ".join(f"{lv}{direction_text(snap['levels'][lv].direction)}" for lv in LEVELS)
+                + f"（{snap['status']}）"
+            )
+        evidence.append("三组方向：" + "；".join(group_parts))
         for level in LEVELS:
             r = levels[level]
             s = strength_readings[level]
@@ -277,9 +236,12 @@ class TechnicalDimension(AnalysisDimension):
             + "；档位 = 32N/64N/128N/256N（MA1/MA2/MA4 与基础定义同口径）"
         )
 
-        # 7) 装配读数（报告层契约，见 tas/report/API.md §4）
+        # 5) 装配读数（报告层契约，见 tas/report/API.md §4）
+        groups_payload = {group: snapshots[group]["payload"] for group in fbs.GROUP_ORDER_CANONICAL}
         payload = {
-            "group_set": set_,
+            "group_set": primary_set,
+            "group_label": primary["label"],
+            "groups": groups_payload,
             "N": n,
             "spec_id": params.get("spec_id", ""),
             "spec_version": params.get("spec_version", 0),
@@ -314,7 +276,9 @@ class TechnicalDimension(AnalysisDimension):
             evidence=evidence,
             degraded=degraded,
             meta={
-                "group_set": set_,
+                "group_set": primary_set,
+                "group_label": primary["label"],
+                "groups": {g: snapshots[g]["status"] for g in fbs.GROUP_ORDER_CANONICAL},
                 "N": n,
                 "bars": len(df),
                 "first_date": bars.first_date,
@@ -326,9 +290,100 @@ class TechnicalDimension(AnalysisDimension):
                 "strength_spec_version": strength.spec_version,
                 "spec_id": params.get("spec_id", ""),
                 "spec_version": params.get("spec_version", 0),
-                "readings_schema": 1,
+                "readings_schema": 2,
             },
         )
+
+    # ------------------------------------------------------------------
+    def _group_snapshot(self, df: pd.DataFrame, n: float, set_: str, params: Dict[str, Any]) -> Dict[str, Any]:
+        """单组快照：四层读数 + 力度 + 最近段；组异常只影响本组，不拖垮主组。"""
+        degraded: List[str] = []
+        status = "ok"
+        try:
+            raw = fbs.analyze(df, N=n, set_=set_)
+        except Exception as exc:  # noqa: BLE001 - 单组失败不拖垮其他组
+            return {
+                "group_set": set_, "label": fbs.group_label(set_), "status": "error",
+                "levels": {lv: LevelReading(level=lv, p=0, f=float("nan"), m=float("nan"), s=float("nan"), b=0, c=0, a=0, direction=0, perm="—", state="—·缺线", dev=float("nan"), sum_dev=float("nan"), mean_dev=float("nan"), window=0, momentum="—", bars_since_flip=0, flips=0, valid=False) for lv in LEVELS},
+                "strength": StrengthProfile(as_of="", group_set=set_, levels={}, resonance="含无方向", alignment_with_shi=0),
+                "strength_readings": {}, "segments": {}, "dirs": {lv: 0 for lv in LEVELS},
+                "resonance": "含无方向", "alignment": 0, "degraded": [f"{type(exc).__name__}: {exc}"],
+                "payload": {"group_set": set_, "label": fbs.group_label(set_), "status": "error", "invalid_levels": list(LEVELS), "levels": {}, "strength": {}, "segments": {}, "alignment": {"with_shi": 0}},
+            }
+
+        levels: Dict[str, LevelReading] = {}
+        dirs: Dict[str, int] = {}
+        invalid: List[str] = []
+        for level in LEVELS:
+            st = raw[level]
+            reading = LevelReading(
+                level=level, p=int(st.p), f=float(st.f), m=float(st.m), s=float(st.s),
+                b=int(st.b), c=int(st.c), a=int(st.a), direction=int(st.direction),
+                perm=str(st.perm), state=str(st.state_txt), dev=float(st.dev),
+                sum_dev=float(st.sum_dev), mean_dev=float(st.mean_dev),
+                window=int(st.bars_since_flip), momentum=str(st.momentum),
+                bars_since_flip=int(st.bars_since_flip), flips=int(st.flips), valid=bool(st.valid),
+            )
+            levels[level] = reading
+            dirs[level] = reading.direction
+            if not reading.valid:
+                invalid.append(level)
+                degraded.append(f"{level}层无方向（三线缺值或样本不足），该层不参与强度判断")
+
+        strength_raw: Dict[str, Any] = {}
+        strength_error = ""
+        try:
+            strength_raw = strength_mod.strength_profile(df, N=n, set_=set_, spec=params.get("strength_spec"))
+        except Exception as exc:  # noqa: BLE001 - 单组力度失败，标降级
+            strength_error = f"力度计算降级：{type(exc).__name__}: {exc}"
+            degraded.append(strength_error)
+            status = "degraded"
+        strength_readings: Dict[str, StrengthReading] = {}
+        for level in LEVELS:
+            item = ((strength_raw.get("levels") or {}).get(level)) or {}
+            strength_readings[level] = StrengthReading(
+                level=level, direction=int(item.get("direction") or 0),
+                power=_num(item.get("power")),
+                power_prev_same=_opt_num(item.get("power_prev_same")),
+                ratio_prev_same=_opt_num(item.get("ratio_prev_same")),
+                power_prev_opposite=_opt_num(item.get("power_prev_opposite")),
+                ratio_prev_opposite=_opt_num(item.get("ratio_prev_opposite")),
+                momentum=str(item.get("momentum") or "—"),
+                state=str(item.get("state") or "—"),
+                flags=tuple(str(f) for f in (item.get("flags") or ())),
+                spec_version=str(item.get("spec_version") or ""),
+            )
+        resonance = str(strength_raw.get("resonance") or "含无方向")
+        resonance_dir = int(strength_raw.get("resonance_dir") or 0)
+        alignment = int(((strength_raw.get("alignment") or {}).get("with_势")) or 0)
+        strength = StrengthProfile(
+            as_of="", group_set=set_, levels=strength_readings,
+            resonance=resonance, resonance_dir=resonance_dir, alignment_with_shi=alignment,
+            spec_version=str(strength_raw.get("spec_version") or ""),
+            notes=tuple(str(x) for x in (strength_raw.get("notes") or ())),
+        )
+        segments_payload: Dict[str, List[Dict[str, Any]]] = {
+            level: self._segment_payload(df, level, n, set_) for level in LEVELS
+        }
+        if invalid or strength_error:
+            status = "degraded" if strength_error else "insufficient"
+        payload = {
+            "group_set": set_, "label": fbs.group_label(set_), "status": status,
+            "invalid_levels": invalid,
+            "levels": {lv: levels[lv].as_dict() for lv in LEVELS},
+            "strength": strength.as_dict(),
+            "segments": segments_payload,
+            "alignment": {
+                "with_shi": alignment, "all_up": bool(all(dirs[lv] == 1 for lv in LEVELS)),
+                "all_down": bool(all(dirs[lv] == -1 for lv in LEVELS)),
+            },
+        }
+        return {
+            "group_set": set_, "label": fbs.group_label(set_), "status": status,
+            "levels": levels, "strength": strength, "strength_readings": strength_readings,
+            "segments": segments_payload, "dirs": dirs, "resonance": resonance,
+            "alignment": alignment, "degraded": degraded, "payload": payload,
+        }
 
     # ------------------------------------------------------------------
     @staticmethod

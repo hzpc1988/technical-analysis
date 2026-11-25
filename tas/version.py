@@ -10,8 +10,8 @@
 """
 from __future__ import annotations
 
-SKILL_VERSION = "2.1.2"
+SKILL_VERSION = "2.2.0"
 CONTRACT_VERSION = 2
-SPEC_API_VERSION = 2
+SPEC_API_VERSION = 3
 
 __all__ = ["SKILL_VERSION", "CONTRACT_VERSION", "SPEC_API_VERSION"]

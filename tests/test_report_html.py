@@ -42,7 +42,7 @@ def _level(level: str, direction: int = 1) -> dict:
 
 
 def _readings() -> dict:
-    return {
+    payload = {
         "group_set": "第1组",
         "N": 1.0,
         "levels": {level: _level(level) for level in LEVELS},
@@ -96,17 +96,33 @@ def _readings() -> dict:
         },
     }
 
+    levels = payload["levels"]
+    strength = payload["strength"]
+    label = {"第1组": "第1组（默认/标准组）", "第2组": "第2组（2倍组）", "第3组": "第3组（4倍组）"}
+    payload["group_label"] = label["第1组"]
+    payload["groups"] = {
+        group: {"group_set": group, "label": label[group], "status": "ok", "invalid_levels": [], "levels": levels, "strength": strength, "alignment": payload["alignment"]}
+        for group in label
+    }
+    # 第3组势样本不足的展示
+    third = payload["groups"]["第3组"]
+    third["status"] = "insufficient"
+    third["invalid_levels"] = ["势"]
+    third["levels"] = {level: dict(item) for level, item in levels.items()}
+    third["levels"]["势"].update({"direction": 0, "valid": False, "state": "—·缺线", "perm": "—"})
+    return payload
+
 
 def make_candidate(*, synthetic: bool = False, degraded: list | None = None) -> Candidate:
     dimension = DimensionResult(
         dimension="technical",
-        version="2.0.0",
+        version="2.1.0",
         status=DimensionStatus.DEGRADED if degraded else DimensionStatus.OK,
         as_of="2026-11-25",
         readings=_readings(),
         evidence=["四层方向：势向上 · 段向上 · 笔向上 · 分型向上", "背离：底背离 DBL_1N；顶背离 无", "均线多头：JX_32N"],
         degraded=list(degraded or []),
-        meta={"report_sections": ["technical.summary", "technical.ma", "technical.alignment", "technical.levels", "technical.strength", "technical.divergence", "technical.segments", "technical.evidence"]},
+        meta={"report_sections": ["technical.summary", "technical.groups", "technical.ma", "technical.alignment", "technical.levels", "technical.strength", "technical.divergence", "technical.segments", "technical.evidence"]},
     )
     return Candidate(
         instrument=Instrument("sh600519", Market.CN, InstrumentKind.STOCK, "贵州茅台"),
@@ -121,7 +137,7 @@ def make_manifest() -> RunManifest:
         started_at="2026-11-25T10:00:00",
         finished_at="2026-11-25T10:00:01",
         as_of="2026-11-25",
-        skill_version="2.0.0",
+        skill_version="2.1.0",
         contract_version=2,
         spec_id="technical-default",
         spec_version=2,
@@ -140,7 +156,7 @@ def _render(tmp_path: Path, candidate: Candidate, **kwargs) -> str:
 
 def test_contains_expected_sections(tmp_path):
     html = _render(tmp_path, make_candidate())
-    for needle in ("技术面分析报告", "结论摘要", "技术面总览", "均线读数", "均线多头条件", "力度比较", "力度比较 · 背离", "最近 8 类区间", "证据与降级", "运行清单", "口径与免责", "不构成任何投资建议"):
+    for needle in ("技术面分析报告", "结论摘要", "技术面总览", "三组方向与力度", "第2组（2倍组）", "均线读数", "均线多头条件", "力度比较", "力度比较 · 背离", "最近 8 类区间", "证据与降级", "运行清单", "口径与免责", "不构成任何投资建议"):
         assert needle in html, f"缺少段落：{needle}"
 
 

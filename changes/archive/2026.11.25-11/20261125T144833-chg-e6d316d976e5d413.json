@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "id": "chg-e6d316d976e5d413",
+  "ts": "2026-11-25T14:48:33",
+  "kind": "feat",
+  "scope": "groups",
+  "note": "三组固定都算：第1组=默认/标准组、第2组=2倍组、第3组=4倍组；CLI/规格接受别名；报告新增「三组方向与力度」段与终端三组行",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "tas/engine/fenxingbiduanshi.py",
+      "status": "M",
+      "sha256": "0905719140ebb808dcd2461d07d575e31a1779a5694e2a53e611902e1d69fbb8"
+    },
+    {
+      "path": "tas/dimensions/technical.py",
+      "status": "M",
+      "sha256": "e27baa01270327d50e894f98ae6a556a3a7333d6c7f29e452dd6d18ba0008f3f"
+    },
+    {
+      "path": "tas/version.py",
+      "status": "M",
+      "sha256": "446bc11aaf1e738bf855c14a14fa29e82bb4e13b85013252c240bcb96e869758"
+    },
+    {
+      "path": "tas/cli.py",
+      "status": "M",
+      "sha256": "bff729ca2e31d642b7b6d614f7084260b32e45c5255e579c7320f9f740a6af27"
+    },
+    {
+      "path": "tas/report/sections.py",
+      "status": "M",
+      "sha256": "2c9c0716d1912ad510133ecf47489536338689db589afe382fa02b8bbfc5b764"
+    },
+    {
+      "path": "tas/report/text.py",
+      "status": "M",
+      "sha256": "14c2ab743cc6c671222ba990eedb1e4e6700663ac9532384d8b8940a91429084"
+    },
+    {
+      "path": "spec/technical/default.json",
+      "status": "M",
+      "sha256": "f9b05ac8715c080e5a0e59e7d0589124d2d7c659132d0c6d13802cc397e37a3c"
+    },
+    {
+      "path": "tests/test_dimensions.py",
+      "status": "M",
+      "sha256": "00dc08dd3f57ebe3a2271d310320439c0d8f5a5950d896ed9e441a8c5c57fc71"
+    },
+    {
+      "path": "tests/test_report_html.py",
+      "status": "M",
+      "sha256": "f6baca678b44dea5ec93f24a21117dc6024b75922f6e3a0399a198e565ad4680"
+    },
+    {
+      "path": "tests/test_report_text.py",
+      "status": "M",
+      "sha256": "c7d556af0938a29ff295f51a3ebf54f1864ab2c754db719c1666aed376879dae"
+    },
+    {
+      "path": "tests/test_report_sections.py",
+      "status": "M",
+      "sha256": "aae15ece4c550446e675ed506ca3eb7fe62ee2899fd8a24384d463df8329b32f"
+    },
+    {
+      "path": "定义/三个技术条件口径.md",
+      "status": "M",
+      "sha256": "a6b960bc15b7ba42b2fc821e501d8c25e4c7bd3691ca28ecee8b907a82f34f3a"
+    },
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "98d6a30e216150addb5e0ee2234cb41641e00a2c87be0397b781edeb3636a4f8"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "ec3aba49faca117ab925a30f01a7611f2ad9a44580c1e8e95a46733a5268a448"
+    },
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "563ca1250f9f8d89e9eb7e963fbe2ad618c3e1d31b3190eac04a59f714c37279"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "298f76305ad8a2f9b82d3605e7b92f6bc23821fd7e94123a63431e336425e1a8"
+    },
+    {
+      "path": "tas/engine/API.md",
+      "status": "M",
+      "sha256": "98b773f2e6c9326109a664ce28db1cce651fefa70844a803e8dca31e10dbe676"
+    },
+    {
+      "path": "tas/report/API.md",
+      "status": "M",
+      "sha256": "cc84db6a161732bcca7aff1e2902610273245e9d366f59a51724bbb3973700fe"
+    },
+    {
+      "path": "tas/report/README.md",
+      "status": "M",
+      "sha256": "72beb5e7783ef30c3c27d7852e15aad087c9006b75f13200e0562f7ef8d21e01"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 52,
+    "hash": "9ca3a90c1ff18c9ad219c5f469b5cf1e67299dd66c4ba86f70daed0edbcf5128"
+  }
+}

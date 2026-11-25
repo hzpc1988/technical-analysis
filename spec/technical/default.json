@@ -1,8 +1,8 @@
 {
   "spec_id": "technical-default",
-  "spec_version": 2,
+  "spec_version": 3,
   "status": "draft",
-  "description": "技术面维度参数（均线组/N/样本下限/力度规格）。评分、选股等未要求功能已移除。",
+  "description": "技术面维度参数（均线组/N/样本下限/力度规格）；三组固定都计算。",
   "params": {
     "group_set": "第1组",
     "N": 1.0,
@@ -11,6 +11,8 @@
     "strength_spec": "spec/strength/default.json"
   },
   "notes": [
+    "主组参数 group_set 接受：第1组/默认组/标准组、第2组/2倍组、第3组/4倍组。",
+    "第1组=1×基准，第2组=2×，第3组=4×（相对第1组）。三组始终都算，主组只决定顶层读数展示。",
     "技术条件只包括：均线组方向及力度、背离、均线多头。",
     "力度阈值见 spec/strength/default.json；改参数升 spec_version。"
   ]

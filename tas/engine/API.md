@@ -33,7 +33,12 @@ def to_bars(df: pd.DataFrame, n: int) -> pd.DataFrame
 - 语义同基线 `resample.py`：每 n 根合成一根；open 取首、high 取 max、low 取 min、close 取末、
   volume/amount 求和；时间取组内第一根；`n<1` 抛 ValueError；保留 `df.attrs`。
 
-## 3. `tas/engine/fenxingbiduanshi.py`（基线逐行移植）
+## 3. `tas/engine/fenxingbiduanshi.py`
+
+三组固定都算；组名接受别名：第1组=默认组/标准组，第2组=2倍组/两倍组，第3组=4倍组/四倍组。
+报告/工具用 `GROUP_LABELS` 展示「第1组（默认/标准组）」等；`normalize_group_set()` 负责别名归一。
+
+（基线逐行移植）
 
 必须导出（名称与语义与基线一致）：
 

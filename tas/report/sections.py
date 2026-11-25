@@ -49,6 +49,7 @@ from .format import (
 #: 单标的报告的 technical 默认段落顺序（维度可在 ``meta["report_sections"]`` 覆盖）。
 DEFAULT_TECHNICAL_SECTIONS: Tuple[str, ...] = (
     "technical.summary",
+    "technical.groups",
     "technical.ma",
     "technical.alignment",
     "technical.levels",
@@ -311,7 +312,7 @@ class HeaderSection(SectionRenderer):
 
     def _candidate_meta(self, ctx: SectionContext) -> str:
         readings = ctx.readings if isinstance(ctx.readings, dict) else {}
-        group = fmt_text(_get(readings, "group_set"), DASH)
+        group = fmt_text(_get(readings, "group_label"), fmt_text(_get(readings, "group_set"), DASH))
         n_value = fmt_num(_get(readings, "N"))
         return _meta_strip(
             [
@@ -492,7 +493,7 @@ class TechnicalSummarySection(SectionRenderer):
             )
         alignment = _alignment_of(readings)
         header_meta = (
-            f"均线组 {fmt_text(_get(readings, 'group_set'))} · N={fmt_num(_get(readings, 'N'))}"
+            f"主组 {fmt_text(_get(readings, 'group_label'), fmt_text(_get(readings, 'group_set')))} · N={fmt_num(_get(readings, 'N'))}"
             f" · 规格 {_spec_text(ctx)}"
         )
         align_text = (
@@ -511,6 +512,84 @@ class TechnicalSummarySection(SectionRenderer):
         if not levels:
             parts.append(f'<p class="dash">{DASH} 无技术面读数（维度可能未参与分析或数据降级）。</p>')
         return "".join(parts)
+
+
+# ---------------------------------------------------------------------------
+# technical.groups
+# ---------------------------------------------------------------------------
+class TechnicalGroupsSection(SectionRenderer):
+    """三组方向与力度：第1组（默认/标准）、第2组（2倍）、第3组（4倍）一次看全。"""
+
+    section_id = "technical.groups"
+    title = "三组方向与力度"
+    order = 25
+    display_name = "三组方向与力度"
+    description = "同一标的同时检查三组：分型/笔/段/势方向、共振与段/势力度状态。"
+
+    _GROUPS = ("第1组", "第2组", "第3组")
+    _STATUS = {"ok": "正常", "insufficient": "样本不足", "degraded": "降级", "error": "异常"}
+
+    def render(self, ctx: SectionContext) -> str:
+        readings = ctx.readings if isinstance(ctx.readings, dict) else {}
+        groups = _get(readings, "groups")
+        if not isinstance(groups, dict) or not groups:
+            # 兼容旧读数：至少把当前主组显示出来
+            groups = {
+                str(_get(readings, "group_set") or "第1组"): {
+                    "label": fmt_text(_get(readings, "group_label"), fmt_text(_get(readings, "group_set"))),
+                    "levels": _levels_of(readings),
+                    "strength": _strength_of(readings),
+                    "status": "ok",
+                    "invalid_levels": [],
+                }
+            }
+        rows: List[List[Any]] = []
+        for group in self._GROUPS:
+            item = groups.get(group)
+            if not isinstance(item, dict):
+                continue
+            levels = item.get("levels") if isinstance(item.get("levels"), dict) else {}
+            strength = item.get("strength") if isinstance(item.get("strength"), dict) else {}
+            strength_levels = _strength_levels(strength)
+            rows.append([
+                fmt_text(item.get("label"), group),
+                *[_dir_cell(levels.get(level)) for level in LEVELS],
+                fmt_text(_get(strength, "resonance"), DASH),
+                _state_badge(strength_levels.get("段")),
+                _state_badge(strength_levels.get("势")),
+                self._status_text(item),
+            ])
+        # 非标准三组时补显示
+        for group, item in groups.items():
+            if group in self._GROUPS or not isinstance(item, dict):
+                continue
+            levels = item.get("levels") if isinstance(item.get("levels"), dict) else {}
+            strength = item.get("strength") if isinstance(item.get("strength"), dict) else {}
+            strength_levels = _strength_levels(strength)
+            rows.append([
+                fmt_text(item.get("label"), group),
+                *[_dir_cell(levels.get(level)) for level in LEVELS],
+                fmt_text(_get(strength, "resonance"), DASH),
+                _state_badge(strength_levels.get("段")),
+                _state_badge(strength_levels.get("势")),
+                self._status_text(item),
+            ])
+        note = (
+            "三组是同一周期下的 1×/2×/4× 基准："
+            "第1组=默认/标准组，第2组=2倍组，第3组=4倍组；"
+            "第3组「势」需 1024N 根慢线，样本不足时该层显示无方向/样本不足，不做假数据。"
+        )
+        return table(
+            ["组别", "分型", "笔", "段", "势", "共振", "段力度", "势力度", "状态"],
+            rows,
+        ) + f'<p class="note">{esc(note)}</p>'
+
+    @staticmethod
+    def _status_text(item: Dict[str, Any]) -> str:
+        status = str(item.get("status") or "ok")
+        text = TechnicalGroupsSection._STATUS.get(status, status)
+        invalid = [str(x) for x in (item.get("invalid_levels") or [])]
+        return f"{text}（{'、'.join(invalid)}无方向）" if invalid else text
 
 
 # ---------------------------------------------------------------------------
@@ -1015,6 +1094,7 @@ BUILTIN_SECTION_RENDERERS: Tuple[SectionRenderer, ...] = (
     HeaderSection(),
     VerdictSection(),
     TechnicalSummarySection(),
+    TechnicalGroupsSection(),
     TechnicalMaSection(),
     TechnicalAlignmentSection(),
     TechnicalLevelsSection(),
@@ -1051,6 +1131,7 @@ __all__ = [
     "HeaderSection",
     "VerdictSection",
     "TechnicalSummarySection",
+    "TechnicalGroupsSection",
     "TechnicalMaSection",
     "TechnicalAlignmentSection",
     "TechnicalLevelsSection",

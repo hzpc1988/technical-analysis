@@ -53,6 +53,38 @@ GROUP_SETS: Dict[str, Dict[str, int]] = {
     "第3组": {"分型": 4, "笔": 16, "段": 64, "势": 256},
 }
 
+#: 三组的常用别名（对外口语）：键统一成规范名；2倍/4倍是相对第1组。
+GROUP_ALIASES: Dict[str, str] = {
+    "第1组": "第1组", "默认组": "第1组", "标准组": "第1组", "基准组": "第1组",
+    "第2组": "第2组", "2倍组": "第2组", "两倍组": "第2组", "二倍组": "第2组",
+    "第3组": "第3组", "4倍组": "第3组", "四倍组": "第3组",
+}
+
+#: 展示用标签：保留规范名 + 口语别名，避免报告里只剩“第1/2/3组”看不出关系。
+GROUP_LABELS: Dict[str, str] = {
+    "第1组": "第1组（默认/标准组）",
+    "第2组": "第2组（2倍组）",
+    "第3组": "第3组（4倍组）",
+}
+
+#: 三组固定顺序：每次分析都按此顺序检查，不因参数只算一组。
+GROUP_ORDER_CANONICAL: Tuple[str, ...] = ("第1组", "第2组", "第3组")
+
+
+def normalize_group_set(name: Any) -> str:
+    """把组名/别名统一成规范名（第1组/第2组/第3组）；未知值报错。"""
+    text = str(name).strip()
+    canonical = GROUP_ALIASES.get(text)
+    if canonical is None:
+        raise ValueError(f"未知均线组：{text!r}；可选 {sorted(set(GROUP_ALIASES))}")
+    return canonical
+
+
+def group_label(name: str) -> str:
+    """规范组名 → 报告标签，如「第2组（2倍组）」。"""
+    return GROUP_LABELS.get(normalize_group_set(name), str(name))
+
+
 GROUP_SPEC: Dict[str, Dict] = {
     g: {"fast": s, "mid": 2 * s, "slow": 4 * s}
     for g, s in GROUP_BASE.items()
@@ -358,6 +390,11 @@ __all__ = [
     "GROUP_ORDER",
     "GROUP_BASE",
     "GROUP_SETS",
+    "GROUP_ALIASES",
+    "GROUP_LABELS",
+    "GROUP_ORDER_CANONICAL",
+    "normalize_group_set",
+    "group_label",
     "GROUP_SPEC",
     "REL_EPS",
     "GroupState",

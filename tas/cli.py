@@ -461,7 +461,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_analyze = sub.add_parser("analyze", aliases=["分析"], help="单标的/多标的技术面分析")
     p_analyze.add_argument("symbols", nargs="+", help="代码/名称，如 600519、sh000300、AAPL")
     _add_io_options(p_analyze)
-    p_analyze.add_argument("--group-set", choices=["第1组", "第2组", "第3组"], default=None)
+    p_analyze.add_argument("--group-set", default=None, help="主组：第1组/默认组/标准组、第2组/2倍组、第3组/4倍组；三组始终都算")
     p_analyze.add_argument("--N", type=float, default=None, help="均线倍率（默认 1）")
     p_analyze.add_argument("--start", default=None, help="起始日 YYYY-MM-DD")
     p_analyze.add_argument("--end", default=None, help="结束日 YYYY-MM-DD")

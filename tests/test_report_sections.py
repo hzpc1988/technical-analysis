@@ -10,7 +10,7 @@ from test_report_html import make_candidate
 
 def test_builtin_sections_include_conditions():
     ids = builtin_section_ids()
-    for expected in ("global.header", "global.verdict", "technical.summary", "technical.alignment", "technical.divergence", "technical.evidence", "global.manifest", "global.disclaimer"):
+    for expected in ("global.header", "global.verdict", "technical.summary", "technical.groups", "technical.alignment", "technical.divergence", "technical.evidence", "global.manifest", "global.disclaimer"):
         assert expected in ids, expected
     assert not any(item.startswith("screen") or item == "global.selection" for item in ids)
 

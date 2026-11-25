@@ -21,6 +21,7 @@ render_text(candidate)
 |---|---|---|
 | `global.header` | 页头 | 标的、数据截止、生成时间、规格、合成/降级横幅 |
 | `global.verdict` | 结论摘要 | 四层方向、共振、段/势力度要点、数据截止 |
+| `technical.groups` | 三组方向与力度 | `readings.groups`：第1组/默认/标准、第2组/2倍、第3组/4倍 |
 | `technical.summary` | 技术面总览 | 四层方向/8 类/离差/本段/翻转/力度状态 |
 | `technical.ma` | 均线读数 | 四层 F/M/S、乖离%、排列 |
 | `technical.alignment` | 均线多头条件 | `readings.ma_alignment`：JX 档位/MA1/MA2/MA4/慢线参考/状态 |

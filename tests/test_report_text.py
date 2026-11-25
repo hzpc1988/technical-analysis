@@ -13,7 +13,7 @@ def render(candidate):
 
 def test_core_lines():
     text = render(make_candidate())
-    for needle in ("技术面分析摘要", "标的", "四层方向", "共振", "背离", "均线多头", "力度要点", "降级提示"):
+    for needle in ("技术面分析摘要", "标的", "四层方向", "三组方向", "第2组（2倍组）", "共振", "背离", "均线多头", "力度要点", "降级提示"):
         assert needle in text, f"缺少：{needle}"
     assert len(text.splitlines()) <= MAX_TEXT_LINES
 

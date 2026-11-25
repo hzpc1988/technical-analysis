@@ -127,6 +127,33 @@ class TestTechnicalDimension:
             item = result.readings["levels"][level]
             assert item["p"] in (2, 8, 32, 128)
 
+    def test_all_three_groups_always_computed(self, synthetic_bars):
+        result = TechnicalDimension().analyze(_ctx(synthetic_bars))
+        groups = result.readings["groups"]
+        assert list(groups) == ["第1组", "第2组", "第3组"]
+        assert groups["第1组"]["label"] == "第1组（默认/标准组）"
+        assert groups["第2组"]["label"] == "第2组（2倍组）"
+        assert groups["第3组"]["label"] == "第3组（4倍组）"
+        for group, payload in groups.items():
+            assert payload["group_set"] == group
+            assert set(payload["levels"]) == {"分型", "笔", "段", "势"}
+            assert "strength" in payload and "status" in payload
+
+    @pytest.mark.parametrize("alias", ["默认组", "标准组"])
+    def test_group_alias_first(self, synthetic_bars, alias):
+        result = TechnicalDimension().analyze(_ctx(synthetic_bars, {"group_set": alias}))
+        assert result.readings["group_set"] == "第1组"
+
+    @pytest.mark.parametrize("alias", ["2倍组", "两倍组"])
+    def test_group_alias_second(self, synthetic_bars, alias):
+        result = TechnicalDimension().analyze(_ctx(synthetic_bars, {"group_set": alias}))
+        assert result.readings["group_set"] == "第2组"
+
+    @pytest.mark.parametrize("alias", ["4倍组", "四倍组"])
+    def test_group_alias_third(self, synthetic_bars, alias):
+        result = TechnicalDimension().analyze(_ctx(synthetic_bars, {"group_set": alias}))
+        assert result.readings["group_set"] == "第3组"
+
     def test_invalid_group_set_degrades_without_crash(self, synthetic_bars):
         """坏参数不抛到上层：维度自己转成 ERROR 结果并写明原因（fail-soft）。"""
         result = TechnicalDimension().analyze(_ctx(synthetic_bars, {"group_set": "第9组"}))

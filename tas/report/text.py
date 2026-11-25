@@ -98,6 +98,33 @@ def render_text(candidate: Any) -> str:
         direction_parts.append(f"{level} {_direction_text(_get(level_reading, 'direction', 0))}")
     lines.append(_line("四层方向", " | ".join(direction_parts)))
 
+    # 三组都查（第1组=默认/标准，第2组=2倍，第3组=4倍）
+    groups = readings.get("groups")
+    if isinstance(groups, dict) and groups:
+        for index, group in enumerate(("第1组", "第2组", "第3组")):
+            item = groups.get(group)
+            if not isinstance(item, dict):
+                continue
+            group_levels = item.get("levels") if isinstance(item.get("levels"), dict) else {}
+            group_strength = item.get("strength") if isinstance(item.get("strength"), dict) else {}
+            group_strength_levels = group_strength.get("levels") if isinstance(group_strength.get("levels"), dict) else {}
+            parts = " · ".join(
+                f"{level}{_direction_text(_get(group_levels.get(level), 'direction', 0))}" for level in LEVELS
+            )
+            states = []
+            for level in ("段", "势"):
+                s = group_strength_levels.get(level)
+                if isinstance(s, dict):
+                    states.append(f"{level}{fmt_text(s.get('state'), DASH)}")
+            status = fmt_text(item.get("status"), "ok")
+            invalid = [str(x) for x in (item.get("invalid_levels") or [])]
+            if invalid:
+                states.append("无方向：" + "、".join(invalid))
+            if status != "ok":
+                states.append(f"状态 {status}")
+            value = f"{fmt_text(item.get('label'), group)}：{parts}" + (f"；{' · '.join(states)}" if states else "")
+            lines.append(_line("三组方向" if index == 0 else "", value))
+
     # 共振
     resonance = fmt_text(_get(strength, "resonance"), DASH)
     with_shi = _get(strength, "alignment_with_shi")
@@ -167,7 +194,7 @@ def render_text(candidate: Any) -> str:
     lines.append(
         _line(
             "口径",
-            f"均线组 {fmt_text(_get(readings, 'group_set'))} · N={fmt_num(_get(readings, 'N'))}"
+            f"主组 {fmt_text(_get(readings, 'group_label'), fmt_text(_get(readings, 'group_set')))} · N={fmt_num(_get(readings, 'N'))}"
             f" · 规格 {_spec_text(readings)}；仅描述技术状态，不构成投资建议。",
         )
     )
