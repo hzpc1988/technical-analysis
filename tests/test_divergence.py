@@ -116,6 +116,24 @@ def _reference_bottom(close, child_base, parent_base):
     return (pd == -1) & (cd == -1) & np.isfinite(prior) & (child["sum_dev"] > prior)
 
 
+class TestNumericalBoundary:
+    def test_exact_tie_is_not_divergence(self):
+        """严格 >：SUM_DEV 与窗口最小值相等时不算背离（不做浮点噪声容差）。"""
+        n = 6
+        child = {
+            "direction": np.array([-1] * n, dtype=int),
+            "f": np.zeros(n),
+            "sum_dev_precise": np.array([np.nan, np.nan, np.nan, -2.0, -2.0, -2.0]),
+            "dev_precise": np.array([np.nan, np.nan, np.nan, -1.0, -1.0, -1.0]),
+            "sum_dev_core": np.full(n, np.nan),
+            "dev_core": np.full(n, np.nan),
+        }
+        parent = {"direction": np.array([-1, 1, 1, -1, -1, -1], dtype=int), "f": np.arange(6, dtype=float)}
+        out = dv._bottom_pair(child, parent, dv.DivergenceConfig(directions=("bottom",), numerical="compensated"))
+        assert out["prior_low"][3] == out["child_sum_dev"][3] == -2.0
+        assert not out["active"][3] and not out["active"][4]
+
+
 class TestFormula:
     def test_bottom_matches_independent_reference(self):
         rng = np.random.default_rng(20261113)

@@ -23,6 +23,8 @@
 
 公式（甲方原始）与变量映射见 ``定义/背离口径-v2.md``；底背离严格对应原式，
 ``directions=("bottom",)`` + ``numerical="naive"`` + ``compare="sum"`` 时与逐行直译等价。
+主判断为严格 ``>``：``SUM_DEV`` 与窗口最小值完全相等时不算背离；补偿求和与朴素求和
+只可能在这种相等边界上出现末位差异（见口径文档 2.4）。
 """
 from __future__ import annotations
 

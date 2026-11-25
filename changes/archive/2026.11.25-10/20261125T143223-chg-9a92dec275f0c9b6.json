@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "id": "chg-9a92dec275f0c9b6",
+  "ts": "2026-11-25T14:32:23",
+  "kind": "fix",
+  "scope": "divergence",
+  "note": "补充背离相等边界说明与回归测试：严格 >，SUM_DEV 与窗口最小值完全相等不算背离；1 根真实数据差异确认为 compensated/naive 相等边界，不修改公式",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "定义/三个技术条件口径.md",
+      "status": "M",
+      "sha256": "5d2a7c7a0e543348eb779b0a7014ad600c5a7c10dd9f8340bd6a11eb57087263"
+    },
+    {
+      "path": "tas/engine/divergence.py",
+      "status": "M",
+      "sha256": "9609a71a6a8e86455a9f0216302a7ff28f2cda7077f29999c7471dab6958a4ff"
+    },
+    {
+      "path": "tests/test_divergence.py",
+      "status": "M",
+      "sha256": "45494917dcce20aa35a31c3367d2f562c1a72632f6a0ce7a9c37a6d1c7ff8f68"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 50,
+    "hash": "d387a3f08c53918bf110702586174091d956d4c20569269c6ca97aae12fca41b"
+  }
+}
