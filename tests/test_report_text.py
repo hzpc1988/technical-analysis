@@ -241,6 +241,7 @@ class TestRenderTextDegraded:
         assert "61.50" not in text
         assert "综合分" not in text
         assert "底背离" in text
+        assert "均线多头" in text
 
     def test_degraded_items_capped(self):
         dimension = make_dimension(

@@ -9,6 +9,7 @@ global.header          —                     标题、标的、截止日、规
 global.verdict         结论摘要              综合分/排名、四层方向、共振、段/势力度要点
 technical.summary      技术面总览            四层方向/8 类/离差/本段/翻转/力度状态一张表
 technical.ma           均线读数              四层 F/M/S、F−S 与 M−S 乖离%、排列
+technical.alignment    均线多头条件          甲方 JX：32N/64N/128N/256N 的快/中/慢线持续多头+慢线不降
 technical.levels       四级方向与离差        逐层方向、b/c/a、DEV/SUM_DEV/MEAN_DEV、W、动量、valid
 technical.strength     力度比较              逐层 power/同向比/反向比/动量/状态/flags + 口径说明
 technical.divergence   力度比较 · 背离       甲方公式基准的背离 v2：底（原式）+ 顶（镜像），事件/状态/数值口径可见
@@ -49,6 +50,7 @@ from .format import (
 DEFAULT_TECHNICAL_SECTIONS: Tuple[str, ...] = (
     "technical.summary",
     "technical.ma",
+    "technical.alignment",
     "technical.levels",
     "technical.strength",
     "technical.divergence",
@@ -670,6 +672,65 @@ class TechnicalMaSection(SectionRenderer):
 
 
 # ---------------------------------------------------------------------------
+# technical.alignment
+# ---------------------------------------------------------------------------
+class TechnicalAlignmentSection(SectionRenderer):
+    """均线多头（JX）条件：逐档是否成立 + 快/中/慢线 + 区间/参考/状态。"""
+
+    section_id = "technical.alignment"
+    title = "均线多头条件"
+    order = 35
+    display_name = "均线多头条件"
+    description = "甲方 JX 条件：MA1>MA4、MA2>MA4 持续，且 MA4 不低于中线最后下穿时的慢线值。"
+
+    def render(self, ctx: SectionContext) -> str:
+        readings = ctx.readings if isinstance(ctx.readings, dict) else {}
+        alignment = _dict(_get(readings, "ma_alignment"))
+        levels = _dict(_get(alignment, "levels"))
+        rows: List[List[Any]] = []
+        active: List[str] = []
+        for name, item in levels.items():
+            if not isinstance(item, dict):
+                continue
+            is_active = bool(item.get("active"))
+            if is_active:
+                active.append(str(name))
+            rows.append(
+                [
+                    name,
+                    fmt_int(item.get("base")),
+                    "是" if is_active else "—",
+                    fmt_num(item.get("ma1")),
+                    fmt_num(item.get("ma2")),
+                    fmt_num(item.get("ma4")),
+                    fmt_num(item.get("slow_ref")),
+                    "是" if bool(item.get("continuous_fast")) else "—",
+                    "是" if bool(item.get("continuous_mid")) else "—",
+                    fmt_text(item.get("status")),
+                ]
+            )
+        config = _dict(_get(alignment, "config"))
+        summary = [
+            ["结论", "均线多头：" + ("、".join(active) if active else "无")],
+            ["档位", "、".join(str(base) + "N" for base in _as_list(config.get("bases"))) or DASH],
+            ["数值口径", f"相对容差 {_text(config.get('rel_eps'))} · 指纹 {_text(config.get('fingerprint'))}"],
+            ["公式来源", "甲方 JX 公式；空头为价格镜像扩展（可选，非原式）"],
+            ["边界", "只判断均线多头条件；不含价格新高/量能条件，不做买卖建议"],
+        ]
+        parts: List[str] = [table(
+            ["档位", "B", "多头", "MA1", "MA2", "MA4", "慢线参考", "快线持续", "中线持续", "状态"],
+            rows,
+        ), kv_table(summary)]
+        degraded = _as_list(_get(alignment, "degraded"))
+        if degraded:
+            parts.append(f'<p class="note">{esc("；".join(fmt_text(item) for item in degraded))}</p>')
+        parts.append(
+            f'<p class="note">{esc("口径：EVERY/BARSLAST 用显式区间状态机实现；相等/NaN 打断区间；无中线下穿事件标 no_cross，不猜。")}</p>'
+        )
+        return "".join(parts)
+
+
+# ---------------------------------------------------------------------------
 # technical.levels
 # ---------------------------------------------------------------------------
 class TechnicalLevelsSection(SectionRenderer):
@@ -1076,6 +1137,7 @@ BUILTIN_SECTION_RENDERERS: Tuple[SectionRenderer, ...] = (
     VerdictSection(),
     TechnicalSummarySection(),
     TechnicalMaSection(),
+    TechnicalAlignmentSection(),
     TechnicalLevelsSection(),
     TechnicalStrengthSection(),
     TechnicalDivergenceSection(),
@@ -1111,6 +1173,7 @@ __all__ = [
     "VerdictSection",
     "TechnicalSummarySection",
     "TechnicalMaSection",
+    "TechnicalAlignmentSection",
     "TechnicalLevelsSection",
     "TechnicalStrengthSection",
     "TechnicalDivergenceSection",

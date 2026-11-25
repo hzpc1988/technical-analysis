@@ -1,13 +1,13 @@
-"""技术面维度：分型 / 笔 / 段 / 势 · 均线组 · 方向 · 力度 · 背离（v2，双向）。
+"""技术面维度：分型 / 笔 / 段 / 势 · 均线组 · 方向 · 力度 · 背离（v2）· 均线多头（JX）。
 
 本维度把计算内核（``tas.engine``）的纯数值结果，按**契约**装配成
 ``DimensionResult``：四层读数、四层力度、最近 8 类区间、背离 v2（甲方公式基准）、
 因子、信号、证据。
 
-**范围纪律**：技术面主输出只到 分型/笔/段/势·均线组·方向·力度·背离；
+**范围纪律**：技术面主输出只到 分型/笔/段/势·均线组·方向·力度·背离·均线多头；
 评分/选股是早期示例（待甲方选股要求后重做或删除），不作为交付口径。
 背离以甲方公式为基准，实现做补偿求和/NaN 掩码/O(n) 窗口/双向/事件质量标记；
-顶背离为镜像扩展，明确标注非原式。
+均线多头以甲方 JX 公式为基准，用显式区间状态机替代 EVERY/BARSLAST 的模糊边界。
 
 扩展方式：以后加“力度比较 v2 / 背离新档”优先按甲方公式补 `tas/engine/divergence.py`；
 只有出现**新的计算口径**时才改 ``tas/engine``，并同步升 ``version`` 与口径文档。
@@ -36,6 +36,7 @@ from ..contracts import (
 from ..engine import divergence as divergence_mod
 from ..engine import divergence_confluence as dconf_mod
 from ..engine import fenxingbiduanshi as fbs
+from ..engine import ma_alignment as ma_align_mod
 from ..engine import strength as strength_mod
 from .base import (
     AnalysisDimension,
@@ -127,11 +128,12 @@ class TechnicalDimension(AnalysisDimension):
     display_name = "技术面"
     version = "1.1.0"
     status = "available"
-    description = "分型/笔/段/势（9 组均线组、3 组同周期四层）× 方向 × 离差 × 力度 × 背离（甲方公式基准，双向）。"
+    description = "分型/笔/段/势（9 组均线组、3 组同周期四层）× 方向 × 离差 × 力度 × 背离 × 均线多头（JX）。"
     required_capabilities = (Capability.BARS,)
     report_sections = (
         "technical.summary",
         "technical.ma",
+        "technical.alignment",
         "technical.levels",
         "technical.strength",
         "technical.divergence",
@@ -246,7 +248,14 @@ class TechnicalDimension(AnalysisDimension):
         except Exception as exc:  # noqa: BLE001 - 背离失败降级，主读数仍可用
             degraded.append(f"背离计算降级：{type(exc).__name__}: {exc}")
 
-        # 4) 每层最近 3 个 8 类段
+        # 4) 均线多头（甲方 JX 条件；镜像空头可选）
+        alignment_raw: Dict[str, Any] = {}
+        try:
+            alignment_raw = ma_align_mod.analyze(df, N=n)
+        except Exception as exc:  # noqa: BLE001 - 均线条件失败降级
+            degraded.append(f"均线多头计算降级：{type(exc).__name__}: {exc}")
+
+        # 5) 每层最近 3 个 8 类段
         segments_payload: Dict[str, List[Dict[str, Any]]] = {}
         for level in LEVELS:
             segments_payload[level] = self._segment_payload(df, level, n, set_)
@@ -292,6 +301,11 @@ class TechnicalDimension(AnalysisDimension):
             f"方向状态 {divergence_summary['direction_state']}；"
             f"仅描述，不设阈值、不构成买卖建议"
         )
+        align_active = list((alignment_raw or {}).get("active") or [])
+        evidence.append(
+            "均线多头（甲方 JX 条件）：" + ("、".join(align_active) if align_active else "无")
+            + "；档位 = 32N/64N/128N/256N（MA1/MA2/MA4 与基础定义同口径）"
+        )
 
         # 7) 装配读数（报告层契约，见 tas/report/API.md §4）
         payload = {
@@ -317,6 +331,7 @@ class TechnicalDimension(AnalysisDimension):
             },
             "divergences": divergence_raw,
             "divergence_summary": divergence_summary,
+            "ma_alignment": alignment_raw,
             "score_components": {k: _opt_num(v) for k, v in components.items()},
             "score_weights": {k: float(v) for k, v in weights.items()},
         }

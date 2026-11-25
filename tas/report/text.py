@@ -113,6 +113,13 @@ def render_text(candidate: Any) -> str:
         with_shi = _get(alignment, "with_shi")
     lines.append(_line("共振", f"{resonance}（与势同向 {fmt_int(with_shi)}/4）"))
 
+    # 均线多头（甲方 JX 条件）
+    alignment = _get(readings, "ma_alignment")
+    align_levels = _get(alignment, "levels") if isinstance(alignment, dict) else {}
+    align_levels = align_levels if isinstance(align_levels, dict) else {}
+    align_active = [name for name, item in align_levels.items() if isinstance(item, dict) and item.get("active")]
+    lines.append(_line("均线多头", "、".join(align_active) if align_active else "无（32N/64N/128N/256N）"))
+
     # 力度比较之背离（甲方公式 + 镜像顶背离扩展）
     divergences = _get(readings, "divergences")
     div_levels = _get(divergences, "levels") if isinstance(divergences, dict) else {}

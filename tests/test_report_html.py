@@ -123,6 +123,20 @@ def make_readings() -> dict:
             "as_of": "2026-11-12",
         },
         "alignment": {"with_shi": 4, "all_up": True, "all_down": False},
+        "ma_alignment": {
+            "directions": ["bull"],
+            "levels": {
+                "JX_32N": {"base": 32, "direction": "bull", "active": True, "status": "ok", "ma1": 110.0, "ma2": 105.0, "ma4": 100.0, "slow_ref": 99.0, "continuous_fast": True, "continuous_mid": True, "slow_ok": True},
+                "JX_64N": {"base": 64, "direction": "bull", "active": False, "status": "no_cross", "ma1": 108.0, "ma2": 104.0, "ma4": 101.0, "slow_ref": None, "continuous_fast": True, "continuous_mid": True, "slow_ok": False},
+                "JX_128N": {"base": 128, "direction": "bull", "active": False, "status": "no_signal", "continuous_fast": False, "continuous_mid": False},
+                "JX_256N": {"base": 256, "direction": "bull", "active": False, "status": "insufficient"},
+            },
+            "active": ["JX_32N"],
+            "any": True,
+            "warmup_bars": {"32": 128, "64": 256, "128": 512, "256": 1024},
+            "config": {"bases": [32, 64, 128, 256], "directions": ["bull"], "rel_eps": 1e-12, "fingerprint": "ma123"},
+            "degraded": [],
+        },
         "divergences": {
             "direction": "both",
             "levels": {
@@ -167,6 +181,7 @@ def make_dimension(
             "report_sections": [
                 "technical.summary",
                 "technical.ma",
+                "technical.alignment",
                 "technical.levels",
                 "technical.strength",
                 "technical.divergence",
@@ -300,6 +315,7 @@ class TestSingleReport:
             "结论摘要",
             "技术面总览",
             "均线读数",
+            "均线多头条件",
             "四级方向与离差",
             "力度比较",
             "力度比较 · 背离",

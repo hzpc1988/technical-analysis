@@ -84,6 +84,13 @@ class TestTechnicalDimension:
         assert "不构成买卖建议" in summary["note"]
         assert any("背离" in item and "底背离" in item for item in result.evidence)
         assert any("背离组合" in item for item in result.evidence)
+        alignment = readings["ma_alignment"]
+        assert set(alignment["levels"]) == {"JX_32N", "JX_64N", "JX_128N", "JX_256N"}
+        assert alignment["config"]["fingerprint"]
+        for name, item in alignment["levels"].items():
+            assert item["base"] in (32, 64, 128, 256)
+            assert item["status"] in ("ok", "no_signal", "no_cross", "insufficient")
+        assert any("均线多头" in item for item in result.evidence)
         for level in ("分型", "笔", "段", "势"):
             item = readings["levels"][level]
             assert item["level"] == level

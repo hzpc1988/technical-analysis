@@ -38,6 +38,7 @@ DOC_FILES = [
     "定义/背离口径-v1.md",
     "定义/背离口径-v2.md",
     "定义/背离验证方案-v1.md",
+    "定义/均线多头口径-v1.md",
     "pyproject.toml",
     "analyze.py",
     "screen.py",

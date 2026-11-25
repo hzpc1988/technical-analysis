@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "id": "chg-297a16c7c2d1144f",
+  "ts": "2026-11-25T11:06:02",
+  "kind": "feat",
+  "scope": "alignment",
+  "note": "新增均线多头（甲方 JX 条件）：显式区间状态机/相对容差/精确参考点/逐档状态事件/镜像空头；维度报告接入",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "tas/engine/ma_alignment.py",
+      "status": "M",
+      "sha256": "d8a7f20ebc84a79ed8f1d89fc03ecb1f846b24665b58382d65a28dc499393c45"
+    },
+    {
+      "path": "tas/dimensions/technical.py",
+      "status": "M",
+      "sha256": "eb551c17f02a6a3c8bf45cc6006a09266295ab6bef951e52053378a6ef82878f"
+    },
+    {
+      "path": "tas/report/sections.py",
+      "status": "M",
+      "sha256": "4dd114afa14c893356f773b2443898b80dc9924a7d84451ca2101f87a4f4bdd3"
+    },
+    {
+      "path": "tas/report/text.py",
+      "status": "M",
+      "sha256": "35d87e2d2a30ad4a3f4b4cf108d5f9ebf9465918211b64fd6d9145c3e3fe1bb5"
+    },
+    {
+      "path": "tas/report/API.md",
+      "status": "M",
+      "sha256": "2b069aedb898512b7b98241b488f277fd8ea97c4f16861644f1bf9eb492545c6"
+    },
+    {
+      "path": "tas/engine/README.md",
+      "status": "M",
+      "sha256": "ad75c908a1f097a769db6cfd694e007c2946546138ac44b25579139f33af989b"
+    },
+    {
+      "path": "scripts/build_manifest.py",
+      "status": "M",
+      "sha256": "12af8683bae045a86de60aa4429505c74b8762ca9afe37f22358db025a399ef7"
+    },
+    {
+      "path": "tests/test_ma_alignment.py",
+      "status": "M",
+      "sha256": "e1d22e426f36d7f666f68690194af330177ff3d51a810f14558954b724d7079d"
+    },
+    {
+      "path": "tests/test_dimensions.py",
+      "status": "M",
+      "sha256": "03b713d7f502d116e83a02ee841352f7075aa354c5ccd309d4f841805f1e8b36"
+    },
+    {
+      "path": "tests/test_report_html.py",
+      "status": "M",
+      "sha256": "80b65e7fb5b2df42be9a960a24d5f833011b6186544c7ac4ecdefc224d53b476"
+    },
+    {
+      "path": "tests/test_report_text.py",
+      "status": "M",
+      "sha256": "6e7a8dca17552502f55182905159c9e60852393e683f23d4c870c26b45315f6a"
+    },
+    {
+      "path": "定义/均线多头口径-v1.md",
+      "status": "M",
+      "sha256": "5f68a2d55a8796d4354f98a87a7aed293fbc7469debff7860fd9bbbabe6565d5"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "07386102cf586ae349074a04a2104436146bb61348ec3f11289d7f46d304c2c5"
+    },
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "4e7131809a9461259c7634bfd26dc20064fd247b275716c1d52fdf850b8e0b71"
+    },
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "c60f3110d42183eaf9021f3a32d69046bed93134114c0737115ed003dee23a6a"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "13c8aae56fe8006713543e10a17f0b4d3bfcf63186aa67aa5f821e508e7bc340"
+    },
+    {
+      "path": "论证过程记录.md",
+      "status": "M",
+      "sha256": "c1408beebe00748fcbb344bbed5532fd5a1593cb8509464c18c7c9665a8e5808"
+    },
+    {
+      "path": "架构论证方案.md",
+      "status": "M",
+      "sha256": "e385cfe1c62baa9e2f0922ac9e2dabc4ea30aa7e7e58661458e14a9d81b1829b"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 34,
+    "hash": "170f0f25777bbb4cd162c448dd33d10bd1308641787f49b8369589f65fcb3f5c"
+  }
+}

@@ -55,6 +55,7 @@ def table(headers: list[str], rows: list[list[str]], *, cls="") -> str
 | `global.verdict` | 结论摘要 | candidate+technical | 综合分/排名（仅选股结果，单标的分析不展示）、四层方向、共振、力度要点（段/势 状态与 ratio）、数据截止日；无建议措辞 |
 | `technical.summary` | 技术面总览 | readings | 四层方向/8 类/离差/离差和/均离差/本段/翻转/力度状态 一张表 |
 | `technical.ma` | 均线读数 | readings | 四层 F/M/S 数值 + F−S 乖离%、M−S 乖离%、排列 |
+| `technical.alignment` | 均线多头条件 | readings.ma_alignment | 甲方 JX：32N/64N/128N/256N 逐档 active/状态/MA1/MA2/MA4/慢线参考/区间持续 |
 | `technical.levels` | 四级方向与离差 | readings | 逐层：方向、b/c/a、DEV/SUM_DEV/MEAN_DEV、本段 W、动量、valid |
 | `technical.strength` | 力度比较 | readings.strength | 逐层 power、ratio_prev_same、ratio_prev_opposite、momentum、state、flags；附口径说明一句（阈值来自 spec） |
 | `technical.divergence` | 力度比较 · 背离 | readings.divergences | 背离 v2：底（甲方原式）+ 顶（镜像）；每档方向/是否背离/离差和/前极值/距父层极值根数/状态/DEV 参考；附配置指纹 |
