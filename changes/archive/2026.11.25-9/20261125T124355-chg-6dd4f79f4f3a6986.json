@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "chg-6dd4f79f4f3a6986",
+  "ts": "2026-11-25T12:43:55",
+  "kind": "fix",
+  "scope": "versioning",
+  "note": "修复 git 提交未同步删除：index 清理已删除路径，Gitee 最新树不再残留旧文档",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/versionctl.py",
+      "status": "M",
+      "sha256": "3557f841b8267a39ce8502c64e06f677ffbfc2facbd6cd4bd789aabb9da456b2"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 48,
+    "hash": "2b60d5b78a79ef36f7dfe7c69402f6d6985558c9f7b2ef367a3312c23e9129b2"
+  }
+}

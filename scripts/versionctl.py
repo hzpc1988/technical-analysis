@@ -962,6 +962,31 @@ class Versioning:
             pass
         return info
 
+    def _sync_git_index(self, desired: Sequence[str]) -> List[str]:
+        """让 git index 与当前工作区/发布范围一致：删除已不存在或不该跟踪的条目。
+
+        历史 bug：只 ``porcelain.add`` 新文件，不删除旧条目，导致本地/远端最新树里
+        残留已删除的文档。返回值是被删除的路径（便于测试/日志）。
+        """
+        from dulwich.repo import Repo
+
+        repo = Repo(str(self.root))
+        index = repo.open_index()
+        keep_exact = {item.replace("\\", "/") for item in desired}
+        keep_dirs = {"manifest.json", "versioning", "changes"}
+        removed: List[str] = []
+        for raw_path in list(index.paths()):
+            rel_path = raw_path.decode("utf-8").replace("\\", "/")
+            keep = rel_path in keep_exact or any(
+                rel_path == base or rel_path.startswith(base + "/") for base in keep_dirs
+            )
+            if not keep:
+                del index[raw_path]
+                removed.append(rel_path)
+        if removed:
+            index.write()
+        return sorted(removed)
+
     def git_commit_and_tag(self, train: str, skill: str, change_ids: Sequence[str]) -> dict:
         info = self.git_info()
         if not info.get("available") or info.get("mode") != "dulwich" or not self.policy.get("git", {}).get("auto_commit", True):
@@ -973,6 +998,8 @@ class Versioning:
         for extra in ["manifest.json", "versioning", "changes"]:
             if (self.root / extra).exists():
                 paths.append(extra)
+        # 先清掉 index 里已删除/不再跟踪的旧路径，否则 commit 会把旧文件留在树里
+        removed = self._sync_git_index(paths)
         author = self.policy.get("git", {}).get("author", "TAS Agent <agent@local>").encode("utf-8")
         message = f"release: {train} skill {skill} changes={len(change_ids)}".encode("utf-8")
         try:
@@ -987,9 +1014,9 @@ class Versioning:
                     tags.append(tag)
                 except Exception:  # noqa: BLE001 - tag 已存在时不阻断发布
                     tags.append(tag + "(exists)")
-            return {"commit": commit.decode(), "tags": tags}
+            return {"commit": commit.decode(), "tags": tags, "removed_from_index": removed}
         except Exception as exc:  # noqa: BLE001 - git 失败不阻断版本记录
-            return {"commit": "", "tags": [], "note": f"git commit 失败（已跳过）：{type(exc).__name__}: {exc}"}
+            return {"commit": "", "tags": [], "note": f"git commit 失败（已跳过）：{type(exc).__name__}: {exc}", "removed_from_index": removed}
 
     # -- 校验 / 状态 / 日志 / 对比 / 恢复 -----------------------------------
     def verify(self, *, full: bool = False) -> dict:
