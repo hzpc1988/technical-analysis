@@ -8,7 +8,7 @@ description: >-
   用户说「扫描」+ 多个标的 → 批量读数。
   输出：四层方向、均线读数、8 类区间、离差、力度比较、背离、均线多头；单文件 HTML 报告 + JSON。
   只做甲方要求的三个技术条件。
-version: 2.4.1
+version: 2.5.0
 ---
 
 # 技术面分析技能（TAS）
@@ -45,6 +45,8 @@ python analyze.py 600519 --html reports/贵州茅台_技术面.html
 python analyze.py 600519 sh000001 # 批量读数（只出读数，不筛条件）
 python scripts/scan_condition.py --symbols 600519 601318 --out-dir reports/scan  # 条件1扫描
 python scripts/scan_condition.py --all-a --limit 100 --source eastmoney            # 全A列表 + 长历史
+python scripts/prefetch_bars.py --all-a --source eastmoney --out-dir reports/tas_local_bars  # 落本地
+python scripts/scan_condition.py --all-a --local-data reports/tas_local_bars --workers 4      # 本地快速扫描
 ```
 
 ## 能力边界（真假表）

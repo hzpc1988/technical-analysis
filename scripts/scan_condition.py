@@ -37,8 +37,7 @@ if str(ROOT) not in sys.path:
 from tas.cli import _fetch_with_history  # noqa: E402
 from tas.data.eastmoney import fetch_cn_a_share_list  # noqa: E402
 from tas.data.feed import DataFeed  # noqa: E402
-from tas.dimensions.base import DimensionContext  # noqa: E402
-from tas.dimensions.technical import TechnicalDimension  # noqa: E402
+from tas.engine.condition import evaluate_close  # noqa: E402
 from tas.skill.resolve import resolve_instrument  # noqa: E402
 
 #: 三组 → 该组“笔”对应的背离档位（第1组笔=4N，第2组=8N，第3组=16N）。
@@ -126,21 +125,10 @@ def evaluate_condition(readings: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _scan_one(feed: DataFeed, dimension: TechnicalDimension, symbol: str, *, start: str, as_of: Optional[str]) -> Dict[str, Any]:
+def _scan_one(feed: DataFeed, dimension: Any, symbol: str, *, start: str, as_of: Optional[str]) -> Dict[str, Any]:
     instrument = resolve_instrument(symbol, use_network=False)
     bars = _fetch_with_history(feed, instrument, start, None, as_of, min_bars=MIN_BARS_FOR_THIRD_GROUP)
-    result = dimension.analyze(
-        DimensionContext(
-            instrument=instrument,
-            hub=feed.hub,
-            as_of=as_of or bars.last_date,
-            start=start,
-            end=as_of,
-            config={},
-            bars=bars,
-        )
-    )
-    condition = evaluate_condition(result.readings)
+    condition = evaluate_close(bars.frame["close"].to_numpy(dtype=float))
     return {
         "symbol": instrument.symbol,
         "name": instrument.name,
@@ -149,7 +137,7 @@ def _scan_one(feed: DataFeed, dimension: TechnicalDimension, symbol: str, *, sta
         "data_last_date": bars.last_date,
         "bars": len(bars.frame),
         "data_source": bars.source,
-        "dimension_status": getattr(result.status, "value", str(result.status)),
+        "mode": "fast",
         "condition": condition,
     }
 
@@ -176,12 +164,12 @@ def _write_outputs(rows: Sequence[Dict[str, Any]], errors: Sequence[Dict[str, An
     csv_path = out_dir / "scan_condition.csv"
     with csv_path.open("w", newline="", encoding="utf-8-sig") as handle:
         writer = csv.writer(handle)
-        writer.writerow(["代码", "名称", "市场", "命中的组", "数据截止", "K线数", "维度状态"])
+        writer.writerow(["代码", "名称", "市场", "命中的组", "数据截止", "K线数", "模式"])
         for row in hits:
             writer.writerow([
                 row["symbol"], row["name"], row["market"],
                 "、".join(row["condition"]["matched_groups"]),
-                row["data_last_date"], row["bars"], row["dimension_status"],
+                row["data_last_date"], row["bars"], row.get("mode", "fast"),
             ])
 
     md_path = out_dir / "scan_condition.md"
@@ -217,6 +205,7 @@ def build_parser() -> argparse.ArgumentParser:
     source.add_argument("--symbols", nargs="+", help="直接给代码/名称，如 600519 601318")
     source.add_argument("--universe", help="股票池文件：TXT/CSV/JSON")
     source.add_argument("--all-a", action="store_true", help="全 A 列表（东方财富，缓存到 reports/all_a_universe.txt）")
+    parser.add_argument("--refresh-universe", action="store_true", help="强制刷新全A列表缓存")
     parser.add_argument("--all-a-cache", default="reports/all_a_universe.txt", help="全 A 列表缓存文件")
     parser.add_argument("--source", choices=["auto", "eastmoney", "tencent"], default="auto", help="行情源；auto=腾讯(快)，eastmoney=长历史，all-a 自动用 eastmoney")
     parser.add_argument("--limit", type=int, default=0, help="最多扫描多少只（0=不限）")
@@ -224,6 +213,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--as-of", default=None, help="PIT 截止日")
     parser.add_argument("--out-dir", default="reports/scan_condition", help="输出目录")
     parser.add_argument("--offline", action="store_true", help="只用缓存/本地数据")
+    parser.add_argument("--local-data", default=None, help="本地行情目录（优先读取，用于批量扫描）")
     parser.add_argument("--workers", type=int, default=1, help="并发取数线程数（默认1；全A可试4~8，过高会被限流）")
     return parser
 
@@ -234,7 +224,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         symbols = list(dict.fromkeys(str(s).strip() for s in args.symbols if str(s).strip()))
     elif args.all_a:
         cache = Path(args.all_a_cache)
-        if cache.exists():
+        if cache.exists() and not args.refresh_universe:
             symbols = load_universe(str(cache))
             print(f"[全A] 使用缓存：{cache}（{len(symbols)} 只）", flush=True)
         else:
@@ -253,8 +243,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 2
 
     use_eastmoney = bool(args.all_a or args.source == "eastmoney")
-    feed = DataFeed(offline=bool(args.offline), eastmoney=use_eastmoney)
-    dimension = TechnicalDimension()
+    feed = DataFeed(
+        offline=bool(args.offline or args.local_data),
+        local_dir=args.local_data,
+        eastmoney=use_eastmoney,
+    )
+    dimension = None
     rows: List[Dict[str, Any]] = []
     errors: List[Dict[str, Any]] = []
     started = time.time()

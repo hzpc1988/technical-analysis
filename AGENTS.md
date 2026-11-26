@@ -14,7 +14,7 @@
 | 「分析/看下/跑一下」+ 标的 | `python analyze.py <标的>` |
 | 「扫描」+ 多个标的 | `python analyze.py <标的...>`（只出读数） |
 | 「按条件1扫描」+ 股票池 | `python scripts/scan_condition.py --universe <文件> --limit <N>` |
-| 「全A按条件1扫描」 | `python scripts/scan_condition.py --all-a --limit <N> --source eastmoney --workers 4` |
+| 「全A按条件1扫描」 | 在线：`scan_condition.py --all-a --source eastmoney`；快速：先 `prefetch_bars.py --all-a`，再 `scan_condition.py --all-a --local-data <目录>` |
 | 「帮助/怎么用」 | `python -m tas --help` |
 | 认不出 / 多义 | 打印用法或列候选，**不猜**；退出码 2 |
 
