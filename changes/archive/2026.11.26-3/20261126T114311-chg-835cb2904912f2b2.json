@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "chg-835cb2904912f2b2",
+  "ts": "2026-11-26T11:43:11",
+  "kind": "fix",
+  "scope": "data",
+  "note": "全A列表改为代码序并剔除退市/PT，修正分页；扫描器全A更稳",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "tas/data/eastmoney.py",
+      "status": "M",
+      "sha256": "cf3f779820c3b2d5e6178ebc86a1f5f7fb1382ced5058a9318837624d91c76d3"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 60,
+    "hash": "afe405217b6ec95229536134909e110cc2a2d59e7aaf2e0e1bb54b26fd786ee9"
+  }
+}

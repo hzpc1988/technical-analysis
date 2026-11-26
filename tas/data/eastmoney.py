@@ -126,6 +126,8 @@ def parse_a_share_list(payload: Dict[str, Any]) -> List[Instrument]:
         if not code or not code.isdigit() or len(code) != 6:
             continue
         prefix = "sh" if market_id == "1" else "sz"
+        if "退" in name or name.upper().startswith("PT"):
+            continue  # 排除已退市/PT 代码，避免全A扫描产生无意义失败
         out.append(Instrument(f"{prefix}{code}", Market.CN, InstrumentKind.STOCK, name or code))
     return out
 
@@ -226,8 +228,8 @@ def fetch_cn_a_share_list(*, timeout: float = _DEFAULT_TIMEOUT, retries: int = _
     total = None
     for page in range(1, max_pages + 1):
         params = {
-            "pn": str(page), "pz": str(page_size), "po": "1", "np": "1",
-            "fltt": "2", "invt": "2", "fid": "f3",
+            "pn": str(page), "pz": str(page_size), "po": "0", "np": "1",
+            "fltt": "2", "invt": "2", "fid": "f12",
             "fs": "m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23",
             "fields": "f12,f13,f14",
         }
@@ -242,9 +244,7 @@ def fetch_cn_a_share_list(*, timeout: float = _DEFAULT_TIMEOUT, retries: int = _
             if instrument.symbol not in seen:
                 seen.add(instrument.symbol)
                 out.append(instrument)
-        if total is not None and len(out) >= total:
-            break
-        if len(rows) < page_size:
+        if total is not None and page * page_size >= total:
             break
     if not out:
         raise DataError("东方财富全 A 列表为空")

@@ -1,9 +1,9 @@
 {
   "manifest_version": 1,
-  "skill_version": "2.4.0",
+  "skill_version": "2.4.1",
   "contract_version": 2,
   "file_count": 126,
-  "generated_at": "2026-11-26T11:23:19",
+  "generated_at": "2026-11-26T11:43:16",
   "files": {
     ".ta-skill.json": {
       "sha256": "b2adb706373e2d07b765fae8561dec2c7c69aa9dd858bcb39d562447bb6c1d3e",
@@ -14,15 +14,15 @@
       "size": 4339
     },
     "CHANGELOG.md": {
-      "sha256": "3f9bb5ce4da720a202ba3b716604be2e50702a4008905aeff135bf9e8b408b2c",
-      "size": 3590
+      "sha256": "4de3ce5dd39c69303736a5dbe1b0f4cbe37b56bd01955c97edb081e83d02048c",
+      "size": 3775
     },
     "README.md": {
       "sha256": "c9f4099338fa722205aa84dd45eb4da1a012dce6bf07d7c74344564b494e3707",
       "size": 5005
     },
     "SKILL.md": {
-      "sha256": "f05accffe3e465eb2e6b8c626cd4429b6c2de9049b8d264099672e89affdf4d8",
+      "sha256": "306b439191a6f9a6f81aa5beff86acf66617c36c455a4eef3bbe02a64ad33f40",
       "size": 4544
     },
     "analyze.py": {
@@ -30,7 +30,7 @@
       "size": 384
     },
     "pyproject.toml": {
-      "sha256": "23b827cf0b1bd6f830d7f42a25deeb9363beb6aa67a9a7bebfd556bb0420b605",
+      "sha256": "77bc50cd8fc736304cd38523456df6d7ea03d2ac148e66bfa3bb69d7a6c26114",
       "size": 862
     },
     "scripts/auto_release.py": {
@@ -150,8 +150,8 @@
       "size": 7635
     },
     "tas/data/eastmoney.py": {
-      "sha256": "b05003bdb7ddd46f1011801d731295ae27ee8633dbe7d3fad7e0db1fabcfd380",
-      "size": 10713
+      "sha256": "cf3f779820c3b2d5e6178ebc86a1f5f7fb1382ced5058a9318837624d91c76d3",
+      "size": 10819
     },
     "tas/data/feed.py": {
       "sha256": "3f2e2e8a87b8ac5170722e91dae591570c5b5273a5218b0a3a3352828a0f8b34",
@@ -318,7 +318,7 @@
       "size": 11889
     },
     "tas/version.py": {
-      "sha256": "860fa94d3878e8ffad6fa18e3ff921c4dc3d9c4a963324fabf98d40c3fcb6dbc",
+      "sha256": "fffabc4baa9c294810896572c6098e1ec764c9fe60ec1039798cd8c55ce461a1",
       "size": 706
     },
     "tests/conftest.py": {
@@ -482,7 +482,7 @@
       "size": 6160
     },
     "交付说明.md": {
-      "sha256": "5e94298559532bff49ea441c8e057d660c666d6eaed219097f6468ff03b4988b",
+      "sha256": "b745d1ffa6dda8c2617a97287b6524a3be6f24962b97677614485e5e24a709bd",
       "size": 4154
     },
     "定义/三个技术条件口径.md": {
