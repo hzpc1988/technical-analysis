@@ -135,3 +135,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     (out_dir / "prefetch_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"\n预取完成：{len(symbols)} 只 · 成功 {manifest['ok']} · 跳过 {manifest['skipped']} · 失败 {len(errors)} · {manifest['elapsed_s']}s")
     return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

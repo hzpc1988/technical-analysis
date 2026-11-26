@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "chg-ea0568449a810410",
+  "ts": "2026-11-26T15:31:18",
+  "kind": "fix",
+  "scope": "data",
+  "note": "补齐 prefetch 脚本入口与本地扫描路径；快速条件/本地数据/全A刷新可用",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/prefetch_bars.py",
+      "status": "M",
+      "sha256": "e4f20f59bf4ecdfa4017cae7e3a566924bde0740c99723a5f25408d4fd0bc0db"
+    },
+    {
+      "path": "scripts/scan_condition.py",
+      "status": "M",
+      "sha256": "4d4ea6d50c24cfc58595df18bf2600ec5b66ce252acc7f53bd41e3822525440b"
+    },
+    {
+      "path": "tas/engine/condition.py",
+      "status": "M",
+      "sha256": "0cec3b4f30b076180adddf0d442203bb84693b8312ad02bf094d7c6f6dc0e170"
+    },
+    {
+      "path": "tests/test_condition_fast.py",
+      "status": "M",
+      "sha256": "2d236b61542cf08db4b9790d1995f324126de2801007c4eb49351432f20e5f10"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "1aa75bd60be086d495ea7f363618dfed814085b4313d2ba23c9911bd1b9ca2b7"
+    },
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "ada18d7e08b2bcf4835711451142990080f8c4c52cdca785b957214258fac479"
+    },
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "789666a9152e83c8ad58c095814ac052d0e4fbe76d79befc05ae946e359bf740"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "5db080302c9f9fe925d3ff3bd56e4fce3bd3088a66b63c900a0142465171d79e"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "1a9fefdbaba2e35580958042a3e0cdd9aa685b76e124972af5a6cca18bb6d2f6"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 64,
+    "hash": "63fcc119c0f8996da4ffbbee218d6c0b108465343835ec00c6a40d81100c0f5f"
+  }
+}
