@@ -33,6 +33,8 @@ python analyze.py 600519                          # 单标的终端摘要
 python analyze.py 茅台 --html reports/贵州茅台_技术面.html
 python analyze.py 600519 --synthetic              # 合成数据验证链路（报告标注合成）
 python analyze.py 600519 sh000001                 # 批量读数
+python scripts/scan_condition.py --symbols 600519 601318 --out-dir reports/scan  # 条件1：三组任一命中
+python scripts/scan_condition.py --universe a_share.txt --limit 100              # 指定股票池
 python analyze.py 600519 --offline                # 只用缓存
 python analyze.py 600519 --group-set 2倍组 --start 2018-01-01   # 主组=第2组；三组仍都算
 ```

@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "chg-266f09c8e6e26c1f",
+  "ts": "2026-11-26T10:38:18",
+  "kind": "feat",
+  "scope": "scan",
+  "note": "新增条件1扫描器：给定股票池，三组任一组「势上+段下+笔背离」命中输出 JSON/CSV/MD；含纯函数测试与文档",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "scripts/scan_condition.py",
+      "status": "M",
+      "sha256": "6b946f78df330f89328d1a40a16711a72ef5fdebd87c25ba65d0c2f573794095"
+    },
+    {
+      "path": "tests/test_scan_condition.py",
+      "status": "M",
+      "sha256": "354f4ea36877ff3cc95562fc71d656e3cec7014d8a36325890f36f7eba587403"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "ed71514cc9c1ed27722f43510a14cfed77f2c67b20170ca1ac914f35d484f1e9"
+    },
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "5be594f1f1503527599bc0b91f14cedfb610b86ce32abeafc2251804c16d9fdf"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "4ee99a867eb1e264cba262644c30f7ce28d1e1d8d936fe2c880b84a687d0efcb"
+    },
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "3506ea5c2d18e0086b147b6ed4d47e19b1d819e55963807d9a2ba364b16fb665"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "6f7627d69ee778d7605bcebc587c4eca0b0ad03cf2db9e511b169c74106df1ce"
+    },
+    {
+      "path": ".ta-skill.json",
+      "status": "M",
+      "sha256": "d0d90f6e466397ec9fb9b1c6e45ed18e45509c2dc1c2ff5d8a0b07d06343354e"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 56,
+    "hash": "35eb6823654d3c836be30fdefa2f06e423829e0b1606533e98a04eb853888511"
+  }
+}

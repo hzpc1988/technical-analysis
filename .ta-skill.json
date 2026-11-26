@@ -7,7 +7,8 @@
     "analyze_html": "python analyze.py <标的> --html reports/<名字>.html",
     "unified": "python -m tas <analyze|dimensions|providers|selftest|version>",
     "offline": "--offline（只用缓存）",
-    "synthetic": "--synthetic（合成数据，报告强制标注）"
+    "synthetic": "--synthetic（合成数据，报告强制标注）",
+    "scan_condition": "python scripts/scan_condition.py --symbols <代码...> 或 --universe <股票池文件>"
   },
   "environment": {
     "python": "Python >= 3.10 + numpy + pandas；pip install -e . 后可用",
@@ -15,8 +16,23 @@
     "cache": "~/.cache/tas（TAS_CACHE 或 --cache-dir 可改）"
   },
   "triggers": {
-    "analyze": ["分析", "技术面分析", "看一下", "看下", "跑一下", "跑", "或直接是标的代码/名称"],
-    "help": ["帮助", "help", "--help", "-h", "用法", "怎么用"]
+    "analyze": [
+      "分析",
+      "技术面分析",
+      "看一下",
+      "看下",
+      "跑一下",
+      "跑",
+      "或直接是标的代码/名称"
+    ],
+    "help": [
+      "帮助",
+      "help",
+      "--help",
+      "-h",
+      "用法",
+      "怎么用"
+    ]
   },
   "report_back": [
     "四层方向（势/段/笔/分型）与共振（四项同向/分歧/含无方向）",

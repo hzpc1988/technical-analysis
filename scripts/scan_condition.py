@@ -1,0 +1,262 @@
+#!/usr/bin/env python3
+"""条件扫描器 · 条件1：三组任一组「势上 + 段下 + 笔背离」。
+
+口径（第1/2/3组分别判断，任一组命中即入选）::
+
+    第1组：势 64N 向上  AND 段 16N 向下 AND DBL_4N 当根成立
+    第2组：势 128N 向上 AND 段 32N 向下 AND DBL_8N 当根成立
+    第3组：势 256N 向上 AND 段 64N 向下 AND DBL_16N 当根成立
+
+不做评分、不做收益预测；只输出「命中/未命中 + 证据」。
+
+用法::
+
+    python scripts/scan_condition.py --symbols 600519 601318 601899
+    python scripts/scan_condition.py --universe a_share.csv --limit 100
+    python scripts/scan_condition.py --universe a_share.txt --out-dir reports/scan_today
+
+股票池文件：每行一个代码/名称（# 注释），或 CSV 第一列；也接受 JSON 数组。
+全 A 扫描时建议先本地缓存/限速，脚本按顺序取数，避免并发触发供应方限流。
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tas.cli import _fetch_with_history  # noqa: E402
+from tas.data.feed import DataFeed  # noqa: E402
+from tas.dimensions.base import DimensionContext  # noqa: E402
+from tas.dimensions.technical import TechnicalDimension  # noqa: E402
+from tas.skill.resolve import resolve_instrument  # noqa: E402
+
+#: 三组 → 该组“笔”对应的背离档位（第1组笔=4N，第2组=8N，第3组=16N）。
+GROUP_LEVELS: Tuple[Tuple[str, str], ...] = (
+    ("第1组", "DBL_4N"),
+    ("第2组", "DBL_8N"),
+    ("第3组", "DBL_16N"),
+)
+MIN_BARS_FOR_THIRD_GROUP = 1026  # 256×4 + 2
+
+
+def load_universe(path: Optional[str]) -> List[str]:
+    """读股票池：TXT/CSV/JSON；空路径返回空列表。"""
+    if not path:
+        return []
+    target = Path(path)
+    if not target.exists():
+        raise FileNotFoundError(f"股票池文件不存在：{target}")
+    text = target.read_text(encoding="utf-8-sig")
+    stripped = text.strip()
+    if not stripped:
+        return []
+    if stripped.startswith("[") or stripped.startswith("{"):
+        data = json.loads(stripped)
+        if isinstance(data, dict):
+            data = data.get("instruments") or data.get("symbols") or data.get("items") or []
+        out: List[str] = []
+        for item in data:
+            if isinstance(item, dict):
+                value = item.get("symbol") or item.get("code") or item.get("name")
+            else:
+                value = item
+            if value:
+                out.append(str(value).strip())
+        return out
+    out = []
+    for index, line in enumerate(text.splitlines()):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if "," in line or "\t" in line:
+            line = line.replace("\t", ",").split(",", 1)[0].strip()
+        if index == 0 and line.lower() in {"代码", "symbol", "code", "名称", "name"}:
+            continue
+        out.append(line)
+    return list(dict.fromkeys(out))
+
+
+def evaluate_condition(readings: Dict[str, Any]) -> Dict[str, Any]:
+    """三组任一命中：返回每组的势/段/背离判断与最终命中组。"""
+    groups = readings.get("groups") if isinstance(readings.get("groups"), dict) else {}
+    divergences = readings.get("divergences") if isinstance(readings.get("divergences"), dict) else {}
+    div_levels = divergences.get("levels") if isinstance(divergences.get("levels"), dict) else {}
+    details: Dict[str, Dict[str, Any]] = {}
+    matched: List[str] = []
+    for group, dbl_name in GROUP_LEVELS:
+        item = groups.get(group) if isinstance(groups.get(group), dict) else {}
+        levels = item.get("levels") if isinstance(item.get("levels"), dict) else {}
+        shi = levels.get("势") if isinstance(levels.get("势"), dict) else {}
+        duan = levels.get("段") if isinstance(levels.get("段"), dict) else {}
+        dbl = div_levels.get(dbl_name) if isinstance(div_levels.get(dbl_name), dict) else {}
+        shi_up = int(shi.get("direction") or 0) == 1
+        duan_down = int(duan.get("direction") or 0) == -1
+        dbl_active = bool(dbl.get("active"))
+        hit = bool(shi_up and duan_down and dbl_active)
+        details[group] = {
+            "group_label": str(item.get("label") or group),
+            "势方向": int(shi.get("direction") or 0),
+            "段方向": int(duan.get("direction") or 0),
+            "shi_up": shi_up,
+            "duan_down": duan_down,
+            "dbL_level": dbl_name,
+            "dbL_active": dbl_active,
+            "dbL_status": str(dbl.get("status") or ""),
+            "group_status": str(item.get("status") or ""),
+            "invalid_levels": list(item.get("invalid_levels") or []),
+            "hit": hit,
+        }
+        if hit:
+            matched.append(group)
+    return {
+        "any": bool(matched),
+        "matched_groups": matched,
+        "groups": details,
+    }
+
+
+def _scan_one(feed: DataFeed, dimension: TechnicalDimension, symbol: str, *, start: str, as_of: Optional[str]) -> Dict[str, Any]:
+    instrument = resolve_instrument(symbol, use_network=False)
+    bars = _fetch_with_history(feed, instrument, start, None, as_of, min_bars=MIN_BARS_FOR_THIRD_GROUP)
+    result = dimension.analyze(
+        DimensionContext(
+            instrument=instrument,
+            hub=feed.hub,
+            as_of=as_of or bars.last_date,
+            start=start,
+            end=as_of,
+            config={},
+            bars=bars,
+        )
+    )
+    condition = evaluate_condition(result.readings)
+    return {
+        "symbol": instrument.symbol,
+        "name": instrument.name,
+        "market": instrument.market.value,
+        "kind": instrument.kind.value,
+        "data_last_date": bars.last_date,
+        "bars": len(bars.frame),
+        "data_source": bars.source,
+        "dimension_status": getattr(result.status, "value", str(result.status)),
+        "condition": condition,
+    }
+
+
+def _write_outputs(rows: Sequence[Dict[str, Any]], errors: Sequence[Dict[str, Any]], *, out_dir: Path, args: argparse.Namespace) -> Dict[str, str]:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    hits = [row for row in rows if row["condition"]["any"]]
+    payload = {
+        "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "condition": "三组任一组：势上 + 段下 + 笔背离",
+        "group_mode": "any",
+        "groups": [{"group": group, "dbl_level": dbl} for group, dbl in GROUP_LEVELS],
+        "requested": len(rows) + len(errors),
+        "analyzed": len(rows),
+        "hit_count": len(hits),
+        "errors": list(errors),
+        "hits": hits,
+        "all_rows": list(rows),
+        "disclaimer": "只做技术条件命中，不做评分/收益预测，不构成投资建议。",
+    }
+    json_path = out_dir / "scan_condition.json"
+    json_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    csv_path = out_dir / "scan_condition.csv"
+    with csv_path.open("w", newline="", encoding="utf-8-sig") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["代码", "名称", "市场", "命中的组", "数据截止", "K线数", "维度状态"])
+        for row in hits:
+            writer.writerow([
+                row["symbol"], row["name"], row["market"],
+                "、".join(row["condition"]["matched_groups"]),
+                row["data_last_date"], row["bars"], row["dimension_status"],
+            ])
+
+    md_path = out_dir / "scan_condition.md"
+    lines = [
+        "# 条件扫描 · 三组任一组：势上 + 段下 + 笔背离",
+        "",
+        f"- 生成时间：{payload['generated_at']}",
+        f"- 标的数：{payload['requested']}（成功 {payload['analyzed']}，失败 {len(errors)}）",
+        f"- 命中：**{len(hits)}**",
+        "",
+        "| 代码 | 名称 | 命中组 | 数据截止 |",
+        "|---|---|---|---|",
+    ]
+    for row in hits:
+        lines.append(f"| {row['symbol']} | {row['name']} | {'、'.join(row['condition']['matched_groups'])} | {row['data_last_date']} |")
+    if not hits:
+        lines.append("| — | 无命中 | — | — |")
+    lines.extend([
+        "",
+        "口径：",
+        "- 第1组：势 64N 上 + 段 16N 下 + DBL_4N 当根成立",
+        "- 第2组：势 128N 上 + 段 32N 下 + DBL_8N 当根成立",
+        "- 第3组：势 256N 上 + 段 64N 下 + DBL_16N 当根成立",
+        "- 三组任一组命中即入选；不评分、不预测收益、不构成投资建议。",
+    ])
+    md_path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+    return {"json": str(json_path), "csv": str(csv_path), "md": str(md_path)}
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="scan_condition", description="条件扫描：三组任一组 势上+段下+笔背离")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--symbols", nargs="+", help="直接给代码/名称，如 600519 601318")
+    source.add_argument("--universe", help="股票池文件：TXT/CSV/JSON")
+    parser.add_argument("--limit", type=int, default=0, help="最多扫描多少只（0=不限）")
+    parser.add_argument("--start", default="2018-01-01", help="取数起始日")
+    parser.add_argument("--as-of", default=None, help="PIT 截止日")
+    parser.add_argument("--out-dir", default="reports/scan_condition", help="输出目录")
+    parser.add_argument("--offline", action="store_true", help="只用缓存/本地数据")
+    return parser
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    args = build_parser().parse_args(argv)
+    if args.symbols:
+        symbols = list(dict.fromkeys(str(s).strip() for s in args.symbols if str(s).strip()))
+    else:
+        symbols = list(dict.fromkeys(load_universe(args.universe)))
+    if args.limit and args.limit > 0:
+        symbols = symbols[: args.limit]
+    if not symbols:
+        print("[错误] 股票池为空", file=sys.stderr)
+        return 2
+
+    feed = DataFeed(offline=bool(args.offline))
+    dimension = TechnicalDimension()
+    rows: List[Dict[str, Any]] = []
+    errors: List[Dict[str, Any]] = []
+    started = time.time()
+    for index, symbol in enumerate(symbols, 1):
+        try:
+            row = _scan_one(feed, dimension, symbol, start=args.start, as_of=args.as_of)
+            rows.append(row)
+            mark = "命中" if row["condition"]["any"] else "—"
+            print(f"[{index}/{len(symbols)}] {row['symbol']} {row['name']} {mark}", flush=True)
+        except Exception as exc:  # noqa: BLE001 - 单只失败不中断整批
+            errors.append({"symbol": symbol, "error": f"{type(exc).__name__}: {exc}"})
+            print(f"[{index}/{len(symbols)}] {symbol} 错误：{type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
+    outputs = _write_outputs(rows, errors, out_dir=Path(args.out_dir), args=args)
+    hits = [row for row in rows if row["condition"]["any"]]
+    print(f"\n扫描完成：请求 {len(symbols)} · 成功 {len(rows)} · 命中 {len(hits)} · 失败 {len(errors)} · {time.time() - started:.1f}s")
+    for row in hits:
+        print(f"  {row['symbol']} {row['name']}：{'、'.join(row['condition']['matched_groups'])}")
+    for name, path in outputs.items():
+        print(f"[输出] {name}: {path}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

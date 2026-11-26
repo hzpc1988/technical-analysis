@@ -1,9 +1,9 @@
 {
-  "train_id": "2026.11.25-12",
-  "skill_version": "2.2.1",
+  "train_id": "2026.11.26-1",
+  "skill_version": "2.3.0",
   "contract_version": 2,
-  "ledger_seq": 55,
-  "file_count": 139,
-  "tree_fingerprint": "5c158a0690a84df15c4292eb2a9786c4b6895b93d23a3e32c3bd9dd6173e3b3d",
-  "current_path": "versioning/releases/2026.11.25-12"
+  "ledger_seq": 57,
+  "file_count": 141,
+  "tree_fingerprint": "6d82b557387e6d4b0f151d95ad0e812988c05f575edfb8f2b33dc1ddbf24271d",
+  "current_path": "versioning/releases/2026.11.26-1"
 }
