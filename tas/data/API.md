@@ -183,3 +183,20 @@ class DataFeed:
   预留能力 `describe()` 可见。
 - `tests/test_data_synthetic.py`：确定性（同 seed 同数据）、行数、四层方向不出现全常量。
 - `tests/test_data_feed.py`：offline/synthetic 模式、fetch_many 部分失败、as_of 截断。
+
+
+## 7. `tas/data/eastmoney.py`
+
+```python
+class EastmoneyBarProvider:
+    provider_id = "eastmoney"
+    priority = 15          # 显式注册时优先于腾讯；DataFeed 默认不注册
+    def fetch_bars(instrument, start="2018-01-01", end=None, adjust="qfq", as_of=None) -> BarFrame
+
+def fetch_cn_a_share_list(...) -> list[Instrument]
+```
+
+- 东方财富日线（A 股个股/ETF/指数），单次可取 2,000+ 根，无需 token；
+- 全 A 列表用 clist 接口分页拉取；扫描器 `--all-a` 会缓存到 `reports/all_a_universe.txt`；
+- 公开非官方接口，无 SLA；同一策略固定同一数据源/复权口径，不混用腾讯与东财 close。
+

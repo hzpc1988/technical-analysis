@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "chg-e8e6d2f85080e51a",
+  "ts": "2026-11-26T11:23:14",
+  "kind": "feat",
+  "scope": "data",
+  "note": "新增东方财富日线数据源（长历史 2000+ 根）+ 全A列表 + 扫描器 --all-a/--source/--workers；无需 token，含测试与文档",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "tas/data/eastmoney.py",
+      "status": "M",
+      "sha256": "b05003bdb7ddd46f1011801d731295ae27ee8633dbe7d3fad7e0db1fabcfd380"
+    },
+    {
+      "path": "tas/data/feed.py",
+      "status": "M",
+      "sha256": "3f2e2e8a87b8ac5170722e91dae591570c5b5273a5218b0a3a3352828a0f8b34"
+    },
+    {
+      "path": "tas/data/__init__.py",
+      "status": "M",
+      "sha256": "52cb76d951529b097a5312db5dd9aa5b4935edd551cce7dddeba906c632ba378"
+    },
+    {
+      "path": "scripts/scan_condition.py",
+      "status": "M",
+      "sha256": "5686abbacb847bfbabd29a551ca25a2bb8a3bb40ae9b5ba4b60e5907eb5c57e1"
+    },
+    {
+      "path": "tests/test_data_eastmoney.py",
+      "status": "M",
+      "sha256": "5a91d966307f3b5a59ac67d6164c5aa2f8d0e3071808f1ed97f482e06cafd609"
+    },
+    {
+      "path": "tests/test_scan_condition.py",
+      "status": "M",
+      "sha256": "354f4ea36877ff3cc95562fc71d656e3cec7014d8a36325890f36f7eba587403"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "c9f4099338fa722205aa84dd45eb4da1a012dce6bf07d7c74344564b494e3707"
+    },
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "cce5bdb1047999ea3fcabe7836c3ca49e7f2e13aa61bfb2ea52fcd64488a5194"
+    },
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "92cf991d0b71572febfc1986667bfc56648bca48522c282d299a1389e3bb878d"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "71048d28cc895b6b8c6678a59abed2e5ee299e14235930c711e17f5d474b3536"
+    },
+    {
+      "path": "tas/data/API.md",
+      "status": "M",
+      "sha256": "4855436b710f310824f43abf9bebae30229c28388aa1a832f95d1cf74d9b916d"
+    },
+    {
+      "path": ".ta-skill.json",
+      "status": "M",
+      "sha256": "b2adb706373e2d07b765fae8561dec2c7c69aa9dd858bcb39d562447bb6c1d3e"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "4ee1068bc7a636bb79c8509f9b85d6a298e684f87eed48316fd3cee6acbd9259"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 58,
+    "hash": "0768b7097b2ae69510c5ae7d0ea826cafaacde82489bf10318db1983df194b28"
+  }
+}

@@ -25,6 +25,7 @@ import csv
 import json
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
@@ -34,6 +35,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from tas.cli import _fetch_with_history  # noqa: E402
+from tas.data.eastmoney import fetch_cn_a_share_list  # noqa: E402
 from tas.data.feed import DataFeed  # noqa: E402
 from tas.dimensions.base import DimensionContext  # noqa: E402
 from tas.dimensions.technical import TechnicalDimension  # noqa: E402
@@ -214,11 +216,15 @@ def build_parser() -> argparse.ArgumentParser:
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--symbols", nargs="+", help="直接给代码/名称，如 600519 601318")
     source.add_argument("--universe", help="股票池文件：TXT/CSV/JSON")
+    source.add_argument("--all-a", action="store_true", help="全 A 列表（东方财富，缓存到 reports/all_a_universe.txt）")
+    parser.add_argument("--all-a-cache", default="reports/all_a_universe.txt", help="全 A 列表缓存文件")
+    parser.add_argument("--source", choices=["auto", "eastmoney", "tencent"], default="auto", help="行情源；auto=腾讯(快)，eastmoney=长历史，all-a 自动用 eastmoney")
     parser.add_argument("--limit", type=int, default=0, help="最多扫描多少只（0=不限）")
     parser.add_argument("--start", default="2018-01-01", help="取数起始日")
     parser.add_argument("--as-of", default=None, help="PIT 截止日")
     parser.add_argument("--out-dir", default="reports/scan_condition", help="输出目录")
     parser.add_argument("--offline", action="store_true", help="只用缓存/本地数据")
+    parser.add_argument("--workers", type=int, default=1, help="并发取数线程数（默认1；全A可试4~8，过高会被限流）")
     return parser
 
 
@@ -226,6 +232,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = build_parser().parse_args(argv)
     if args.symbols:
         symbols = list(dict.fromkeys(str(s).strip() for s in args.symbols if str(s).strip()))
+    elif args.all_a:
+        cache = Path(args.all_a_cache)
+        if cache.exists():
+            symbols = load_universe(str(cache))
+            print(f"[全A] 使用缓存：{cache}（{len(symbols)} 只）", flush=True)
+        else:
+            print("[全A] 拉取东方财富全 A 列表……", flush=True)
+            instruments = fetch_cn_a_share_list()
+            symbols = [item.symbol for item in instruments]
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            cache.write_text("\n".join(symbols) + "\n", encoding="utf-8")
+            print(f"[全A] 已缓存 {len(symbols)} 只 → {cache}", flush=True)
     else:
         symbols = list(dict.fromkeys(load_universe(args.universe)))
     if args.limit and args.limit > 0:
@@ -234,20 +252,48 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print("[错误] 股票池为空", file=sys.stderr)
         return 2
 
-    feed = DataFeed(offline=bool(args.offline))
+    use_eastmoney = bool(args.all_a or args.source == "eastmoney")
+    feed = DataFeed(offline=bool(args.offline), eastmoney=use_eastmoney)
     dimension = TechnicalDimension()
     rows: List[Dict[str, Any]] = []
     errors: List[Dict[str, Any]] = []
     started = time.time()
-    for index, symbol in enumerate(symbols, 1):
+    workers = max(1, int(args.workers or 1))
+
+    def run_one(symbol: str) -> Tuple[str, Optional[Dict[str, Any]], Optional[Dict[str, Any]]]:
         try:
-            row = _scan_one(feed, dimension, symbol, start=args.start, as_of=args.as_of)
+            return symbol, _scan_one(feed, dimension, symbol, start=args.start, as_of=args.as_of), None
+        except Exception as exc:  # noqa: BLE001 - 单只失败不中断整批
+            return symbol, None, {"symbol": symbol, "error": f"{type(exc).__name__}: {exc}"}
+
+    if workers <= 1:
+        for index, symbol in enumerate(symbols, 1):
+            _, row, error = run_one(symbol)
+            if error is not None:
+                errors.append(error)
+                print(f"[{index}/{len(symbols)}] {symbol} 错误：{error['error']}", file=sys.stderr, flush=True)
+                continue
+            assert row is not None
             rows.append(row)
             mark = "命中" if row["condition"]["any"] else "—"
             print(f"[{index}/{len(symbols)}] {row['symbol']} {row['name']} {mark}", flush=True)
-        except Exception as exc:  # noqa: BLE001 - 单只失败不中断整批
-            errors.append({"symbol": symbol, "error": f"{type(exc).__name__}: {exc}"})
-            print(f"[{index}/{len(symbols)}] {symbol} 错误：{type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
+    else:
+        completed = 0
+        with ThreadPoolExecutor(max_workers=workers) as executor:
+            futures = {executor.submit(run_one, symbol): symbol for symbol in symbols}
+            for future in as_completed(futures):
+                completed += 1
+                original, row, error = future.result()
+                if error is not None:
+                    errors.append(error)
+                    print(f"[{completed}/{len(symbols)}] {error['symbol']} 错误：{error['error']}", file=sys.stderr, flush=True)
+                    continue
+                assert row is not None
+                rows.append(row)
+                mark = "命中" if row["condition"]["any"] else "—"
+                print(f"[{completed}/{len(symbols)}] {row['symbol']} {row['name']} {mark}", flush=True)
+        order = {symbol: index for index, symbol in enumerate(symbols)}
+        rows.sort(key=lambda item: order.get(item["symbol"], 10**9))
     outputs = _write_outputs(rows, errors, out_dir=Path(args.out_dir), args=args)
     hits = [row for row in rows if row["condition"]["any"]]
     print(f"\n扫描完成：请求 {len(symbols)} · 成功 {len(rows)} · 命中 {len(hits)} · 失败 {len(errors)} · {time.time() - started:.1f}s")

@@ -5,6 +5,7 @@
 - ``local``（priority 10，读本地落盘，离线/审计优先）
 - ``tencent``（priority 20，默认数据源，纯标准库 urllib）
 - ``akshare``（priority 30，可选；未安装时 ``supports()=False``，不影响主链路）
+- ``eastmoney``（priority 15，可选；``eastmoney=True`` 时注册，长历史，默认不开启）
 
 **合成供应方只走显式开关**：``synthetic`` 不在默认链路里，绝不悄悄顶替真实数据
 （架构方案 §5.2 的硬约束）；取不到真实数据时如实报错，由调用方决定是否用 ``--synthetic``。
@@ -65,6 +66,7 @@ class DataFeed:
         adjust: str = "qfq",
         verbose: bool = False,
         local_dir: Union[str, Path, None] = None,
+        eastmoney: bool = False,
     ) -> None:
         self.offline = bool(offline)
         self.synthetic = bool(synthetic)
@@ -84,6 +86,9 @@ class DataFeed:
         else:
             local_root = local_dir if local_dir is not None else default_local_dir()
             self.hub.register(LocalBarProvider(local_root))
+            if eastmoney and not self.offline:
+                from .eastmoney import EastmoneyBarProvider
+                self.hub.register(EastmoneyBarProvider())
             if not self.offline:
                 self.hub.register(TencentBarProvider())
                 self.hub.register(AkshareBarProvider())

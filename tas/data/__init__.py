@@ -32,6 +32,7 @@ from .normalize import (
     normalize,
     normalize_adjust,
 )
+from .eastmoney import EastmoneyBarProvider, fetch_cn_a_share_list
 from .providers import (
     TENCENT_ENDPOINT,
     TENCENT_ENDPOINTS,
@@ -45,6 +46,9 @@ from .providers import (
 )
 
 __all__ = [
+    # eastmoney
+    "EastmoneyBarProvider",
+    "fetch_cn_a_share_list",
     # normalize
     "normalize",
     "detect_market",

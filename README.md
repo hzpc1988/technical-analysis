@@ -35,6 +35,8 @@ python analyze.py 600519 --synthetic              # 合成数据验证链路（�
 python analyze.py 600519 sh000001                 # 批量读数
 python scripts/scan_condition.py --symbols 600519 601318 --out-dir reports/scan  # 条件1：三组任一命中
 python scripts/scan_condition.py --universe a_share.txt --limit 100              # 指定股票池
+python scripts/scan_condition.py --all-a --limit 100 --source eastmoney --workers 4  # 东方财富全A列表+长历史
+python scripts/scan_condition.py --all-a --out-dir reports/scan_all_a                  # 全A（耗时长，建议分批）
 python analyze.py 600519 --offline                # 只用缓存
 python analyze.py 600519 --group-set 2倍组 --start 2018-01-01   # 主组=第2组；三组仍都算
 ```
@@ -95,6 +97,7 @@ python scripts/versionctl.py verify --full
 ## 八、边界
 
 - 腾讯行情单次约 800 根；CLI 分析时会自动向前补 1~2 段历史（约 1,600 根）以满足第 3 组「势」（需 1,024 根）；仍不足才降级标注；
+- 全 A/长历史可用东方财富源：`--source eastmoney`，单次可取 2,000+ 根，无需 token；首次拉全 A 列表约 5,400 只；
 - 均线多头 JX_256N 需 1024 根慢线，数据不足标 `insufficient`；三组分析已自动补历史。
 - 分钟级周期不在当前数据能力内；
 - 不构成投资建议。

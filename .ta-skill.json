@@ -8,11 +8,12 @@
     "unified": "python -m tas <analyze|dimensions|providers|selftest|version>",
     "offline": "--offline（只用缓存）",
     "synthetic": "--synthetic（合成数据，报告强制标注）",
-    "scan_condition": "python scripts/scan_condition.py --symbols <代码...> 或 --universe <股票池文件>"
+    "scan_condition": "python scripts/scan_condition.py --symbols <代码...> 或 --universe <股票池文件>",
+    "scan_all_a": "python scripts/scan_condition.py --all-a --limit <N> --source eastmoney --workers 4"
   },
   "environment": {
     "python": "Python >= 3.10 + numpy + pandas；pip install -e . 后可用",
-    "data": "默认腾讯公开行情（无需 token/账号）；网络不可用时用 --offline 或 --synthetic",
+    "data": "默认腾讯；长历史/全A用东方财富（--source eastmoney，无需 token）；网络不可用时 --offline/--synthetic",
     "cache": "~/.cache/tas（TAS_CACHE 或 --cache-dir 可改）"
   },
   "triggers": {

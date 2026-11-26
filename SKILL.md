@@ -8,7 +8,7 @@ description: >-
   用户说「扫描」+ 多个标的 → 批量读数。
   输出：四层方向、均线读数、8 类区间、离差、力度比较、背离、均线多头；单文件 HTML 报告 + JSON。
   只做甲方要求的三个技术条件。
-version: 2.3.0
+version: 2.4.0
 ---
 
 # 技术面分析技能（TAS）
@@ -44,6 +44,7 @@ python analyze.py 600519 --synthetic   # 合成数据验证链路
 python analyze.py 600519 --html reports/贵州茅台_技术面.html
 python analyze.py 600519 sh000001 # 批量读数（只出读数，不筛条件）
 python scripts/scan_condition.py --symbols 600519 601318 --out-dir reports/scan  # 条件1扫描
+python scripts/scan_condition.py --all-a --limit 100 --source eastmoney            # 全A列表 + 长历史
 ```
 
 ## 能力边界（真假表）
@@ -51,7 +52,7 @@ python scripts/scan_condition.py --symbols 600519 601318 --out-dir reports/scan 
 | 说法 | 真假 | 说明 |
 |---|---|---|
 | 给代码/名称能出技术面报告 | ✅ 真 | 代码与常用别名本地解析；其它中文名联网查腾讯 suggest，多义列候选 |
-| 给定股票池能按条件1扫描 | ✅ 真 | `scripts/scan_condition.py`；三组任一组命中；全A需提供股票池文件 |
+| 给定股票池能按条件1扫描 | ✅ 真 | `scripts/scan_condition.py`；三组任一组命中；全A可用 `--all-a`（东方财富） |
 | 无网络也能跑通全链路 | ✅ 真（合成数据） | `--synthetic`，报告顶部强制「合成数据」横幅 |
 | 断网也能出旧数据报告 | ✅ 真 | `--offline` 用缓存，报告写数据截止日 |
 | 基本面/资金面/基金维度 | ❌ 假（planned） | 接口预留，维度返回 `unsupported`，不产出假数据 |
