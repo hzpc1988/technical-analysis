@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "chg-a1681a62bbbd8add",
+  "ts": "2026-11-30T20:29:09",
+  "kind": "feat",
+  "scope": "",
+  "note": "全期财务双查：TTM 8期+单季7期；财务先行向量化；文档更新",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "024891fc71c08c5cc9c8ef9facd25527f350aa5e8fb96fe5db97e7dc2d1cb4be"
+    },
+    {
+      "path": "scripts/cninfo_target_arbitration.py",
+      "status": "A",
+      "sha256": "ef479a73e1fb664be259f0c6f45df4e7262ddf50b24ccaf76a155d6593c7a87f"
+    },
+    {
+      "path": "scripts/validate_financial_expanded.py",
+      "status": "A",
+      "sha256": "200a754d3284e3f5db87f3cbd69a34814d743105c7dc7a6b70c82407038b589c"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "1c6e585ac5049d0f1721df062fee8c6522bf1e817794156273d90f3cd538e51a"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "9116569e3cb6c1e6a906158c9b9c91b3686fdb8f13c3d8427fa0e1e3e4765bb1"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 68,
+    "hash": "ac03ab7756c19c0761067b037db685f6af66a98b4f5a2341d283fd9294b0db17"
+  }
+}
