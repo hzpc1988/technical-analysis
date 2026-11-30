@@ -1,14 +1,15 @@
 ---
 name: technical-analysis-stock-selection
 description: >-
-  技术面分析（分型/笔/段/势 · 9 组均线组 · 方向 · 力度 · 背离 · 均线多头）。
+  技术面分析（分型/笔/段/势 · 9 组均线组 · 方向 · 力度 · 背离 · 均线多头），
+  可选叠加财务约束（CWTJ：扣非TTM环比 + 单季扣非同比）。
   用户在对话框里发出**任何单独的股票/ETF/指数代码或名称**（如「600519」「茅台」「沪深300」「AAPL」，
   哪怕只有一个词、没有任何动词）一律视为「对该标的技术面分析并出报告」，直接开跑；
   不要反问要什么，不要只复述行情，不要问怎么取数。
   用户说「扫描」+ 多个标的 → 批量读数。
   输出：四层方向、均线读数、8 类区间、离差、力度比较、背离、均线多头；单文件 HTML 报告 + JSON。
-  只做甲方要求的三个技术条件。
-version: 2.5.1
+  技术三条件 + 可选财务约束 CWTJ；不预测收益。
+version: 2.6.0
 ---
 
 # 技术面分析技能（TAS）
@@ -47,6 +48,11 @@ python scripts/scan_condition.py --symbols 600519 601318 --out-dir reports/scan 
 python scripts/scan_condition.py --all-a --limit 100 --source eastmoney            # 全A列表 + 长历史
 python scripts/prefetch_bars.py --all-a --source eastmoney --out-dir reports/tas_local_bars  # 落本地
 python scripts/scan_condition.py --all-a --local-data reports/tas_local_bars --workers 4      # 本地快速扫描
+# 财务先行（推荐）：全市场财务筛选 → 只对候选算技术
+python scripts/tdx_financial_screen_all.py --out-dir reports/fin_screen_all
+python scripts/tdx_local_scan.py --tdx-root D:\app\new_tdx64 --symbols-file reports/fin_screen_all/candidates.txt --out-dir reports/tdx_financial_first
+# 通达信 vs 东财双查（差异再走巨潮）
+python scripts/validate_financial_sources.py --financial-json reports/tdx_financial_first/scan_condition.json --out-dir reports/fin_validation
 ```
 
 ## 能力边界（真假表）

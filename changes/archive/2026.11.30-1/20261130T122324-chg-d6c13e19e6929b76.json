@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "chg-d6c13e19e6929b76",
+  "ts": "2026-11-30T12:23:24",
+  "kind": "feat",
+  "scope": "",
+  "note": "财务先行向量化筛选、TDX/东财双查、文档重写",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "10b5c7103ac85beae80a6fbc5156513731d1bf94fef923df29a4c8366e498dae"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "88ac04ca57e32970bdf2f918f4b4fb6ff06021d03ba3f2d8e45a6d290c03fcf6"
+    },
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "1976c5af8e6b5fc384f4b5dd323d490fb244f313575fa46ec377f100baa178f3"
+    },
+    {
+      "path": "scripts/baostock_prefetch.py",
+      "status": "A",
+      "sha256": "df6127b6d8f5ff9d694cfb9bb0e5781ec408be6e4cd405cf37a8bff52fbdc452"
+    },
+    {
+      "path": "scripts/qmt_internal_export.py",
+      "status": "A",
+      "sha256": "17dc5e3f79c5ac07e01661f348cbf1e7a890456cb74cbfa83d1c1d0f4152708f"
+    },
+    {
+      "path": "scripts/tdx_financial_condition.py",
+      "status": "A",
+      "sha256": "c3c8f60cc69a176a7f689c990a5837d93835c56a9b80d3499cd32c881dc3dbea"
+    },
+    {
+      "path": "scripts/tdx_financial_screen_all.py",
+      "status": "A",
+      "sha256": "53faadfafa76543b93a53f2fd39dede248c6dfb50ef3ef50a973ed4fa38a16c3"
+    },
+    {
+      "path": "scripts/tdx_local_scan.py",
+      "status": "A",
+      "sha256": "5114ffc110983a061e30c9f63ecc7db7bd298c2a381f247e492298bb18fc8906"
+    },
+    {
+      "path": "scripts/validate_financial_sources.py",
+      "status": "A",
+      "sha256": "265935d9d6de3620db437d96ce465f7f42da62020d15a83249ec3722221a9c27"
+    },
+    {
+      "path": "tas/data/baostock_provider.py",
+      "status": "A",
+      "sha256": "61cb747456943a07c878f5c85b4a025a033056a6965e71ed432d7f1a96a3b0e2"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "94d609c977dadc69b42d1295a85f7d6b7fa95a2ec6ba8e987e75e2502191da5b"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "b39c4940391bcd238150586359ffa2aea43815a4dcdbed4cf3158f56ca58bd04"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 66,
+    "hash": "00ab64e68ada4eae6832cc3ef5efca8589f5416d9e1f69a695d2f31b350b8b0b"
+  }
+}

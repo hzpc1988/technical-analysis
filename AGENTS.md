@@ -1,96 +1,66 @@
-# AGENTS.md —— 给 AI 执行者的开工须知
+# AGENTS.md（AI 开工须知）
 
-> **用途**：任何 AI 进入本仓库，开工前先读这一页。用户只输出标的，你把活干完。
->
-> **纪律**：只做甲方要求的三个技术条件（均线组方向及力度 / 背离 / 均线多头及空头）；不擅自扩展。
+## 先看这里
 
----
+这个仓库做 **A 股技术条件 + 财务约束筛选**，只做计算，不预测收益，不构成投资建议。
 
-## 一、用户怎么说，怎么跑
+推荐顺序：**先财务，后技术**。财务条件筛掉大多数股票，技术只对候选计算。
 
-| 用户说 | 你跑 |
+## 用户怎么说，就怎么跑
+
+| 用户说 | 做什么 |
 |---|---|
-| 只有一个标的词（`600519` / `茅台` / `沪深300` / `AAPL`） | `python analyze.py <标的>` |
-| 「分析/看下/跑一下」+ 标的 | `python analyze.py <标的>` |
-| 「扫描」+ 多个标的 | `python analyze.py <标的...>`（只出读数） |
-| 「按条件1扫描」+ 股票池 | `python scripts/scan_condition.py --universe <文件> --limit <N>` |
-| 「全A按条件1扫描」 | 在线：`scan_condition.py --all-a --source eastmoney`；快速：先 `prefetch_bars.py --all-a`，再 `scan_condition.py --all-a --local-data <目录>` |
-| 「帮助/怎么用」 | `python -m tas --help` |
-| 认不出 / 多义 | 打印用法或列候选，**不猜**；退出码 2 |
+| 单只代码/名称 | `python analyze.py 600519` |
+| 全 A 技术扫描 | `python scripts/tdx_local_scan.py --tdx-root D:\app\new_tdx64 --out-dir reports/scan_all_a_tdx` |
+| 全 A 财务+技术 | 先 `python scripts/tdx_financial_screen_all.py`，再 `tdx_local_scan.py --symbols-file reports/fin_screen_all/candidates.txt` |
+| 通达信 vs 东财校验 | `python scripts/validate_financial_sources.py --financial-json ...` |
+| 条件解释 | 先看 `定义/三个技术条件口径.md` 和本页 |
 
-**附加参数**（用户明确说了才加）：
+## 口径
 
-| 用户说 | 参数 |
-|---|---|
-| 生成报告 | `--html reports/<标的>_技术面.html` |
-| 不要联网 | `--offline` |
-| 先验证流程 | `--synthetic` |
-| 换主组 | `--group-set 第2组` / `2倍组`（三组始终都算） |
-| 从某年开始 | `--start 2018-01-01` |
+### 技术条件
 
-## 二、标的写法
+三组任一命中：
 
-- A 股个股：`600519` / `sh600519`；A 股指数必须带前缀（`sh000001`）；
-- ETF：`510300` / `159915`；港股：`00700` / `0700.HK`；美股：`AAPL` / `BRK.B`；全球指数：`^IXIC`；
-- 中文别名内置（茅台/沪深300/hs300）；其它中文名联网查，多义列候选，不猜。
+- 第1组：势 64N 上 + 段 16N 下 + DBL_4N；
+- 第2组：势 128N 上 + 段 32N 下 + DBL_8N；
+- 第3组：势 256N 上 + 段 64N 下 + DBL_16N。
 
-## 三、跑之前（会话第一次）
+### 财务条件
 
-```bash
-python -m tas selftest        # 离线自检：注册表 + 合成数据全链路 + 报告
-python -m tas dimensions      # 维度状态（planned = 预留未实现）
-python -m tas providers       # 数据能力与供应方
-```
+`CWTJ = 财务条件1 AND 财务条件2`：
 
-## 四、汇报必须包含
+- 条件1：最近 3 季 TTM 扣非 >1 亿、环比上涨、满足 `g1>=5,g2>=3,g3>=3,sum>=15`、本季为近 8 季最高；
+- 条件2：最近 3 季单季扣非同比均 >=10%；
+- 负基数：分母取 `|前值|`；前值=0 不可定义。
 
-1. **四层方向（每组）**：势 / 段 / 笔 / 分型；三组都要报，不能只报第1组；
-2. **共振**：四项同向 / 分歧 / 含无方向；
-3. **力度**：段与势的力度状态（极强/强/中/弱/极弱）与同向力度比；
-4. **背离**：底背离 + 顶背离（镜像扩展）五档是否成立；
-5. **均线多头**：JX_32N/64N/128N/256N 哪些成立（空头镜像可选）；
-6. **数据截止日**与全部降级项；
-7. 报告路径（若生成 HTML）。
+最终：`技术条件 AND CWTJ`。
 
-**禁止措辞**：「看涨/看跌」「建议买入/卖出」「目标价」「预计收益」「收益承诺」。
+## 数据
 
+- 行情/复权：通达信本地 `vipdoc` + `gbbq`；
+- 财务：通达信专业财务包；
+- 校验：东财 DMSK；
+- 差异仲裁：巨潮目标报告原文。
 
-## 五、改代码的规矩
+通达信与东财可能同源，`TDX=东财` 只能写“同源双查一致”，不能写“独立双源确认”。
 
-| 规矩 | 原因 |
-|---|---|
-| 基础口径只服从 `定义/分型笔段势-均线组-方向-力度.md` | 交付包 v10 验证过 |
-| 背离/均线多头只按甲方公式；新增口径先写文档 | 不自造 |
-| 测试全部离线、确定性 | 数据源会变 |
-| 分层依赖只能向下（`tests/test_architecture.py`） | 保持可扩展 |
-| 任何改动先 `versionctl change`，发布用 `release` | 版本唯一入口 |
-| 不手改版本号 / 不手改已归档 `versioning/**` | 账本会校验 |
+## 改代码规矩
 
-## 六、版本管理
+1. 口径以 `定义/` 下的文档为准；
+2. 改完跑离线测试：`python -m pytest tests -q`（或项目现有测试命令）；
+3. 代码改动要升版本，发布走 `scripts/versionctl.py` / `auto_release.py`；
+4. 不编造数据；缺失就标缺失，不用别的源硬填。
 
-```bash
-python scripts/versionctl.py change --kind <feat|fix|docs|...> --note "..."
-python scripts/versionctl.py verify
-python scripts/versionctl.py release --note "对外说明"
-python scripts/auto_release.py --task-end      # 任务收尾：有改动立即发车
-python scripts/publish_gitee.py                # 发布并回读校验（首次 --force）
-```
+## 输出
 
-## 七、验证工具（可选）
+- `scan_condition.csv/json/md`：选股结果；
+- `financial_candidates.json`：财务候选；
+- `validation.json/csv`：双查与仲裁状态。
 
-```bash
-python scripts/validate_divergence.py --symbols 600519 sh000001   # 事件研究
-python scripts/cross_market_check.py --symbols 600519 --frames 1,4,16
-python scripts/bench_divergence.py
-python scripts/divergence_alert.py --symbols 600519 --notify
-```
+## 边界
 
-## 八、数据与降级纪律
-
-| 场景 | 正确做法 |
-|---|---|
-| 网络失败 | 报中文原因；建议 `--offline` / `--synthetic` |
-| 样本不足 | 维度标 `degraded`，报告显示「样本不足」 |
-| 第3组「势」缺 1024 根 | CLI 已自动向前补历史；仍不足时明确说明，不用第1组冒充 |
-| planned 维度 | 明确说「尚未实现」，不产出假数据 |
-| 合成数据 | 报告横幅 + 汇报说明 |
+- 通达信数据要先刷新；
+- 财务数据是加工后的专业包，不是原始公告；
+- 巨潮仲裁只处理差异股，未完成不冒充通过；
+- 不提供买卖建议、目标价、收益预测。
