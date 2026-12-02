@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "chg-45d62629d0ef8fd9",
+  "ts": "2026-12-02T11:12:07",
+  "kind": "fix",
+  "scope": "ci",
+  "note": "CI 自检补 PYTHONPATH/ROOT，避免 pytest 导入 tas 失败",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/ci_check.py",
+      "status": "M",
+      "sha256": "341d2c41f29b55034176e2dccc441c903790b75b3622c3075555ec94a3bb128c"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 72,
+    "hash": "3be8f3549cbd5b286e9a8c87fc380acaee3c21ee2dec52cfdea5791651e19555"
+  }
+}

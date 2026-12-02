@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "chg-897f32e8dc724aee",
+  "ts": "2026-12-02T15:01:27",
+  "kind": "fix",
+  "scope": "technical",
+  "note": "JX EVERY 整窗修复：相等/NaN 打断持续；状态 no_cross 可达；insufficient 不 active；专家审计报告入库",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "tas/engine/ma_alignment.py",
+      "status": "M",
+      "sha256": "08c8157d7bd6797413b1e6d95c57c1127fa96363b1f929ee7456c4c40fcf3317"
+    },
+    {
+      "path": "tests/test_ma_alignment.py",
+      "status": "M",
+      "sha256": "623e9c1984d89adebc4b3daeb5c3233fe203da03d2df0b2cc0ed8ddf92711db5"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 78,
+    "hash": "c43c37791b47f27e0ff28c706e978b9a7b911fca4329e49fa34545ac18f8b043"
+  }
+}

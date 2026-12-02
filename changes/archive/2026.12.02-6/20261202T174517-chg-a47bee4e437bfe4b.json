@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "chg-a47bee4e437bfe4b",
+  "ts": "2026-12-02T17:45:17",
+  "kind": "fix",
+  "scope": "technical",
+  "note": "JX 无事件锚定改为首个慢线有效根；EVERY 整窗/相等NaN/insufficient 状态收口",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "tas/engine/ma_alignment.py",
+      "status": "M",
+      "sha256": "da336f1108a90c88dfe8afeef71370ebef5f128622b3b164fa9b8e50bf44733e"
+    },
+    {
+      "path": "定义/三个技术条件口径.md",
+      "status": "M",
+      "sha256": "bd74c39097622997cebe337515d56446243b76f491fd30826184b938996a69e0"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 80,
+    "hash": "200e6fb6044c028e02d3d747113b4b8f0768127c35cfa9586bbe5fdf11889b3a"
+  }
+}

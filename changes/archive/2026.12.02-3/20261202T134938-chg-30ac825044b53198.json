@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "chg-30ac825044b53198",
+  "ts": "2026-12-02T13:49:38",
+  "kind": "docs",
+  "scope": "docs",
+  "note": "统一向下笔措辞：当前向上笔之前最近向下笔最后K线；交付说明版本引用 VERSION",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "status": "M",
+      "sha256": "11d08b9593ce5ca4ba42d48dc7b09c949986167b73df2e33719ae1220759208a"
+    },
+    {
+      "path": "scripts/scan_condition.py",
+      "status": "M",
+      "sha256": "7f655f6b56eb977d548ab0bba688abdf14ce31cf7e8360e9a0c281937a30fd32"
+    },
+    {
+      "path": "scripts/tdx_local_scan.py",
+      "status": "M",
+      "sha256": "f2965319555e5241615ea2683944f39c15c77c9a91bd6549a0a3a2606253fd33"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "25825f1de825ac1e0b0430761cf0453e75fad5ca73c3d79e2f2c0e611ca3db3d"
+    },
+    {
+      "path": "定义/三个技术条件口径.md",
+      "status": "M",
+      "sha256": "d1b257da92911f56c01acdb5532a866706291d4dcc8a04a9ffc67991f1ab784a"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 74,
+    "hash": "2a960f114935b523521ac99f838a16eb6b1843f11eaf4b4e6c0eeaa96a6c5836"
+  }
+}

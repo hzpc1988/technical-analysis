@@ -43,23 +43,22 @@ class TestSeries:
         above2 = m > s
         strict_below2 = m < s
         expected = np.zeros(close.size, dtype=bool)
+        first_valid = int(np.flatnonzero(np.isfinite(f) & np.isfinite(m) & np.isfinite(s))[0])
         for i in range(close.size):
             if not (above1[i] and above2[i]):
                 continue
-            # 条件 1/2：从各自当前区间起点到当根一直 above
-            def continuous(above, idx):
-                j = idx
-                while j >= 0 and above[j]:
-                    j -= 1
-                return np.all(above[j + 1:idx + 1])
-
-            if not (continuous(above1, i) and continuous(above2, i)):
+            below1 = np.flatnonzero(strict_below2[: i + 1])
+            below_fast = np.flatnonzero((f < s)[: i + 1])
+            # EVERY 从最后一次严格反向之后整窗为真；相等/NaN 都会打断。
+            anchor_fast = below_fast[-1] if below_fast.size else first_valid - 1
+            anchor_mid = below1[-1] if below1.size else first_valid - 1
+            if not (np.all(above1[anchor_fast + 1:i + 1]) and np.all(above2[anchor_mid + 1:i + 1])):
                 continue
-            # 条件 3：最后一次中线严格 below 的那根
-            below = np.flatnonzero(strict_below2[: i + 1])
-            if below.size == 0:
+            # 条件 3：从未 below 时按 BARSLAST=0、REF(MA4,0)=MA4，第三项成立。
+            if below1.size == 0:
+                expected[i] = True
                 continue
-            ref = s[below[-1]]
+            ref = s[below1[-1]]
             if s[i] >= ref - 1e-9 * max(abs(s[i]), abs(ref), 1.0):
                 expected[i] = True
         np.testing.assert_array_equal(got["JX_32N"]["active"], expected)

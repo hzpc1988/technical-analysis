@@ -236,6 +236,24 @@ class TechnicalDimension(AnalysisDimension):
             + "；档位 = 32N/64N/128N/256N（MA1/MA2/MA4 与基础定义同口径）"
         )
 
+        # 4b) 新增且条件所需的 32/64/128N 方向（三组 JX 对应）
+        base_directions: Dict[str, int] = {}
+        close_arr = df["close"].to_numpy(dtype=float)
+        for base in (1, 2, 4, 8, 16, 32, 64, 128):
+            try:
+                f, m, s = fbs.lines_by_base(close_arr, base, N=n)
+                base_directions[str(base)] = int(fbs.direction(f, m, s)[-1]) if len(close_arr) else 0
+            except Exception:
+                base_directions[str(base)] = 0
+
+        # 4c) 新 DBL 规则需要历史“向下笔最后一根K线”，用快速条件求值一次
+        dbl_condition: Dict[str, Any] = {}
+        try:
+            from ..engine.condition import evaluate_close as _evaluate_dbl_condition
+            dbl_condition = _evaluate_dbl_condition(close_arr, N=n)["groups"]
+        except Exception:
+            dbl_condition = {}
+
         # 5) 装配读数（报告层契约，见 tas/report/API.md §4）
         groups_payload = {group: snapshots[group]["payload"] for group in fbs.GROUP_ORDER_CANONICAL}
         payload = {
@@ -264,6 +282,8 @@ class TechnicalDimension(AnalysisDimension):
             "divergences": divergence_raw,
             "divergence_summary": divergence_summary,
             "ma_alignment": alignment_raw,
+            "base_directions": base_directions,
+            "dbl_condition": dbl_condition,
         }
 
         status = DimensionStatus.DEGRADED if degraded else DimensionStatus.OK

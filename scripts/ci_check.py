@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 import time
@@ -22,7 +23,9 @@ def _run(name: str, cmd: list[str]) -> bool:
     print(f"\n===== {name} =====")
     print("$ " + " ".join(cmd))
     started = time.time()
-    proc = subprocess.run(cmd, cwd=str(ROOT))
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(ROOT) + os.pathsep + env.get("PYTHONPATH", "")
+    proc = subprocess.run(cmd, cwd=str(ROOT), env=env)
     elapsed = time.time() - started
     ok = proc.returncode == 0
     print(f"----- {name}: {'PASS' if ok else 'FAIL'}（{elapsed:.1f}s）")

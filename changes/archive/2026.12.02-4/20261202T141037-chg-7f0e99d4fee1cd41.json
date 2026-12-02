@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "id": "chg-7f0e99d4fee1cd41",
+  "ts": "2026-12-02T14:10:37",
+  "kind": "fix",
+  "scope": "technical",
+  "note": "JX no_cross：BARSLAST 无事件按0处理，修复数据起点即在多头区间被误判；宏桥/天山恢复JX多头",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "tas/engine/ma_alignment.py",
+      "status": "M",
+      "sha256": "e790a51d21b79c918c6a4820a03003a48567b45bd8e0d17a016006485ffcc0b6"
+    },
+    {
+      "path": "tests/test_ma_alignment.py",
+      "status": "M",
+      "sha256": "de9cfed38d5c8eccb0604aae2b9a3df6db907aa2eb6369eb9837740a8eb63555"
+    },
+    {
+      "path": "定义/三个技术条件口径.md",
+      "status": "M",
+      "sha256": "e336959f622a1c8bec7d2daaa2058fcb60695c1f271c89b3ce81cc06b9dad8cf"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 76,
+    "hash": "948cdd5f431990113cb42bd0ed39423b36dd820155501368219d54cca5ca45c2"
+  }
+}

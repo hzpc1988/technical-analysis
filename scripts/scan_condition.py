@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""条件扫描器 · 条件1：三组任一组「势上 + 段下 + 笔背离」。
+"""条件扫描器 · 条件1：三组任一组「势上 + 次势上 + 段下 + 新 DBL」。
 
-口径（第1/2/3组分别判断，任一组命中即入选）::
+口径（第1/2/3组分别判断，任一组命中即入选；基础六条件不变）::
 
-    第1组：势 64N 向上  AND 段 16N 向下 AND DBL_4N 当根成立
-    第2组：势 128N 向上 AND 段 32N 向下 AND DBL_8N 当根成立
-    第3组：势 256N 向上 AND 段 64N 向下 AND DBL_16N 当根成立
+    第1组：64N上+JX64、32N上+JX32、16N下；
+           4N向下：当根DBL_4N + 1N向下 + 当根DBL_1N；
+           4N向上：当前向上笔之前最近向下笔的最后一根K线DBL_4N + 1N向下。
+    第2组：8N/2N 同理，DBL_8N / DBL_2N。
+    第3组：16N/4N 同理，DBL_16N / DBL_4N。
 
 不做评分、不做收益预测；只输出「命中/未命中 + 证据」。
 
@@ -91,8 +93,18 @@ def evaluate_condition(readings: Dict[str, Any]) -> Dict[str, Any]:
     groups = readings.get("groups") if isinstance(readings.get("groups"), dict) else {}
     divergences = readings.get("divergences") if isinstance(readings.get("divergences"), dict) else {}
     div_levels = divergences.get("levels") if isinstance(divergences.get("levels"), dict) else {}
+    alignment = readings.get("ma_alignment") if isinstance(readings.get("ma_alignment"), dict) else {}
+    align_levels = alignment.get("levels") if isinstance(alignment.get("levels"), dict) else {}
+    base_dirs = readings.get("base_directions") if isinstance(readings.get("base_directions"), dict) else {}
+    dbl_condition = readings.get("dbl_condition") if isinstance(readings.get("dbl_condition"), dict) else {}
+    extra_specs = {"第1组": (64, 32), "第2组": (128, 64), "第3组": (256, 128)}
     details: Dict[str, Dict[str, Any]] = {}
     matched: List[str] = []
+
+    def jx_active(base: int) -> bool:
+        item = align_levels.get(f"JX_{base}N") if isinstance(align_levels.get(f"JX_{base}N"), dict) else {}
+        return bool(item.get("active"))
+
     for group, dbl_name in GROUP_LEVELS:
         item = groups.get(group) if isinstance(groups.get(group), dict) else {}
         levels = item.get("levels") if isinstance(item.get("levels"), dict) else {}
@@ -102,7 +114,32 @@ def evaluate_condition(readings: Dict[str, Any]) -> Dict[str, Any]:
         shi_up = int(shi.get("direction") or 0) == 1
         duan_down = int(duan.get("direction") or 0) == -1
         dbl_active = bool(dbl.get("active"))
-        hit = bool(shi_up and duan_down and dbl_active)
+        pre = dbl_condition.get(group) if isinstance(dbl_condition.get(group), dict) else {}
+        if pre:
+            dbl_hit = bool(pre.get("dbL_hit"))
+            big_base = int(pre.get("big_base") or 0)
+            small_base = int(pre.get("small_base") or 0)
+            big_dir = int(pre.get("big_dir") or 0)
+            small_dir = int(pre.get("small_dir") or 0)
+            big_dbl_now = bool(pre.get("big_dbl_now"))
+            small_dbl_now = bool(pre.get("small_dbl_now"))
+            turn_bar = pre.get("turn_bar")
+            turn_dbl = bool(pre.get("turn_dbl"))
+        else:
+            # 兼容只传 readings 的离线单测；生产完整维度会带 dbl_condition。
+            dbl_hit = dbl_active
+            big_base = small_base = 0
+            big_dir = small_dir = 0
+            big_dbl_now = bool(dbl_active)
+            small_dbl_now = False
+            turn_bar = None
+            turn_dbl = False
+        high, low = extra_specs[group]
+        jx_high = jx_active(high)
+        low_up = int(base_dirs.get(str(low)) or 0) == 1
+        jx_low = jx_active(low)
+        extra_hit = bool(jx_high and low_up and jx_low)
+        hit = bool(shi_up and duan_down and dbl_hit and extra_hit)
         details[group] = {
             "group_label": str(item.get("label") or group),
             "势方向": int(shi.get("direction") or 0),
@@ -111,7 +148,21 @@ def evaluate_condition(readings: Dict[str, Any]) -> Dict[str, Any]:
             "duan_down": duan_down,
             "dbL_level": dbl_name,
             "dbL_active": dbl_active,
+            "dbL_hit": dbl_hit,
+            "big_base": big_base,
+            "small_base": small_base,
+            "big_dir": big_dir,
+            "small_dir": small_dir,
+            "big_dbl_now": big_dbl_now,
+            "small_dbl_now": small_dbl_now,
+            "turn_bar": turn_bar,
+            "turn_dbl": turn_dbl,
             "dbL_status": str(dbl.get("status") or ""),
+            "jx_high": jx_high,
+            "low_base": low,
+            "low_up": low_up,
+            "jx_low": jx_low,
+            "extra_hit": extra_hit,
             "group_status": str(item.get("status") or ""),
             "invalid_levels": list(item.get("invalid_levels") or []),
             "hit": hit,
@@ -147,7 +198,7 @@ def _write_outputs(rows: Sequence[Dict[str, Any]], errors: Sequence[Dict[str, An
     hits = [row for row in rows if row["condition"]["any"]]
     payload = {
         "generated_at": datetime.now().isoformat(timespec="seconds"),
-        "condition": "三组任一组：势上 + 段下 + 笔背离",
+        "condition": "三组任一组：势上 + 次势上 + 段下 + 新DBL（向下笔：当根大/小DBL；向上笔：当前向上笔之前最近向下笔最后K线大DBL）",
         "group_mode": "any",
         "groups": [{"group": group, "dbl_level": dbl} for group, dbl in GROUP_LEVELS],
         "requested": len(rows) + len(errors),
@@ -174,7 +225,7 @@ def _write_outputs(rows: Sequence[Dict[str, Any]], errors: Sequence[Dict[str, An
 
     md_path = out_dir / "scan_condition.md"
     lines = [
-        "# 条件扫描 · 三组任一组：势上 + 段下 + 笔背离",
+        "# 条件扫描 · 三组任一组：势上 + 次势上 + 段下 + 新DBL",
         "",
         f"- 生成时间：{payload['generated_at']}",
         f"- 标的数：{payload['requested']}（成功 {payload['analyzed']}，失败 {len(errors)}）",
@@ -190,9 +241,9 @@ def _write_outputs(rows: Sequence[Dict[str, Any]], errors: Sequence[Dict[str, An
     lines.extend([
         "",
         "口径：",
-        "- 第1组：势 64N 上 + 段 16N 下 + DBL_4N 当根成立",
-        "- 第2组：势 128N 上 + 段 32N 下 + DBL_8N 当根成立",
-        "- 第3组：势 256N 上 + 段 64N 下 + DBL_16N 当根成立",
+        "- 第1组：64N上+JX64、32N上+JX32、16N下；4N向下看当根DBL_4N/DBL_1N，4N向上看当前向上笔之前最近向下笔最后K线DBL_4N",
+        "- 第2组：128N上+JX128、64N上+JX64、32N下；8N向下看当根DBL_8N/DBL_2N，8N向上看当前向上笔之前最近向下笔最后K线DBL_8N",
+        "- 第3组：256N上+JX256、128N上+JX128、64N下；16N向下看当根DBL_16N/DBL_4N，16N向上看当前向上笔之前最近向下笔最后K线DBL_16N",
         "- 三组任一组命中即入选；不评分、不预测收益、不构成投资建议。",
     ])
     md_path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
@@ -200,7 +251,7 @@ def _write_outputs(rows: Sequence[Dict[str, Any]], errors: Sequence[Dict[str, An
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="scan_condition", description="条件扫描：三组任一组 势上+段下+笔背离")
+    parser = argparse.ArgumentParser(prog="scan_condition", description="条件扫描：三组任一组 势上+次势上+段下+新DBL")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--symbols", nargs="+", help="直接给代码/名称，如 600519 601318")
     source.add_argument("--universe", help="股票池文件：TXT/CSV/JSON")

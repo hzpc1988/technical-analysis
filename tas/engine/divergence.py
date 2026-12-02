@@ -409,6 +409,7 @@ def analyze(
             "child_group": item["child_group"],
             "parent_group": item["parent_group"],
             "active": hit,
+            "active_recent": [bool(x) for x in item["active"][max(0, i - 15): i + 1]] if i >= 0 else [],
             "child_sum_dev": item_active_value,
             "prior_extreme": prior_value,
             "reference_dev_active": ref,

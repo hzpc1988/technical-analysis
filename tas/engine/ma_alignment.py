@@ -12,11 +12,11 @@
 
 **为什么不是照抄通达信解释器**：
 
-1. 用显式“多头区间状态机”替代 ``EVERY + BARSLAST`` 的未定义边界：
+1. 用“最后一次严格反向之后整窗为真”实现 ``EVERY + BARSLAST``：
    从未出现过反向、数据起点已在多头、相等根、NaN 根都有明确处理；
 2. 比较带可配置相对容差（默认 1e-12），避免均线浮点尾差把“相等”误判成多/空；
 3. 第三项在“中线最后一次严格位于慢线下方”的**精确那根**取慢线值，而不是依赖
-   ``BARSLAST`` 的近似语义；没有该事件时明确标 ``no_cross``，不猜；
+   ``BARSLAST`` 的近似语义；没有该事件时以首个慢线有效根为锚，避免把“数据起点”误当成确认信号；
 4. 档位可配置（默认 32/64/128/256N），可加任意 B；输出逐档状态、区间起点/年龄、
    慢线参考值、最近事件，不只是当根布尔值；
 5. 对称支持空头（镜像：价格取反后多头 == 原序列空头），并可用测试证明。
@@ -145,16 +145,26 @@ def episode_start(above: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
     return start, above & (start <= np.arange(size))
 
 
-def _continuous(above: np.ndarray, start: np.ndarray) -> np.ndarray:
-    """从各自区间起点到当根是否一直 above（由构造保证；NaN/相等会打断区间）。"""
-    size = above.size
-    out = np.zeros(size, dtype=bool)
-    for i in range(size):
-        if not above[i]:
-            continue
-        s = int(start[i])
-        out[i] = bool(np.all(above[s:i + 1]))
+def _last_not_true(above: np.ndarray) -> np.ndarray:
+    """每根之前（含当根）最后一次 not above 的位置；没有则为 -1。"""
+    out = np.full(above.size, -1, dtype=int)
+    last = -1
+    for i, hit in enumerate(above):
+        if not hit:
+            last = i
+        out[i] = last
     return out
+
+
+def _continuous_since(above: np.ndarray, last_opposite: np.ndarray, first_valid: int) -> np.ndarray:
+    """EVERY(above, BARSLAST(opposite)) 的整窗语义。
+
+    - 有严格反向事件：从该事件之后到当根，不能出现任何 not-above（含相等/NaN）；
+    - 无严格反向事件：按项目 C0 约定从首个有效根起，不能出现 not-above。
+    """
+    last_break = _last_not_true(above)
+    anchor = np.where(last_opposite >= 0, last_opposite, first_valid - 1)
+    return above & (last_break <= anchor)
 
 
 def _last_strict_below(rel_lt: np.ndarray) -> np.ndarray:
@@ -166,6 +176,14 @@ def _last_strict_below(rel_lt: np.ndarray) -> np.ndarray:
             last = i
         out[i] = last
     return out
+
+
+def _first_finite(*arrays: np.ndarray) -> int:
+    valid = np.ones(arrays[0].size, dtype=bool)
+    for arr in arrays:
+        valid &= np.isfinite(arr)
+    positions = np.flatnonzero(valid)
+    return int(positions[0]) if positions.size else int(arrays[0].size)
 
 
 # ---------------------------------------------------------------------------
@@ -180,14 +198,26 @@ def _level_series(close: np.ndarray, base: int, N: float, cfg: AlignmentConfig, 
         slow_ok = ge(s, s, cfg.rel_eps)  # 占位，稍后替换为参考比较
         first_start, _ = episode_start(fast_above_slow)
         second_start, _ = episode_start(mid_above_slow)
-        continuous_fast = _continuous(fast_above_slow, first_start)
-        continuous_mid = _continuous(mid_above_slow, second_start)
+        first_valid = _first_finite(f, m, s)
         last_below = _last_strict_below(mid_strict_below)
+        last_fast_below = _last_strict_below(lt(f, s, cfg.rel_eps))
+        # EVERY 的整窗语义：最后一次严格反向之后，任何相等/NaN 都打断。
+        continuous_fast = _continuous_since(fast_above_slow, last_fast_below, first_valid)
+        continuous_mid = _continuous_since(mid_above_slow, last_below, first_valid)
         slow_ref = np.full(close.size, np.nan)
         valid_ref = last_below >= 0
         slow_ref[valid_ref] = s[last_below[valid_ref]]
         slow_ok = np.zeros(close.size, dtype=bool)
         slow_ok[valid_ref] = ge(s[valid_ref], slow_ref[valid_ref], cfg.rel_eps)
+        # 无事件时按项目定义：以首个慢线有效根为锚，慢线不得低于该锚。
+        no_ref = ~valid_ref
+        if first_valid < close.size:
+            slow_ref[no_ref] = s[first_valid]
+            slow_ok[no_ref] = np.isfinite(s[no_ref]) & ge(
+                s[no_ref], np.full(int(no_ref.sum()), s[first_valid]), cfg.rel_eps
+            )
+        else:
+            slow_ok[no_ref] = False
         active = fast_above_slow & mid_above_slow & continuous_fast & continuous_mid & slow_ok
         return {
             "active": active,
@@ -207,14 +237,25 @@ def _level_series(close: np.ndarray, base: int, N: float, cfg: AlignmentConfig, 
     mid_strict_above = gt(m, s, cfg.rel_eps)
     first_start, _ = episode_start(fast_below_slow)
     second_start, _ = episode_start(mid_below_slow)
-    continuous_fast = _continuous(fast_below_slow, first_start)
-    continuous_mid = _continuous(mid_below_slow, second_start)
+    first_valid = _first_finite(f, m, s)
     last_above = _last_strict_below(mid_strict_above)
+    last_fast_above = _last_strict_below(gt(f, s, cfg.rel_eps))
+    continuous_fast = _continuous_since(fast_below_slow, last_fast_above, first_valid)
+    continuous_mid = _continuous_since(mid_below_slow, last_above, first_valid)
     slow_ref = np.full(close.size, np.nan)
     valid_ref = last_above >= 0
     slow_ref[valid_ref] = s[last_above[valid_ref]]
     slow_ok = np.zeros(close.size, dtype=bool)
     slow_ok[valid_ref] = le(s[valid_ref], slow_ref[valid_ref], cfg.rel_eps)
+    # 空头镜像：无事件时以首个慢线有效根为锚，慢线不得高于该锚。
+    no_ref = ~valid_ref
+    if first_valid < close.size:
+        slow_ref[no_ref] = s[first_valid]
+        slow_ok[no_ref] = np.isfinite(s[no_ref]) & le(
+            s[no_ref], np.full(int(no_ref.sum()), s[first_valid]), cfg.rel_eps
+        )
+    else:
+        slow_ok[no_ref] = False
     active = fast_below_slow & mid_below_slow & continuous_fast & continuous_mid & slow_ok
     return {
         "active": active,
@@ -273,7 +314,8 @@ def analyze(
     for name, item in all_series.items():
         base = int(item["base"])
         direction_name = item["direction"]
-        hit = bool(item["active"][i])
+        insufficient = close.size < warmup.get(str(base), 4 * base) + 2
+        hit = bool(item["active"][i]) and not insufficient
         events: List[Dict[str, Any]] = []
         if cfg.max_events > 0 and hit:
             positions = np.flatnonzero(item["active"])
@@ -286,12 +328,13 @@ def analyze(
                         "episode_start_mid": int(item["episode_start_mid"][pos]),
                     }
                 )
-        status = "ok"
-        if close.size < warmup.get(str(base), 4 * base) + 2:
+        if insufficient:
             status = "insufficient"
-        elif not hit and item["mid_last_below"][i] < 0:
+        elif hit:
+            status = "ok"
+        elif item["mid_last_below"][i] < 0:
             status = "no_cross"
-        elif not hit:
+        else:
             status = "no_signal"
         levels[name] = {
             "base": base,
@@ -327,8 +370,8 @@ def analyze(
         },
         "assumptions": [
             "MA1=MA(C,B)，MA2=MA(C,2B)，MA4=MA(C,4B)（与基础定义同一均线口径）",
-            "EVERY(MA1>MA4, BARSLAST(MA1<MA4)) 用显式“持续上方区间”实现；相等/缺失值视为打断区间",
-            "第三项在“中线最后一次严格位于慢线下方”的那根取慢线参考值；从未出现该事件 → no_cross，不猜",
+            "EVERY(MA1>MA4, BARSLAST(MA1<MA4)) 用整窗状态实现；最后一次严格反向后，相等/缺失值都会打断持续条件",
+            "第三项在“中线最后一次严格位于慢线下方”的那根取慢线参考值；从未出现该事件时以首个慢线有效根为锚，不误杀数据起点即在多头区间的标的",
             "比较带相对容差 rel_eps（默认 1e-12），可配置",
             "空头为价格镜像扩展；多头为甲方公式原义",
         ],

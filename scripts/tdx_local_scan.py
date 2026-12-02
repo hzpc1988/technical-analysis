@@ -75,7 +75,7 @@ def build_events(gbbq_path: Path) -> Dict[str, List[Dict[str, Any]]]:
     return by_code
 
 
-def scan(tdx_root: Path, *, limit: int = 0, offset: int = 0, symbols_file: Optional[Path] = None) -> Dict[str, Any]:
+def scan(tdx_root: Path, *, limit: int = 0, offset: int = 0, symbols_file: Optional[Path] = None, as_of: str = "") -> Dict[str, Any]:
     import tdxdata
 
     events = build_events(tdx_root / "T0002" / "hq_cache" / "gbbq")
@@ -109,13 +109,20 @@ def scan(tdx_root: Path, *, limit: int = 0, offset: int = 0, symbols_file: Optio
     started = time.time()
     for index, (symbol, path) in enumerate(paths, 1):
         bars = parse_day(path)
+        if as_of:
+            bars = [bar for bar in bars if str(bar["datetime"]) <= as_of]
         if len(bars) < 300:
             continue
         code = symbol[2:]
+        code_events = events.get(code, [])
+        if as_of:
+            code_events = [e for e in code_events if str(e.get("date") or "") <= as_of]
         adjusted = tdxdata.adjust_bars(
-            bars, events.get(code, []), mode="qfq",
+            bars, code_events, mode="qfq",
             price_keys=("open", "high", "low", "close"), ndigits=4,
         )
+        if as_of:
+            adjusted = [bar for bar in adjusted if str(bar["datetime"]) <= as_of]
         closes = np.asarray([bar["close"] for bar in adjusted], dtype=float)
         condition = evaluate_close(closes)
         rows.append({
@@ -132,7 +139,8 @@ def scan(tdx_root: Path, *, limit: int = 0, offset: int = 0, symbols_file: Optio
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "source": "tdx-local",
         "tdx_root": str(tdx_root),
-        "condition": "三组任一组：势上 + 段下 + 笔背离",
+        "condition": "三组任一组：势上+次势上+段下+新DBL（向下笔当根大/小DBL；向上笔当前向上笔之前最近向下笔最后K线大DBL）",
+        "as_of": as_of,
         "requested": len(paths),
         "analyzed": len(rows),
         "hit_count": len(hits),
@@ -163,7 +171,7 @@ def write_outputs(result: Dict[str, Any], out_dir: Path) -> Dict[str, str]:
     ]
     for row in result["hits"]:
         lines.append(f"| {row['symbol']} | {'、'.join(row['condition']['matched_groups'])} | {row['data_last_date']} |")
-    lines += ["", "口径：三组任一（势上 + 段下 + 笔背离）；本地前复权；不评分、不构成投资建议。"]
+    lines += ["", "口径：三组任一（势上+次势上+段下+新DBL）；本地前复权；不评分、不构成投资建议。"]
     md_path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
     return {"json": str(json_path), "csv": str(csv_path), "md": str(md_path)}
 
@@ -175,6 +183,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--offset", type=int, default=0, help="从第 N 只开始（分片并行用）")
     parser.add_argument("--symbols-file", default="", help="只扫描文件中的代码（每行一个）")
+    parser.add_argument("--as-of", default="", help="截止交易日 YYYYMMDD（含）；默认最新")
     args = parser.parse_args(argv)
     root = Path(args.tdx_root)
     if not (root / "vipdoc").is_dir():
@@ -182,7 +191,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 2
     try:
         result = scan(root, limit=args.limit, offset=args.offset,
-                      symbols_file=Path(args.symbols_file) if args.symbols_file else None)
+                      symbols_file=Path(args.symbols_file) if args.symbols_file else None,
+                      as_of=args.as_of)
     except ImportError as exc:
         print("[错误] 缺少 tdxdata；请安装 tdxdata", file=sys.stderr)
         return 1

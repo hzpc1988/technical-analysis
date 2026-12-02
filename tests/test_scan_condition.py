@@ -20,7 +20,20 @@ def _readings(groups: dict, dbl: dict) -> dict:
     return {
         "groups": groups,
         "divergences": {
-            "levels": {name: {"active": bool(active), "status": "ok"} for name, active in dbl.items()}
+            "levels": {
+                **{name: {"active": bool(active), "active_recent": [bool(active)], "status": "ok"} for name, active in dbl.items()},
+                "DBL_1N": {"active": True, "active_recent": [True], "status": "ok"},
+                "DBL_2N": {"active": True, "active_recent": [True], "status": "ok"},
+                "DBL_4N": {"active": True, "active_recent": [True], "status": "ok"},
+            }
+        },
+        # 新增且条件：JX + 低档方向；测试夹具默认全部成立
+        "base_directions": {"1": -1, "2": -1, "4": -1, "8": -1, "16": -1, "32": 1, "64": 1, "128": 1},
+        "ma_alignment": {
+            "levels": {
+                f"JX_{base}N": {"active": True}
+                for base in (32, 64, 128, 256)
+            }
         },
     }
 
