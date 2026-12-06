@@ -40,6 +40,7 @@ def main(argv: list[str] | None = None) -> int:
     results["pytest"] = _run("pytest", [sys.executable, "-m", "pytest", "tests", "-q"])
     results["file_index"] = _run("文件索引", [sys.executable, "scripts/build_file_index.py", "--check"])
     results["integrity"] = _run("完整性闸门", [sys.executable, "scripts/check_integrity.py"])
+    results["docs"] = _run("文档结构", [sys.executable, "scripts/check_docs.py"])
     if not args.quick:
         results["selftest"] = _run("离线自检", [sys.executable, "-m", "tas", "selftest"])
     print("\n===== 汇总 =====")

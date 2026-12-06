@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "chg-200b0d832c28a3d2",
+  "ts": "2026-12-04T17:06:51",
+  "kind": "feat",
+  "scope": "technical",
+  "note": "新增势上段上向下笔三组：情形1锚级别首次大笔向下+DBL，情形2前次大笔向下首次+小级别第一次向下；原三组保留",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "a064258ed476d19b61f4104b96bd3d75cd52664ccb253549f335cc1281737c3a"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "300be72a1539cd37d6397c64c1baff97e4536b15560ad43581e9ad1a9e5ebd47"
+    },
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "167a2b7a319f615015f95c3f64341c88860ddbc782ebba0e6f83db9032c67e5e"
+    },
+    {
+      "path": "scripts/build_current_records.py",
+      "status": "M",
+      "sha256": "21763051479804cc9788687f200c2f412db95c67d9fb5b2f4ea2613954da7028"
+    },
+    {
+      "path": "scripts/build_selection_cards.py",
+      "status": "M",
+      "sha256": "a323146f55f662dc4e8d29a32d2f11f74129b7f78457fe47cca47f73b361b684"
+    },
+    {
+      "path": "scripts/scan_condition.py",
+      "status": "M",
+      "sha256": "25357e304f9c59ea75c2638cf27fd09b6c5c811e4aa7fc4674a36001d4e4cca4"
+    },
+    {
+      "path": "tas/dimensions/technical.py",
+      "status": "M",
+      "sha256": "6c50aa5104b641b797d4344324ec5a677287c75c0b044a2f78d0c1c4d218847a"
+    },
+    {
+      "path": "tas/engine/condition.py",
+      "status": "M",
+      "sha256": "fe514031930b048725c9f58c17bb02c0b4559648bc7e685ec82392bd1be8e47a"
+    },
+    {
+      "path": "tests/test_selection_display.py",
+      "status": "M",
+      "sha256": "f41ff52517f2b8f3f6b755fbf00f48406afdcd32f4378ad38a3477ff8c4a05a3"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "01e9123241a96f1d45f850d3b81594d6025b4f57d27b7db91dbca96c7e4db625"
+    },
+    {
+      "path": "定义/三个技术条件口径.md",
+      "status": "M",
+      "sha256": "29999b7b5ae2cd04d3aef723db97ff5ff4ce10a10b36f6004f20204e55c9d0b9"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 134,
+    "hash": "70175c756df78de9b4e9f6bdc757399050dfe735b4cc32226f4cc7338dfc50bc"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "chg-9cf54a2749b344c3",
+  "ts": "2026-12-04T17:34:35",
+  "kind": "fix",
+  "scope": "report",
+  "note": "新组卡片文案精确化：明确当前仍处于第一次16N/8N/4N向下过程中；情形2明确前次向下为首次",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/build_current_records.py",
+      "status": "M",
+      "sha256": "d917487ff9ab760abcd79fe133157d1865467ee013f7adee4cb2e0a1eef659b0"
+    },
+    {
+      "path": "tests/test_selection_display.py",
+      "status": "M",
+      "sha256": "faca5ce55c5131fdf4853fb209a4794213bcc3be5d4defd9cb986b27aa066899"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 138,
+    "hash": "9ae329e49afba6c17b6baef42f994570f9f08a99e98eebd2f6c97557ce366f35"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "chg-43d60b127107bb7c",
+  "ts": "2026-12-02T23:00:04",
+  "kind": "feat",
+  "scope": "realtime",
+  "note": "默认选股切换为最新行情 realtime_scan；收盘后/回测显式使用 tdx_local_scan；文档同步",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "8ad3534ba665e2f6d3274a6fdd3a7c5c2ee68b92f3ababc3a281fde014418ec5"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "03a75d4e7c091823eb8d3771375552a3cbe5c74c81e811d8c5601071fbd426cf"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 90,
+    "hash": "e86c781671587b02c291868cb468b551c0f2fa5581836ef3b43579c61719e288"
+  }
+}

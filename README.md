@@ -9,15 +9,50 @@
 
 ### 技术条件（三组任一命中）
 
-原来六个基础条件不变，只改 DBL 条件：
+势上段下三组基础条件 + DBL；另新增“势上段下基础限制”；
 
 | 组 | 基础条件 | 4N/8N/16N 向下 | 4N/8N/16N 向上 |
 |---|---|---|---|
-| 第1组 | 64N上+JX64、32N上+JX32、16N下 | 当根 DBL_4N + 1N向下 + 当根 DBL_1N | 当前向上笔之前最近向下笔最后一根K线的 DBL_4N + 1N向下 |
-| 第2组 | 128N上+JX128、64N上+JX64、32N下 | 当根 DBL_8N + 2N向下 + 当根 DBL_2N | 当前向上笔之前最近向下笔最后一根K线的 DBL_8N + 2N向下 |
-| 第3组 | 256N上+JX256、128N上+JX128、64N下 | 当根 DBL_16N + 4N向下 + 当根 DBL_4N | 当前向上笔之前最近向下笔最后一根K线的 DBL_16N + 4N向下 |
+| 第1组 | 64N上+JX64、32N上+JX32、16N下 | 当根 DBL_4N + 1N向下 + 当根 DBL_1N | 当前向上笔之前最近向下笔最后一根K线的 DBL_4N + 1N向下（且当前仍处在4N向上以来的第一次1N向下过程中） |
+| 第2组 | 128N上+JX128、64N上+JX64、32N下 | 当根 DBL_8N + 2N向下 + 当根 DBL_2N | 当前向上笔之前最近向下笔最后一根K线的 DBL_8N + 2N向下（且当前仍处在8N向上以来的第一次2N向下过程中） |
+| 第3组 | 256N上+JX256、128N上+JX128、64N下 | 当根 DBL_16N + 4N向下 + 当根 DBL_4N | 当前向上笔之前最近向下笔最后一根K线的 DBL_16N + 4N向下（且当前仍处在16N向上以来的第一次4N向下过程中） |
 
 三组始终都算；任一组命中即可。
+
+**势上段下 基础限制：**
+
+- 当前16N↓（第2组32N↓、第3组64N↓）是锚级别向上以来第一段向下：直接通过；
+- 不是第一段：
+  - A：本次向下之前最近一段向上的段末 `SUM_DEV` > 再前一段向上的段末 `SUM_DEV`；
+  - B：本次向下起点到当前的最低 `low` > 前一次向下完整过程的最低 `low`；
+  - A、B 必须同时成立，严格大于，相等不通过。
+- `SUM_DEV` 取段末终值；参考段缺失、`SUM_DEV` 或 `low` 不可用 → 数据不足，选股不通过并标注原因。
+
+
+### 新增技术条件：势上段上向下笔
+
+| 新组 | 基础条件 | 情形1（笔向下） | 情形2（笔向上） |
+|---|---|---|---|
+| 势上段上第1组 | 64N↑+JX64、32N↑+JX32、16N↑ | 4N↓ + 16N向上以来第一次4N向下过程中 + DBL_1N | 前一个4N向下是16N向上以来第一次4N向下 + 1N↓ + 4N向上以来第一次1N向下过程中 |
+| 势上段上第2组 | 128N↑+JX128、64N↑+JX64、32N↑ | 8N↓ + 32N向上以来第一次8N向下过程中 + DBL_2N | 前一个8N向下是32N向上以来第一次8N向下 + 2N↓ + 8N向上以来第一次2N向下过程中 |
+| 势上段上第3组 | 256N↑+JX256、128N↑+JX128、64N↑ | 16N↓ + 64N向上以来第一次16N向下过程中 + DBL_4N | 前一个16N向下是64N向上以来第一次16N向下 + 4N↓ + 16N向上以来第一次4N向下过程中 |
+
+情形1 的 DBL 已包含小级别方向；情形2 不需要 DBL。
+
+`CWTJ AND（势上段下三组 OR 势上段上三组）`。
+
+**势上段上 基础限制：**
+
+- 当前16N/32N/64N↑是锚级别向上以来第1段或第2段：直接通过；
+- 第3段及以后：
+  - A：当前向上之前最近一段同级别向上的段末 `SUM_DEV` > 再前一段同级别向上的段末 `SUM_DEV`；
+  - B：当前向上之前最近一段同级别向下的完整过程最低 `low` > 再前一段同级别向下的完整过程最低 `low`；
+  - 两段同级别向上、两段同级别向下都在锚级别向上之后；
+  - 严格大于，相等不通过。
+- 第2组用 32N↑/32N↓、锚128N；第3组用 64N↑/64N↓、锚256N。
+- 参考段、`SUM_DEV`、`low` 不可用 → 数据不足，选股不通过并标注原因。
+
+
 
 ### 财务条件（可选约束）
 
@@ -80,13 +115,20 @@ python scripts/tdx_financial_screen_all.py \
   --cache reports/tdx_financial_cache \
   --out-dir reports/fin_screen_all
 
-# 2) 只对候选算技术
+# 2) 默认：最新行情算技术（推荐）
+python scripts/realtime_scan.py \
+  --tdx-root D:\app\new_tdx64 \
+  --symbols-file reports/fin_screen_all/candidates.txt \
+  --out-dir reports/realtime
+
+# 3) 收盘后/回测：必须显式指定截止日
 python scripts/tdx_local_scan.py \
   --tdx-root D:\app\new_tdx64 \
   --symbols-file reports/fin_screen_all/candidates.txt \
+  --as-of 20261201 \
   --out-dir reports/tdx_financial_first
 
-# 3) 通达信 vs 东财，差异走巨潮（可选）
+# 4) 通达信 vs 东财，差异走巨潮（可选）
 python scripts/validate_financial_sources.py \
   --financial-json reports/tdx_financial_first/scan_condition.json \
   --out-dir reports/fin_validation
@@ -168,3 +210,13 @@ scripts/validate_financial_sources.py  双查 + 巨潮
 tests/              离线测试
 reports/            运行输出
 ```
+
+长历史补齐（只补数据不足股票）：
+
+```bash
+python scripts/prefetch_long_history.py --from-scan
+```
+
+补完后重跑选股；实时循环只读 `reports/long_history/` 缓存，不在主循环联网拉长历史。
+
+若数据开始时 64N/128N/256N 已经向上、没有看到“由下转上”的前一根，则以首个有效向上根作为本轮向上起点，不判“锚点缺失”；这解决上市即首段向上的股票。

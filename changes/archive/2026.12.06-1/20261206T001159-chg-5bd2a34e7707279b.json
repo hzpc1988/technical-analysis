@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "chg-5bd2a34e7707279b",
+  "ts": "2026-12-06T00:11:59",
+  "kind": "fix",
+  "scope": "report",
+  "note": "新增新组数据不足上报；修复文档起点措辞；补新限制回归",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "M",
+      "sha256": "bda44623d8058e6a920e5160875277090203aa8092e801ec3d8c2ed9fa6c6b2b"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 148,
+    "hash": "09c404715b2cb9167ab4dd54eb803196a3e449d102123a18af84773c0b5243c4"
+  }
+}

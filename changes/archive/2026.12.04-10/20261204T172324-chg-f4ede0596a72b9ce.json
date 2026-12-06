@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "id": "chg-f4ede0596a72b9ce",
+  "ts": "2026-12-04T17:23:24",
+  "kind": "feat",
+  "scope": "report",
+  "note": "选股筛选/组签改为势↑段↓/势↑段↑短签；悬浮显示完整条件名；不加底部图例",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "scripts/build_current_records.py",
+      "status": "M",
+      "sha256": "97c18e0d66c8f888d27dae232815d6750c63a5f598072b221fe93e02a4b5381b"
+    },
+    {
+      "path": "scripts/build_selection_cards.py",
+      "status": "M",
+      "sha256": "f0b76ccaed72ed4802b23066c776f813947a6bd4f4ee610ec5552a02a7085b36"
+    },
+    {
+      "path": "tests/test_selection_display.py",
+      "status": "M",
+      "sha256": "706a1e7a53a3bd4b44008dd5520eb47ce29bd28d3f31a0344c41bc60a2da8d7d"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 136,
+    "hash": "d54a42a2b94b57a011921909fa2df256ca62ac815fd8341b318f6cdd1dd6d40b"
+  }
+}

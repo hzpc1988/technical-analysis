@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "chg-2bdd00754f6ce7a0",
+  "ts": "2026-12-05T22:41:52",
+  "kind": "fix",
+  "scope": "data",
+  "note": "合成行情bdate_range周末长度修复；数据不足上报/锚严格/A/B级别/low修正",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "tas/data/providers.py",
+      "status": "M",
+      "sha256": "fd64045f1c21c8db986f8800b0e38965022e7877c17a18d84b911af7eaaca1dd"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 144,
+    "hash": "a551123cfa368a1b6bb1e14c6fbe3ffa300da03917164cb4a018ba7aff9aeb22"
+  }
+}

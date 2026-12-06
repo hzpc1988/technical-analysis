@@ -35,6 +35,11 @@ def _readings(groups: dict, dbl: dict) -> dict:
                 for base in (32, 64, 128, 256)
             }
         },
+        "dbl_condition": {
+            "第1组": {"dbL_hit": bool(dbl.get("DBL_4N")), "restriction_ok": True, "restriction_reason": ""},
+            "第2组": {"dbL_hit": bool(dbl.get("DBL_8N")), "restriction_ok": True, "restriction_reason": ""},
+            "第3组": {"dbL_hit": bool(dbl.get("DBL_16N")), "restriction_ok": True, "restriction_reason": ""},
+        },
     }
 
 
@@ -71,7 +76,7 @@ def test_no_hit():
 def test_missing_groups_fail_soft():
     result = evaluate_condition({"groups": {}, "divergences": {}})
     assert result["any"] is False
-    assert set(result["groups"]) == {"第1组", "第2组", "第3组"}
+    assert set(result["groups"]) == {"第1组", "第2组", "第3组", "新第1组", "新第2组", "新第3组"}
     assert all(item["hit"] is False for item in result["groups"].values())
 
 

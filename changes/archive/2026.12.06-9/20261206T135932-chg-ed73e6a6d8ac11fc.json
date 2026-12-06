@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "chg-ed73e6a6d8ac11fc",
+  "ts": "2026-12-06T13:59:32",
+  "kind": "fix",
+  "scope": "display",
+  "note": "低值仅校验有限性；统一势上段下/势上段上术语",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "7885867933e7c2ccb231ac33e5cecc89b980495505c786ddd8c50b42588cb001"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "85c8e1d1e562785509e9ab3e291ed4f53b71733fe2f8ded62eed36bd20b8b41b"
+    },
+    {
+      "path": "scripts/build_current_records.py",
+      "status": "M",
+      "sha256": "227043592d3e8d951cc56d763193722f6b5da7cffc0d1617e3b52143e4df9322"
+    },
+    {
+      "path": "scripts/build_selection_cards.py",
+      "status": "M",
+      "sha256": "74130d2c43cec7e110ccc8270e854cd622d9d20e244219c48a4448282b5cf7ec"
+    },
+    {
+      "path": "tas/engine/condition.py",
+      "status": "M",
+      "sha256": "cf4011af9a5551b6f785c3777fdcfefa1d0eb5a0a4330978e5dd4ccfff055503"
+    },
+    {
+      "path": "tests/test_selection_display.py",
+      "status": "M",
+      "sha256": "da5f1a559b796d5906da3dca1270c4b06bbbf3612fde07cad0ea0e125511cb85"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "8d8559f0b6f96bfd35f0f6b583d67881c9ef311faf1c76c178fcc8b3a533b815"
+    },
+    {
+      "path": "定义/三个技术条件口径.md",
+      "status": "M",
+      "sha256": "2b6497fa3540a590b65ebccfe4ff29e5d1b4b87d27c41041cf7ec4b9494f99c3"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 164,
+    "hash": "f44031a2f1a5be7e12e32c0fceb4bd477a4f6bb437e9c5cde4292c251e491dfb"
+  }
+}

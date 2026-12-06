@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "chg-540904936cb676e2",
+  "ts": "2026-12-04T15:02:09",
+  "kind": "feat",
+  "scope": "report",
+  "note": "选股卡片按实际分支显示：4N/8N/16N 向下或向上，①表示第一次向下过程；组签统一第1/2/3组",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "scripts/build_current_records.py",
+      "status": "M",
+      "sha256": "943b3c9a8c58b90a682cf8b87d6e5cf2532b2f351336e43b00c1109937ead3ec"
+    },
+    {
+      "path": "scripts/build_selection_cards.py",
+      "status": "M",
+      "sha256": "fbfb1ede1853cdd4a9a9f97d52de37a199faa6add177524c2fd5f5793c3380a1"
+    },
+    {
+      "path": "tests/test_selection_display.py",
+      "status": "A",
+      "sha256": "47bb20d842ce3958101d9767c36f756ff0458ca5c6950a965f134a4ae0e8847b"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "7abe8d0db4cad492981cc365ae02c7c21775b9de7add275955705ce74c7aef13"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 130,
+    "hash": "c19173f154fd434974144e2dba67e1f99ba0b0ad3139f522f395719d9ae7c0d8"
+  }
+}

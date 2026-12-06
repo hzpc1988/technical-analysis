@@ -162,7 +162,7 @@ def financial_flags(periods: Dict[str, Any], code: str) -> Dict[str, Any]:
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog="tdx_financial_condition", description="财务条件 AND 技术条件")
-    parser.add_argument("--tech-json", default="reports/scan_all_a_tdx_now/scan_condition.json")
+    parser.add_argument("--tech-json", default="reports/realtime/realtime_scan.json")
     parser.add_argument("--cache", default="reports/tdx_financial_cache")
     parser.add_argument("--out-dir", default="reports/scan_all_a_tdx_financial")
     args = parser.parse_args(argv)

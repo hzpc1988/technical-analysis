@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "chg-14f78005c6506d83",
+  "ts": "2026-12-02T22:55:30",
+  "kind": "feat",
+  "scope": "realtime",
+  "note": "新增盘中实时技术扫描：腾讯报价 + 本地前复权日线，345/345 报价，支持 --interval 循环",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "40eea3242f9321c182146d37ebc636c52c43719748cea6cc6eb07a78ad1618eb"
+    },
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "A",
+      "sha256": "d3762e4032427103ef3fcd6fcde55119de0938091acf439c8b5037c5148e4a7a"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 86,
+    "hash": "0d1a551aeaac6f3a5b36aa7d8e16e15f0e600f2d286f9723ffacc2cece96e4e3"
+  }
+}

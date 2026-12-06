@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "chg-9f1d72882d0fd7df",
+  "ts": "2026-12-03T09:41:02",
+  "kind": "feat",
+  "scope": "docs",
+  "note": "新增文档质量闸门/测试：当前正文禁旧称谓，核心文档限长；CI接入",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": ".ta-skill.json",
+      "status": "M",
+      "sha256": "a0d967acb6fef445609ebb5941b8de3c7c380a2099a54b55624e91f91dc71bc0"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "status": "M",
+      "sha256": "abcaaeae284a83164d6ecfd625c4ea07b7609f10efe96ab658c28338c7028c23"
+    },
+    {
+      "path": "scripts/check_docs.py",
+      "status": "A",
+      "sha256": "a3754eace9a2504b7becc9959aa9ce1e539f07de8ede2c5574eae4b14df31cf5"
+    },
+    {
+      "path": "scripts/ci_check.py",
+      "status": "M",
+      "sha256": "b355417b4bf77e92c1084206a5d7a1a1b3e8ec36a044291a49bbfca0afefd5c4"
+    },
+    {
+      "path": "tas/engine/resample.py",
+      "status": "M",
+      "sha256": "fc7df07170057591390fb422f73d40b2442a4b7bf2b521c292ea59e74a03d450"
+    },
+    {
+      "path": "tests/test_docs_quality.py",
+      "status": "A",
+      "sha256": "e4d12eec5dbd9be45c13230cfbe0bceb262e532b7c9707bd62258fc1ff1829b1"
+    },
+    {
+      "path": "定义/分型笔段势-均线组-方向-力度.md",
+      "status": "M",
+      "sha256": "aca61140f709926b0b85dbfab16ecd319207f670173d8a1af7dc4d6047ed2544"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "0e6dcf4e66d352754e02ce3d633c8664ab3658376e6d0ba140afaa6af509ed62"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 104,
+    "hash": "346be549eedfaa724ec5ab41e80598be8303902643f7a83d62f3cf450749b42a"
+  }
+}

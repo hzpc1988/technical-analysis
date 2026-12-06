@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "chg-2314181ea159ffa9",
+  "ts": "2026-12-04T09:22:30",
+  "kind": "docs",
+  "scope": "technical",
+  "note": "统一为第一次1N/2N/4N向下过程表述",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "5a4a81af61ccc0ed288c2ac7fea4fa644c3ad367c9d80de378bd8071d9b5f2e7"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "120c600e8bdb9d67f2be947ac8d8528511ecc5254f8c8e3b2f20bbcd9e59ba0f"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "cb80dd8e7f96da3ef3de7580b38c123d3d951b5a97bf95f2548b1f4d6e406159"
+    },
+    {
+      "path": "定义/三个技术条件口径.md",
+      "status": "M",
+      "sha256": "a0ffdfc6ef774b8b99aad2df608d26143285107e484b5ddd2b7a258756291d8f"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 122,
+    "hash": "6d9cff82380a324ea88868b6a8c93399b611170d266ad91f3fed9d7a5eb84be7"
+  }
+}

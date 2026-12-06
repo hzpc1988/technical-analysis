@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "chg-abd1d8ee8ef9b8a9",
+  "ts": "2026-12-02T22:48:22",
+  "kind": "fix",
+  "scope": "output",
+  "note": "卡片文件名/标题日期改为读取扫描 as_of；最新交易日 2026-12-02 重跑",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/build_selection_cards.py",
+      "status": "M",
+      "sha256": "74faa9771b5a278d72b5483b1fed3f756fb28e4e669ef431765cde3bca05d071"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 84,
+    "hash": "d4ddee3d2997d821e9d569b55e60c921e7f0942c6836ec6c24f79310c0526cdd"
+  }
+}

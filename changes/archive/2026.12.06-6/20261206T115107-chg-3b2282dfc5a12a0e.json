@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "chg-3b2282dfc5a12a0e",
+  "ts": "2026-12-06T11:51:07",
+  "kind": "fix",
+  "scope": "tests",
+  "note": "规则边界原因码测试同步；数据/规则分栏",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "tests/test_old_restriction.py",
+      "status": "M",
+      "sha256": "622cd2884864f393bd2636399190690fa277d2cf1b53e7859ebee99a64fd7507"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 158,
+    "hash": "67ac3ef8ebca37cb3d59f1402575a2844018c02982907f43799cd8cca3b2c7b7"
+  }
+}

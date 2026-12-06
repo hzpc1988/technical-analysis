@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "id": "chg-28b8f252f9cd9519",
+  "ts": "2026-12-03T09:21:20",
+  "kind": "docs",
+  "scope": "wording",
+  "note": "移除甲方称谓；通达信/公式统一标为参考；默认实时/显式回测命令收口",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "status": "M",
+      "sha256": "de72a078e24794113dd2c7d4b4acd759726d622d0ffde5295a0bb9da5ec26f5a"
+    },
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "ef3924526711588161172c9783668bc9e940cf6cdafa0172ade641169f70f92e"
+    },
+    {
+      "path": "tas/__init__.py",
+      "status": "M",
+      "sha256": "b1d13c2a91c112c781e1f6b12e262e2e432afebcea3c5e095f947608bb4e9f52"
+    },
+    {
+      "path": "tas/cli.py",
+      "status": "M",
+      "sha256": "02f0472806ca23df3ed876afb8b2c0470b50bf7a80bebd78ba11c557102a31bc"
+    },
+    {
+      "path": "tas/contracts/results.py",
+      "status": "M",
+      "sha256": "41b458f70b400de3b4335e2ef9f64f07c1288908d0a422eef752d3727e98e962"
+    },
+    {
+      "path": "tas/dimensions/base.py",
+      "status": "M",
+      "sha256": "01a3243900d8e835d7137d82351f099cd0b77038f54e3199934f2424c7c79136"
+    },
+    {
+      "path": "tas/dimensions/fundamental.py",
+      "status": "M",
+      "sha256": "f4b80a08ba825f5d2408373b6edf69e297d5b6a71b030ea11ee16c449b6ebde9"
+    },
+    {
+      "path": "tas/dimensions/technical.py",
+      "status": "M",
+      "sha256": "3fb2bd901b3a48604f199f6bb2fe6b99c974fc102305c33ad480e9a58bfecfb4"
+    },
+    {
+      "path": "tas/engine/divergence.py",
+      "status": "M",
+      "sha256": "bc508796b8728c3f128c331c385271356ba0885139d7be5d21ea2457d94cf068"
+    },
+    {
+      "path": "tas/engine/divergence_confluence.py",
+      "status": "M",
+      "sha256": "865f6e9579671e23485a0d90cc11d2a1a600ea20d3d0eb34d1c7ae67d745a55a"
+    },
+    {
+      "path": "tas/engine/ma_alignment.py",
+      "status": "M",
+      "sha256": "4927c6923dc72dfefde49d0a08e4c02e0434d5b15e7a4993d78f25ab8d316ce6"
+    },
+    {
+      "path": "tas/report/sections.py",
+      "status": "M",
+      "sha256": "ca46bfa246296603e91a4287aa680dbcd187161c892f85e91239f681168be79c"
+    },
+    {
+      "path": "tas/report/text.py",
+      "status": "M",
+      "sha256": "33e97e615651fa3abf4ddd5596f0ffc80381ce1ae2fa96eb1c81ed0b557898b6"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "59a0eb5c445b19052298e85417dedb4f4c5531dfef0c280db64e13bacc70667f"
+    },
+    {
+      "path": "定义/三个技术条件口径.md",
+      "status": "M",
+      "sha256": "02532367aa052c35513fc83b1a51573c7fd040d0c4c9bd55df93b5a0827275e8"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "9be105e0b3067d914fe70fae9d73024023fa8ec7e1c820fb220366db229b678e"
+    },
+    {
+      "path": "架构论证方案.md",
+      "status": "M",
+      "sha256": "d4d3eb09f9525751c7b39563de38f1dfd677701e21ed16fab7477ff551340107"
+    },
+    {
+      "path": "论证过程记录.md",
+      "status": "M",
+      "sha256": "7de03a9498452ac583108949b97dc9fb337fde22e087b1033e4ff642b2736aff"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 94,
+    "hash": "54a0c1665842b46888f7d1feb1379028b02299ac1215fa4e3fbd005c7b1d3d96"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "chg-902b17912635c248",
+  "ts": "2026-12-03T16:15:31",
+  "kind": "feat",
+  "scope": "skill",
+  "note": "选股触发词路由：选股/选股票/筛选股票/挑选股票/条件选股/财务选股/技术选股/财务与技术选股；realtime 自动生成 HTML",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "8069f97ef649d3ada973c271a59d8291697d09841bb502d6499f490b77b37fbf"
+    },
+    {
+      "path": "analyze.py",
+      "status": "M",
+      "sha256": "a15522614b06e56760cc8b59badb223a4fc56ace29de74e47a1aeebed8e2bb5a"
+    },
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "M",
+      "sha256": "7a022914547b79b8d99de29c2a44bd6774f7ae1ad0d8af68863b7dddb39c8da7"
+    },
+    {
+      "path": "tas/cli.py",
+      "status": "M",
+      "sha256": "5d0f9fecd34d827c4fed5bf566c75102b5dcaec5a49d4eaf11a883a2cb138d4f"
+    },
+    {
+      "path": "tas/skill/triggers.py",
+      "status": "M",
+      "sha256": "9f8ce9c2b84f16aa99a0618420c8c2b8535252b043aca4349e52f346aa0ff164"
+    },
+    {
+      "path": "tests/test_triggers.py",
+      "status": "M",
+      "sha256": "c2600e1b37bec310ac16c7e6ff5598a5bd0297bc4801598e31d7de6413c29746"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 114,
+    "hash": "239363a2adbb01a4997a45c56b51e851b0401f7711603e3644cba11fe071abe7"
+  }
+}

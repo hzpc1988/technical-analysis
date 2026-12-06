@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "chg-7f8a201d5d271fe3",
+  "ts": "2026-12-06T23:15:12",
+  "kind": "fix",
+  "scope": "release",
+  "note": "提交本地2.19.8工作树到同远端master并校验",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 168,
+    "hash": "a1beeb1b532ed85142c81be7113a7156b7e6fa2dc4c9d11ede4f730e8d4936e5"
+  }
+}

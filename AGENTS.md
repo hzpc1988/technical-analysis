@@ -12,25 +12,72 @@
 |---|---|
 | 单只代码/名称 | `python analyze.py 600519` |
 | 全 A 技术扫描 | `python scripts/tdx_local_scan.py --tdx-root D:\app\new_tdx64 --out-dir reports/scan_all_a_tdx` |
-| 全 A 财务+技术 | 先 `python scripts/tdx_financial_screen_all.py`，再 `tdx_local_scan.py --symbols-file reports/fin_screen_all/candidates.txt` |
+| 默认选股（最新行情） | 先 `python scripts/tdx_financial_screen_all.py`，再 `python scripts/realtime_scan.py --symbols-file reports/fin_screen_all/candidates.txt` |
+| 收盘后/回测选股 | `python scripts/tdx_local_scan.py --symbols-file reports/fin_screen_all/candidates.txt --as-of YYYYMMDD`；必须显式指定截止日 |
+| 盘中持续刷新 | `python scripts/realtime_scan.py --symbols-file reports/fin_screen_all/candidates.txt --interval 60` |
 | 通达信 vs 东财校验 | `python scripts/validate_financial_sources.py --financial-json ...` |
 | 条件解释 | 先看 `定义/三个技术条件口径.md` 和本页 |
+
+长历史补齐（只补数据不足股票）：
+
+```bash
+python scripts/prefetch_long_history.py --from-scan
+```
+
+补完后重跑选股；实时循环只读 `reports/long_history/` 缓存，不在主循环联网拉长历史。
 
 ## 口径
 
 ### 技术条件
 
-三组任一命中；原来六个基础条件不变，只改 DBL：
+势上段下三组任一命中；势上段下三组基础条件 + DBL，另新增“势上段下基础限制”；
 
 - 第1组：64N 上 + JX_64N、32N 上 + JX_32N、16N 下；
   - 4N 向下：当根 DBL_4N + 当根 1N 向下 + 当根 DBL_1N；
-  - 4N 向上：当前向上笔之前最近向下笔的最后一根 K 线 DBL_4N + 当根 1N 向下。
+  - 4N 向上：当前向上笔之前最近向下笔的最后一根 K 线 DBL_4N + 当根 1N 向下；当前必须仍处在 4N 转向上以来的第一次 1N 向下过程中。
 - 第2组：128N 上 + JX_128N、64N 上 + JX_64N、32N 下；
   - 8N 向下：当根 DBL_8N + 当根 2N 向下 + 当根 DBL_2N；
-  - 8N 向上：当前向上笔之前最近向下笔的最后一根 K 线 DBL_8N + 当根 2N 向下。
+  - 8N 向上：当前向上笔之前最近向下笔的最后一根 K 线 DBL_8N + 当根 2N 向下；当前必须仍处在 8N 转向上以来的第一次 2N 向下过程中。
 - 第3组：256N 上 + JX_256N、128N 上 + JX_128N、64N 下；
   - 16N 向下：当根 DBL_16N + 当根 4N 向下 + 当根 DBL_4N；
-  - 16N 向上：当前向上笔之前最近向下笔的最后一根 K 线 DBL_16N + 当根 4N 向下。
+  - 16N 向上：当前向上笔之前最近向下笔的最后一根 K 线 DBL_16N + 当根 4N 向下；当前必须仍处在 16N 转向上以来的第一次 4N 向下过程中。
+
+**势上段下 基础限制**
+
+第1组在基础条件上增加：
+
+- 如果当前16N↓是64N↑以来第一段16N↓：直接通过；
+- 如果不是第一段16N↓：
+  - A：当前16N↓之前最近一段16N↑的段末 `SUM_DEV` > 再前一段16N↑的段末 `SUM_DEV`；
+  - B：当前16N↓起点到当前的最低 `low` > 前一次16N↓完整过程的最低 `low`；
+  - A、B 必须同时成立，严格大于，相等不通过。
+
+第2组把 64N/16N 换成 128N/32N。  
+第3组把 64N/16N 换成 256N/64N。
+
+`SUM_DEV` 取向上段最后一根 K 线的终值；`low` 用对应小级别 K 线最低价。  
+当前16N↓为第一段时豁免 A/B。参考段缺失、`SUM_DEV` 或 `low` 不可用 → 数据不足，选股不通过，并标注原因。
+
+新增技术条件 **势上段上向下笔**：
+
+- 势上段上第1组：64N上+JX64、32N上+JX32、16N上；
+  - 情形1：4N↓ + 当前仍处在16N向上以来第一次4N向下过程中 + 当根 DBL_1N；
+  - 情形2：4N↑ + 前一个4N向下是16N向上以来第一次4N向下 + 1N↓ + 当前仍处在4N向上以来第一次1N向下过程中。
+- 势上段上第2组：128N上+JX128、64N上+JX64、32N上；8N/2N、32N 同理。
+- 势上段上第3组：256N上+JX256、128N上+JX128、64N上；16N/4N、64N 同理。
+- 情形1 的 DBL 已包含小级别方向；情形2 不需要 DBL。
+- 最终：`CWTJ AND（势上段下三组 OR 势上段上三组）`。
+
+**势上段上 基础限制：**
+
+- 当前16N/32N/64N↑是锚级别向上以来第1段或第2段：直接通过；
+- 第3段及以后：
+  - A：当前向上之前最近一段同级别向上的段末 `SUM_DEV` > 再前一段同级别向上的段末 `SUM_DEV`；
+  - B：当前向上之前最近一段同级别向下的完整过程最低 `low` > 再前一段同级别向下的完整过程最低 `low`；
+  - 两段同级别向上、两段同级别向下都在锚级别向上之后；
+  - 严格大于，相等不通过。
+- 第2组用 32N↑/32N↓、锚128N；第3组用 64N↑/64N↓、锚256N。
+- 参考段、`SUM_DEV`、`low` 不可用 → 数据不足，选股不通过并标注原因。
 
 ### 财务条件
 
@@ -70,3 +117,5 @@
 - 财务数据是加工后的专业包，不是原始公告；
 - 巨潮仲裁只处理差异股，未完成不冒充通过；
 - 不提供买卖建议、目标价、收益预测。
+
+若数据开始时 64N/128N/256N 已经向上、没有看到“由下转上”的前一根，则以首个有效向上根作为本轮向上起点，不判“锚点缺失”；这解决上市即首段向上的股票。

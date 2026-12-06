@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "chg-d0015237e4b0c17d",
+  "ts": "2026-12-03T09:25:52",
+  "kind": "docs",
+  "scope": "wording",
+  "note": "彻底移除甲方称谓；测试/docstring/变更记录同步",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "status": "M",
+      "sha256": "2312ca5e56ebab010e9fcbf814fd3a360d167db4b3fce6b9eb5eb3a5b95112f9"
+    },
+    {
+      "path": "tests/test_spec_consistency.py",
+      "status": "M",
+      "sha256": "7f8867dbc21a046e4ddecd61c1331f7cb0fa7bf584da39c39fcbc325546c8290"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 96,
+    "hash": "e1e3bf88d335c42fe08681e2bdcdb1c5f8608c31e901c7f865b1129b30e958f0"
+  }
+}

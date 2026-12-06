@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "chg-6bf272dacaa39e6e",
+  "ts": "2026-12-04T09:20:30",
+  "kind": "docs",
+  "scope": "technical",
+  "note": "向上笔定义改成人话：第一段向下过程，不使用过程符号u",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "定义/三个技术条件口径.md",
+      "status": "M",
+      "sha256": "039bcfd27127f329b77d08da1c0ef2b35055f210b7cc2ebf947a5ade635640c5"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 120,
+    "hash": "c84f5e460d49c2369829e8e5dad617e3126429b0adfee52127f5113f4c60d078"
+  }
+}

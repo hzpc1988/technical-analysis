@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "chg-bd7237fcea15e604",
+  "ts": "2026-12-04T09:36:34",
+  "kind": "docs",
+  "scope": "technical",
+  "note": "第一次小级别向下过程合并为一段连续区间定义",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "定义/三个技术条件口径.md",
+      "status": "M",
+      "sha256": "6f143c61d1e9939168dbac80e7efb1452261a03becd5ba720b9f209cf0e0f960"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 128,
+    "hash": "1444d625b38d886ab55b2f8c1034bb5451373c1fe9dd19734ff3b25ba24ea09c"
+  }
+}

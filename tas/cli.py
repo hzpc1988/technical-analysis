@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import subprocess
 import json
 import sys
 
@@ -363,7 +364,7 @@ def _cmd_dimensions(args: argparse.Namespace) -> int:
             print(f"    {meta['description']}")
     print()
     print("说明：planned 维度是已冻结的接口占位（基本面 / 基金指数 / 资金面），")
-    print("      等甲方给出数据与口径后再接入；当前不产出假数据。")
+    print("      等需求给出数据与口径后再接入；当前不产出假数据。")
     return 0
 
 
@@ -530,6 +531,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         intent, rest = route(raw)
         if intent == "analyze":
             raw = ["analyze", *rest]
+        elif intent == "screen":
+            script = Path(__file__).resolve().parents[1] / "scripts" / "realtime_scan.py"
+            return subprocess.call([sys.executable, str(script), *rest], cwd=str(Path(__file__).resolve().parents[1]))
         elif intent == "help":
             raw = ["--help"]
         else:

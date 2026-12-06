@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "chg-9b4c75ff496c2154",
+  "ts": "2026-12-06T11:38:19",
+  "kind": "fix",
+  "scope": "technical",
+  "note": "首段向上锚点+规则边界/数据不足分栏；中科曙光改报reference_before_anchor",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "M",
+      "sha256": "70531642ebbd52cdc2f3f99fcc06a14e77cf97d7cb85b97a03aae32d2bc117d7"
+    },
+    {
+      "path": "tas/engine/condition.py",
+      "status": "M",
+      "sha256": "9382b662b4ea8e04616f49941ece7cd260d9f38b3a172bf3fe548f1aba9727c4"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 156,
+    "hash": "84be450044161fd546f4b1ae4ecc1ed783ea74af92f3725c43a9834dbfdf8048"
+  }
+}

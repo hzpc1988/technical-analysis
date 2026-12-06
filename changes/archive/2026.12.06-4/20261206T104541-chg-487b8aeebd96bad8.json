@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "chg-487b8aeebd96bad8",
+  "ts": "2026-12-06T10:45:41",
+  "kind": "fix",
+  "scope": "technical",
+  "note": "转上锚点不再强制前一根向下；数据起点已向上时取首个有效向上根",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "dc2be0544227f6c0903e9daa8c75cdc07890cb3584201c11ea1d994f258b5a76"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "2407c2ad81011bdc04d0d5d0d5bd83b4c7c31d67cf6d8106d708ee19b282eaa6"
+    },
+    {
+      "path": "tas/engine/condition.py",
+      "status": "M",
+      "sha256": "6033fb7f4c50cf8f305795c7fca07e96d087efa054a35ca7828bb865f2fbdb24"
+    },
+    {
+      "path": "tests/test_old_restriction.py",
+      "status": "M",
+      "sha256": "e096604a61a1140737b124a1afb5e3ba9fb73b80eb1d6dc76d8171099d3a1be0"
+    },
+    {
+      "path": "定义/三个技术条件口径.md",
+      "status": "M",
+      "sha256": "91eadcdd4006db56695bb0c2a737d721b7d6c13656cf9838b6177deedeb14123"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 154,
+    "hash": "956a07bb2fa3ce21c5da3be2a39c574e2b870bc51324169bdd21f07484babe90"
+  }
+}

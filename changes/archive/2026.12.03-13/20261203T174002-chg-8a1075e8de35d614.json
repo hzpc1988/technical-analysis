@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "chg-8a1075e8de35d614",
+  "ts": "2026-12-03T17:40:02",
+  "kind": "feat",
+  "scope": "technical",
+  "note": "向上笔分支新增：当前小级别向下必须是转向上以来第一次；选股HTML/结果收口",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "fca9b1f90468bdc4d2d4fdc1a862a8b0cd6a758edcc3082198a1c8b3e8b35e92"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "6bf17bc65229ad43aa218cfb4f98eb6d21bbe3183d02a47fe5efc55816c38815"
+    },
+    {
+      "path": "scripts/build_current_records.py",
+      "status": "M",
+      "sha256": "4581cfbab4e654db52dce1cea3050279bf1f1ef6154c574974077e1ef7177197"
+    },
+    {
+      "path": "scripts/build_selection_cards.py",
+      "status": "M",
+      "sha256": "3992b0c54e79d13f2e4e06adaab598a56dcd8bdeb4442f3a7d5d2a8456c90ab7"
+    },
+    {
+      "path": "scripts/tdx_financial_condition.py",
+      "status": "M",
+      "sha256": "2fa47a1b4f28b855b0d348c58ba192cd70e3da3d56caac9ea7ff0568d5df66dd"
+    },
+    {
+      "path": "tas/engine/condition.py",
+      "status": "M",
+      "sha256": "76f55a61817116a75051996c7e0d415daed0c7d3f5bb3cfa034c2e3eda1ea83f"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "67b493e4389ecec622aaaf47a66f6919988b1cb20c21e3c69e47f34cf1f5356c"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 116,
+    "hash": "e62c8da4b2e1048162442d05a7b0b9b4909dbd597953a58eaabe7e37c32a287b"
+  }
+}

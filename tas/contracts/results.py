@@ -118,7 +118,7 @@ class SegmentPower:
 class StrengthReading:
     """某一层级的力度读数。
 
-    力度比较口径（v1 基线，阈值在 ``spec/strength/default.json``，待甲方迭代）：
+    力度比较口径（v1 基线，阈值在 ``spec/strength/default.json``，待后续迭代）：
 
     - ``power``：当前段 ``|mean_dev_rel|``；
     - ``ratio_prev_same``：当前段 / 上一个**同向**段的力度比（>1 表示这一段更猛）；

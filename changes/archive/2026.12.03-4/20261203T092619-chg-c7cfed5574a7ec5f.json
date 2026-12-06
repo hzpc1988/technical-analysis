@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "chg-c7cfed5574a7ec5f",
+  "ts": "2026-12-03T09:26:19",
+  "kind": "docs",
+  "scope": "wording",
+  "note": "变更记录称谓收口",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "status": "M",
+      "sha256": "c11529617de6940988a44941401bcda02fe1335e4eb8e6bbaaa5a36cdb1ba70d"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 98,
+    "hash": "2dff82a3a273fdf9967bac0fe58d379a421a9f5b9a5b18257eaffba940d9f492"
+  }
+}

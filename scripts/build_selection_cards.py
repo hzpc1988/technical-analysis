@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "reports/final_selection_20261201_plus"
+OUT = ROOT / "reports/realtime"
 DATA = OUT / "current_full.json"
 FILENAME = "基础财务条件与技术条件选股.html"
 
@@ -31,10 +31,20 @@ def main() -> None:
     as_of = str(raw.get("as_of") or "")
     as_of_text = f"{as_of[:4]}-{as_of[4:6]}-{as_of[6:8]}" if len(as_of) == 8 else "2026-11-27"
     count = len(rows)
-    group_counts = {
-        g: sum(g in r.get("groups", []) for r in rows)
-        for g in ("第1组", "第2组", "第3组")
-    }
+    group_order = list(raw.get("group_order") or ("第1组", "第2组", "第3组", "新第1组", "新第2组", "新第3组"))
+    group_labels = raw.get("group_labels") or {}
+    group_counts = {g: sum(g in r.get("groups", []) for r in rows) for g in group_order}
+
+    def group_short(g: str) -> str:
+        return str((group_labels.get(g) or {}).get("short") or g)
+
+    def group_full(g: str) -> str:
+        return str((group_labels.get(g) or {}).get("full") or g)
+
+    buttons_html = "\n    ".join(
+        f'<button data-f="{g}" title="{group_full(g)}">{group_short(g)}（{group_counts[g]}）</button>'
+        for g in group_order
+    )
 
     def sort_key(r: Dict[str, Any]):
         ttm = r.get("ttm") or [None, None, None, None]
@@ -59,7 +69,7 @@ def main() -> None:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>基础财务条件与技术条件选股 · {count}只 · 2026-12-01</title>
+<title>基础财务条件与技术条件选股 · {count}只 · {as_of_text}</title>
 <style>
 :root{{
   --ink:#10243a;--muted:#61748b;--line:#d9e5f1;--bg:#f1f6fb;--card:#ffffff;
@@ -103,8 +113,9 @@ input:focus{{border-color:var(--teal);box-shadow:0 0 0 3px #0f766e12}}
 .badge{{display:inline-block;border-radius:6px;padding:2px 6px;font-size:10.5px;font-weight:700;white-space:nowrap;flex-shrink:0}}
 .re-b{{background:var(--amber2);color:var(--amber);border:1px solid #f0d39c}}
 .tech{{margin:7px 0 2px;display:flex;flex-direction:column;gap:3px}}
-.tech-line{{display:flex;gap:5px;align-items:center;flex-wrap:wrap;font-size:11px;line-height:1.38}}
-.chip{{background:var(--accent-soft,var(--teal2));color:var(--accent,var(--teal));border:1px solid #cfe1ee;border-radius:5px;padding:0 5px;font-weight:800;font-size:10.5px}}
+.tech-line{{display:flex;gap:5px;align-items:flex-start;flex-wrap:wrap;font-size:11px;line-height:1.45}}
+.tech-text{{font-weight:700;color:var(--green);min-width:0;overflow-wrap:anywhere}}
+.chip{{background:var(--accent-soft,var(--teal2));color:var(--accent,var(--teal));border:1px solid #cfe1ee;border-radius:5px;padding:0 5px;font-weight:800;font-size:10.5px;cursor:help}}
 .ok{{color:var(--green);font-weight:700}}
 .down{{color:var(--red);font-weight:700}}
 .dbl{{color:var(--blue);background:var(--blue2);border:1px solid #c8d7ff;border-radius:5px;padding:0 5px;font-weight:700;font-size:10.5px}}
@@ -145,16 +156,14 @@ button.detail{{padding:2px 7px;font-size:10.5px;border-radius:5px;color:var(--bl
 
   <div class="toolbar">
     <button class="active" data-f="all">全部（{count}）</button>
-    <button data-f="第1组">第一组（{group_counts["第1组"]}）</button>
-    <button data-f="第2组">第二组（{group_counts["第2组"]}）</button>
-    <button data-f="第3组">第三组（{group_counts["第3组"]}）</button>
+    {buttons_html}
     <input id="q" placeholder="搜索代码 / 名称 / 组别">
     <span class="count">共 <b id="total">{count}</b> 只</span>
   </div>
 
   <div class="grid" id="cards"></div>
 
-  <div class="foot">技术条件：三组任一；每组六项全部成立。最小数据量 1,026 根。财务：CWTJ = TTM 环比 AND 单季同比。</div>
+  <div class="foot">技术条件：势上段下三组 OR 势上段上三组，任一组基础条件 + 对应分支全部成立。最小数据量 1,026 根。财务：CWTJ = TTM 环比 AND 单季同比。</div>
 </div>
 
 <script>
@@ -169,7 +178,7 @@ function gclass(groups) {{
 function render(list) {{
   if (!list.length) {{ box.innerHTML = '<div class="empty">没有匹配的股票</div>'; return; }}
   box.innerHTML = list.map((r, idx) => {{
-    const tech = r.group_rows.map(g => `<div class="tech-line"><span class="chip">${{g.group}}</span><span class="ok">${{g.shi}}↗</span><span class="and">+</span><span class="ok">${{g.next_shi}}↗</span><span class="and">+</span><span class="down">${{g.duan}}</span><span class="and">+</span><span class="dbl">${{g.dbl}}</span></div>`).join('');
+    const tech = r.group_rows.map(g => `<div class="tech-line"><span class="chip" title="${{g.group_full || g.group}}">${{g.group_short || g.group}}</span><span class="tech-text" title="① = 当前仍处于该级别转向上以来的第一次向下过程中">${{g.tech}}</span></div>`).join('');
     const badge = r.restated ? '<span class="badge re-b">巨潮原值 / 东财重述</span>' : '';
     return `<div class="card ${{gclass(r.groups)}}" data-g="${{r.groups.join(' ')}}" data-n="${{r.symbol}} ${{r.name}}" data-re="${{r.restated?1:0}}">
       <div class="head">
@@ -228,7 +237,7 @@ apply();
 </body>
 </html>
 """
-    out = Path(args.out_dir) / f"基础财务条件与技术条件选股_{count}只_2026-12-01.html"
+    out = Path(args.out_dir) / f"基础财务条件与技术条件选股_{count}只_{as_of_text}.html"
     out.write_text(html, encoding="utf-8")
     print("written", out, "count", count)
 

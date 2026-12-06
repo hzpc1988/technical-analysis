@@ -1,6 +1,6 @@
-"""均线多头（JX）条件 —— 以甲方通达信公式为基准，做更精准/通用/实用的实现。
+"""均线多头（JX）条件 —— 以参考通达信公式为基准，做更精准/通用/实用的实现。
 
-甲方公式（以 JX_32N 为例）::
+参考公式（以 JX_32N 为例）::
 
     JX_32N := EVERY(MA1_32N>MA4_32N, BARSLAST(MA1_32N<MA4_32N))=1
           AND EVERY(MA2_32N>MA4_32N, BARSLAST(MA2_32N<MA4_32N))=1
@@ -12,8 +12,8 @@
 
 **为什么不是照抄通达信解释器**：
 
-1. 用“最后一次严格反向之后整窗为真”实现 ``EVERY + BARSLAST``：
-   从未出现过反向、数据起点已在多头、相等根、NaN 根都有明确处理；
+1. 用“最后一次严格低于（空头为高于）之后整窗为真”实现 ``EVERY + BARSLAST``：
+   从未出现过低于、数据起点已在多头、相等根、均线未形成都有明确处理；
 2. 比较带可配置相对容差（默认 1e-12），避免均线浮点尾差把“相等”误判成多/空；
 3. 第三项在“中线最后一次严格位于慢线下方”的**精确那根**取慢线值，而不是依赖
    ``BARSLAST`` 的近似语义；没有该事件时以首个慢线有效根为锚，避免把“数据起点”误当成确认信号；
@@ -159,8 +159,8 @@ def _last_not_true(above: np.ndarray) -> np.ndarray:
 def _continuous_since(above: np.ndarray, last_opposite: np.ndarray, first_valid: int) -> np.ndarray:
     """EVERY(above, BARSLAST(opposite)) 的整窗语义。
 
-    - 有严格反向事件：从该事件之后到当根，不能出现任何 not-above（含相等/NaN）；
-    - 无严格反向事件：按项目 C0 约定从首个有效根起，不能出现 not-above。
+    - 有严格低于事件：从该事件之后到当根，不能出现任何 not-above（含相等/均线未形成）；
+    - 无严格低于事件：从首个有效根起，不能出现 not-above。
     """
     last_break = _last_not_true(above)
     anchor = np.where(last_opposite >= 0, last_opposite, first_valid - 1)
@@ -201,7 +201,7 @@ def _level_series(close: np.ndarray, base: int, N: float, cfg: AlignmentConfig, 
         first_valid = _first_finite(f, m, s)
         last_below = _last_strict_below(mid_strict_below)
         last_fast_below = _last_strict_below(lt(f, s, cfg.rel_eps))
-        # EVERY 的整窗语义：最后一次严格反向之后，任何相等/NaN 都打断。
+        # EVERY 的整窗语义：最后一次严格低于之后，任何相等/均线未形成都打断。
         continuous_fast = _continuous_since(fast_above_slow, last_fast_below, first_valid)
         continuous_mid = _continuous_since(mid_above_slow, last_below, first_valid)
         slow_ref = np.full(close.size, np.nan)
@@ -370,10 +370,10 @@ def analyze(
         },
         "assumptions": [
             "MA1=MA(C,B)，MA2=MA(C,2B)，MA4=MA(C,4B)（与基础定义同一均线口径）",
-            "EVERY(MA1>MA4, BARSLAST(MA1<MA4)) 用整窗状态实现；最后一次严格反向后，相等/缺失值都会打断持续条件",
+            "EVERY(MA1>MA4, BARSLAST(MA1<MA4)) 用整窗状态实现；最后一次严格低于后，相等/均线未形成都会打断持续条件",
             "第三项在“中线最后一次严格位于慢线下方”的那根取慢线参考值；从未出现该事件时以首个慢线有效根为锚，不误杀数据起点即在多头区间的标的",
             "比较带相对容差 rel_eps（默认 1e-12），可配置",
-            "空头为价格镜像扩展；多头为甲方公式原义",
+            "空头为价格镜像扩展；多头为参考公式原义",
         ],
     }
 

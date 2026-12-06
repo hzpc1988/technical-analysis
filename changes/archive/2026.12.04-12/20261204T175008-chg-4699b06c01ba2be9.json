@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "id": "chg-4699b06c01ba2be9",
+  "ts": "2026-12-04T17:50:08",
+  "kind": "fix",
+  "scope": "report",
+  "note": "新组卡片改为16N↓①/DBL_4N短格式；①悬浮解释；全组复核7只",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/build_current_records.py",
+      "status": "M",
+      "sha256": "170314ab6682b3f6604665399842dba20720b06f461802e1b07227976216e4f4"
+    },
+    {
+      "path": "scripts/build_selection_cards.py",
+      "status": "M",
+      "sha256": "75d88b4b050118d5ed9aba0185390b03d860d70865e0fd35787442447efdba6a"
+    },
+    {
+      "path": "tests/test_selection_display.py",
+      "status": "M",
+      "sha256": "55e644a915e2be499549dbd82f7913bb73bf4c3b78cad213978337b899389214"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 140,
+    "hash": "08cc2d8d52ef9ac99ef8e58223b02309f7bcbc8e401ffc0830a6a1cf5b2f09dd"
+  }
+}

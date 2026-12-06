@@ -40,7 +40,7 @@ DEFAULT_STRENGTH_SPEC: Dict = {
 }
 
 #: 与 `spec/strength/default.json` 的 ``spec_version`` 对应的字符串版本。
-DEFAULT_SPEC_VERSION = "1"
+DEFAULT_SPEC_VERSION = "2"
 
 #: `segment_stats` 的列顺序（契约，下游按名字取，顺序也固定）。
 SEGMENT_COLUMNS: Tuple[str, ...] = (

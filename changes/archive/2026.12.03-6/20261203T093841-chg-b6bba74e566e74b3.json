@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "id": "chg-b6bba74e566e74b3",
+  "ts": "2026-12-03T09:38:41",
+  "kind": "docs",
+  "scope": "wording",
+  "note": "当前规格/API/引擎说明清除甲方称谓",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "spec/strength/default.json",
+      "status": "M",
+      "sha256": "052ef3379144427b39c7900678abcadfc9de283ec72155f1ff34e281ab5ea348"
+    },
+    {
+      "path": "tas/engine/API.md",
+      "status": "M",
+      "sha256": "b8550a147d344a5a2abb7ec4de0fe8a75024968691ed6fb2c5d239bba9d134ca"
+    },
+    {
+      "path": "tas/engine/README.md",
+      "status": "M",
+      "sha256": "3045e18cdd21ea6df81d755b8af9efd9284dcd2686220b2c5caecf38db28e24e"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 102,
+    "hash": "df3f8ff7b7630532129adf3e604b01d28a52de3d16beeb4fb93a45af5d7878b3"
+  }
+}

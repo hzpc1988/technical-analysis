@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "chg-7ff18a09ee1ea71d",
+  "ts": "2026-12-03T15:32:06",
+  "kind": "fix",
+  "scope": "docs",
+  "note": "文档闸门增加仅现行文本旧称谓检查；历史版本账本排除",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/check_docs.py",
+      "status": "M",
+      "sha256": "7e66a7595f4641c0dd4a64bd1f7fe9a910364c6e167c2a8d2f58ef621eefceb8"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 112,
+    "hash": "09013a543f67d7028bb9d779b20b245221d6ffa00f950608c71f94363b477fed"
+  }
+}

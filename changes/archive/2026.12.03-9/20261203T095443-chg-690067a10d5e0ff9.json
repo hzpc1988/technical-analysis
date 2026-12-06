@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "chg-690067a10d5e0ff9",
+  "ts": "2026-12-03T09:54:43",
+  "kind": "docs",
+  "scope": "reports",
+  "note": "旧报告彻底删除；报告目录只保留当前结果与证据",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 108,
+    "hash": "845ed6c16dfdccb632724e8fbd9c197a6b961a4aecaa5d15fefa5cfd8924c7b5"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "chg-9c7c2f862f00c366",
+  "ts": "2026-12-06T10:07:58",
+  "kind": "fix",
+  "scope": "data",
+  "note": "长历史预取缓存、腾讯新接口、Baostock回退、实时只读缓存；修复文档表",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 152,
+    "hash": "b6245fc3cc745b9e1f75035e048151306a319d80eecea27cb88d014b0057a73f"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "chg-0740331cca717bbf",
+  "ts": "2026-12-04T09:15:58",
+  "kind": "fix",
+  "scope": "technical",
+  "note": "第一次向下改为第一段向下过程：允许当前处于该段中，不要求首根；药明12-03恢复",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "b78e203b67fcde1408ff4d2823d06627637c4a9ab0136be6baf8ffe632f2a037"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "status": "M",
+      "sha256": "f2e0660af792c0761e3faf627209be502ea3cb12259b521ed45277f01b4e29b8"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "c08f7b6c412224b98b2a00b0f7d52623f4650fc6b8ce06ccdb0a20ce09254973"
+    },
+    {
+      "path": "scripts/build_current_records.py",
+      "status": "M",
+      "sha256": "63a70cc51dd74d8fd800e455f107bc268a7a72f44d9f7535171d7d624635284c"
+    },
+    {
+      "path": "scripts/build_selection_cards.py",
+      "status": "M",
+      "sha256": "57ac59d8c1952cd723bbbf12d474338e789b7effd37c494ab774b9aa91db0213"
+    },
+    {
+      "path": "scripts/tdx_financial_condition.py",
+      "status": "M",
+      "sha256": "438dff945338305d5fed68d6ef4788a58f9f532042846471f28a28ea55730f79"
+    },
+    {
+      "path": "tas/engine/condition.py",
+      "status": "M",
+      "sha256": "3325ad2cd47b05eb91e64eff9d431910dca643bb7804d309c329fd99023d6435"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "fb2a2fcac55328a29913ca43784b72239d908887c46f84fc8c79263131bf7730"
+    },
+    {
+      "path": "定义/三个技术条件口径.md",
+      "status": "M",
+      "sha256": "beae5602165a6ad5a4c7feb4ea70cb333245cbcb9920789b96ba6805ff33d4a6"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 118,
+    "hash": "1cefbd7d8203bef1a5364d064c669bf9ed75276125270b281934500489aa22b6"
+  }
+}

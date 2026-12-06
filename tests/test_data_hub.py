@@ -23,6 +23,9 @@ from tas.data import DiskCache, ProviderHub
 
 def make_frame(n: int = 120, end: str = "2026-11-13", base: float = 100.0) -> pd.DataFrame:
     index = pd.bdate_range(end=pd.Timestamp(end), periods=n)
+    # pandas 在 end 落在周末时可能返回 n-1 根；补齐到精确 n 根，避免日期相关假失败。
+    if len(index) < n:
+        index = pd.bdate_range(end=pd.Timestamp(end), periods=n + (n - len(index)))[-n:]
     index.name = "date"
     close = base + np.arange(n, dtype=float)
     return pd.DataFrame(

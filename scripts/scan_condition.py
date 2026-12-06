@@ -9,6 +9,11 @@
     第2组：8N/2N 同理，DBL_8N / DBL_2N。
     第3组：16N/4N 同理，DBL_16N / DBL_4N。
 
+原三组另含「势↑段↓」基础限制：当前向下段不是锚级别向上以来第一段时，比较前两段同级别向上的段末 SUM_DEV，并要求当前向下段低点高于前一次向下段低点。
+
+另含新增「势上段上向下笔」三组：新第1/2/3组，分别以 16N/32N/64N 为锚，
+按情形1（大笔向下+DBL）或情形2（前一大笔向下为首次+小级别第一次向下）判断。
+
 不做评分、不做收益预测；只输出「命中/未命中 + 证据」。
 
 用法::
@@ -47,6 +52,11 @@ GROUP_LEVELS: Tuple[Tuple[str, str], ...] = (
     ("第1组", "DBL_4N"),
     ("第2组", "DBL_8N"),
     ("第3组", "DBL_16N"),
+)
+NEW_GROUP_LEVELS: Tuple[Tuple[str, str, int, int, int], ...] = (
+    ("新第1组", "DBL_1N", 64, 32, 16),
+    ("新第2组", "DBL_2N", 128, 64, 32),
+    ("新第3组", "DBL_4N", 256, 128, 64),
 )
 MIN_BARS_FOR_THIRD_GROUP = 1026  # 256×4 + 2
 
@@ -125,21 +135,26 @@ def evaluate_condition(readings: Dict[str, Any]) -> Dict[str, Any]:
             small_dbl_now = bool(pre.get("small_dbl_now"))
             turn_bar = pre.get("turn_bar")
             turn_dbl = bool(pre.get("turn_dbl"))
+            restriction_ok = pre.get("restriction_ok") is True
+            restriction_reason = str(pre.get("restriction_reason") or "")
         else:
             # 兼容只传 readings 的离线单测；生产完整维度会带 dbl_condition。
-            dbl_hit = dbl_active
+            # 缺少完整快速条件时不能退回旧口径放行，按 fail-closed 处理。
+            dbl_hit = False
             big_base = small_base = 0
             big_dir = small_dir = 0
-            big_dbl_now = bool(dbl_active)
+            big_dbl_now = False
             small_dbl_now = False
             turn_bar = None
             turn_dbl = False
+            restriction_ok = False
+            restriction_reason = "missing_dbl_condition"
         high, low = extra_specs[group]
         jx_high = jx_active(high)
         low_up = int(base_dirs.get(str(low)) or 0) == 1
         jx_low = jx_active(low)
         extra_hit = bool(jx_high and low_up and jx_low)
-        hit = bool(shi_up and duan_down and dbl_hit and extra_hit)
+        hit = bool(shi_up and duan_down and dbl_hit and extra_hit and restriction_ok)
         details[group] = {
             "group_label": str(item.get("label") or group),
             "势方向": int(shi.get("direction") or 0),
@@ -169,17 +184,66 @@ def evaluate_condition(readings: Dict[str, Any]) -> Dict[str, Any]:
         }
         if hit:
             matched.append(group)
+
+    # 新增「势上段上向下笔」：没有预计算 dbl_condition 时保留该组但不命中，
+    # 不静默删除；生产完整链路由 evaluate_close 从K线算 DBL。
+    for group, dbl_name, high, low, anchor in NEW_GROUP_LEVELS:
+        pre = dbl_condition.get(group) if isinstance(dbl_condition.get(group), dict) else {}
+        high_up = int(base_dirs.get(str(high)) or 0) == 1
+        low_up = int(base_dirs.get(str(low)) or 0) == 1
+        anchor_up = int(base_dirs.get(str(anchor)) or 0) == 1
+        jx_high = jx_active(high)
+        jx_low = jx_active(low)
+        base_hit = bool(high_up and low_up and anchor_up and jx_high and jx_low)
+        hit = bool(base_hit and pre.get("hit"))
+        details[group] = {
+            "group_label": str(pre.get("group_label") or group),
+            "势方向": int(pre.get("high_dir") or 0),
+            "段方向": int(pre.get("low_dir") or 0),
+            "anchor_up": anchor_up,
+            "base_hit": base_hit,
+            "big_base": int(pre.get("big_base") or 0),
+            "small_base": int(pre.get("small_base") or 0),
+            "big_dir": int(pre.get("big_dir") or 0),
+            "small_dir": int(pre.get("small_dir") or 0),
+            "dbL_level": dbl_name,
+            "big_dbl_now": bool(pre.get("big_dbl_now")),
+            "small_dbl_now": bool(pre.get("small_dbl_now")),
+            "first_big_start": pre.get("first_big_start"),
+            "first_big_end": pre.get("first_big_end"),
+            "first_big_ok": bool(pre.get("first_big_ok")),
+            "prev_is_first": bool(pre.get("prev_is_first")),
+            "first_small_start": pre.get("first_small_start"),
+            "first_small_end": pre.get("first_small_end"),
+            "first_small_ok": bool(pre.get("first_small_ok")),
+            "case1_hit": bool(pre.get("case1_hit")),
+            "case2_hit": bool(pre.get("case2_hit")),
+            "case": str(pre.get("case") or ""),
+            "jx_high": jx_high,
+            "low_base": low,
+            "low_up": low_up,
+            "jx_low": jx_low,
+            "extra_hit": bool(jx_high and low_up and jx_low),
+            "hit": hit,
+        }
+        if hit:
+            matched.append(group)
     return {
         "any": bool(matched),
         "matched_groups": matched,
         "groups": details,
+        "new_any": any(g.startswith("新") for g in matched),
+        "new_matched_groups": [g for g in matched if g.startswith("新")],
     }
 
 
 def _scan_one(feed: DataFeed, dimension: Any, symbol: str, *, start: str, as_of: Optional[str]) -> Dict[str, Any]:
     instrument = resolve_instrument(symbol, use_network=False)
     bars = _fetch_with_history(feed, instrument, start, None, as_of, min_bars=MIN_BARS_FOR_THIRD_GROUP)
-    condition = evaluate_close(bars.frame["close"].to_numpy(dtype=float))
+    condition = evaluate_close(
+        bars.frame["close"].to_numpy(dtype=float),
+        low=bars.frame["low"].to_numpy(dtype=float),
+    )
     return {
         "symbol": instrument.symbol,
         "name": instrument.name,

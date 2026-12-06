@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "chg-825123752509a635",
+  "ts": "2026-12-02T22:56:12",
+  "kind": "fix",
+  "scope": "release",
+  "note": "文件索引与实时脚本说明同步；修复发布清单哈希",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "M",
+      "sha256": "f25dbd0d099aeb754952ead7fc2d7d33ac57943db19aedb1fbf651533f84571f"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "224f87f88298536f654270f5e46e2fad0b6ccfce749318283fcef1db463b0c82"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 88,
+    "hash": "21918ba93944da87db27d945aa748595d156f8409c40aa5417cd9bf1f3ed635f"
+  }
+}

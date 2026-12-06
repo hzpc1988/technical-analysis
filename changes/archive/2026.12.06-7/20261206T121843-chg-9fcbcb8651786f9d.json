@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "chg-9fcbcb8651786f9d",
+  "ts": "2026-12-06T12:18:43",
+  "kind": "fix",
+  "scope": "technical",
+  "note": "旧三组A/B参考段不强制在锚之后；中科曙光恢复；文档/测试同步",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "45d315ef3d059af1b7618f953ba9e7c766c75ab2045945a533bf70124cba937c"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "1e944152585e5cfa819b8d5e69783cf173171f03fab5c6df388b1e7c63de53d4"
+    },
+    {
+      "path": "tas/engine/condition.py",
+      "status": "M",
+      "sha256": "d3cc222c21eecba0122410041cc220b5be73238b88bf55ee897df8560e75e224"
+    },
+    {
+      "path": "tests/test_old_restriction.py",
+      "status": "M",
+      "sha256": "e2d6615c6b342466d6c0526ca08a56f967ea72d70882e879a9fbe619bdef5414"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "da99027327c318230db11532774da3ee07e88cf52e3703fdf2f8143e134310a3"
+    },
+    {
+      "path": "定义/三个技术条件口径.md",
+      "status": "M",
+      "sha256": "e96bb1290b334573426178d5512de74e1394abb661712688b637e60ee08644b4"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 160,
+    "hash": "99e3fe560546791ceed69513530ce0392d2f1db1707315990f43963218ac76c4"
+  }
+}

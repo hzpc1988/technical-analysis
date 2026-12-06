@@ -1,15 +1,15 @@
 """技术面维度：分型 / 笔 / 段 / 势 · 均线组 · 方向 · 力度 · 背离（v2）· 均线多头（JX）。
 
 本维度把计算内核（``tas.engine``）的纯数值结果，按**契约**装配成
-``DimensionResult``：三组四层读数、四层力度、最近 8 类区间、背离 v2（甲方公式基准）、
+``DimensionResult``：三组四层读数、四层力度、最近 8 类区间、背离 v2（参考公式基准）、
 均线多头、证据。
 
 **范围纪律**：技术面主输出只到 分型/笔/段/势·均线组·方向·力度·背离·均线多头；
 评分/选股等未要求功能已清理，不在本维度输出。
-背离以甲方公式为基准，实现做补偿求和/NaN 掩码/O(n) 窗口/双向/事件质量标记；
-均线多头以甲方 JX 公式为基准，用显式区间状态机替代 EVERY/BARSLAST 的模糊边界。
+背离以参考公式为基准，实现做补偿求和/NaN 掩码/O(n) 窗口/双向/事件质量标记；
+均线多头以参考 JX 公式为基准，用显式区间状态机替代 EVERY/BARSLAST 的模糊边界。
 
-扩展方式：以后加“力度比较 v2 / 背离新档”优先按甲方公式补 `tas/engine/divergence.py`；
+扩展方式：以后加“力度比较 v2 / 背离新档”优先按参考公式补 `tas/engine/divergence.py`；
 只有出现**新的计算口径**时才改 ``tas/engine``，并同步升 ``version`` 与口径文档。
 """
 from __future__ import annotations
@@ -176,14 +176,14 @@ class TechnicalDimension(AnalysisDimension):
             elif group != primary_set and snap["status"] == "degraded":
                 degraded.append(f"{snap['label']}：力度降级")
 
-        # 2) 力度比较之背离（按甲方通达信公式逐行复刻；只做底背离）
+        # 2) 力度比较之背离（按参考通达信公式逐行复刻；只做底背离）
         divergence_raw: Dict[str, Any] = {}
         try:
             divergence_raw = divergence_mod.analyze(df, N=n)
         except Exception as exc:  # noqa: BLE001 - 背离失败降级，主读数仍可用
             degraded.append(f"背离计算降级：{type(exc).__name__}: {exc}")
 
-        # 3) 均线多头（甲方 JX 条件；镜像空头可选）
+        # 3) 均线多头（参考 JX 条件；镜像空头可选）
         alignment_raw: Dict[str, Any] = {}
         try:
             alignment_raw = ma_align_mod.analyze(df, N=n)
@@ -222,7 +222,7 @@ class TechnicalDimension(AnalysisDimension):
         top = [name for name, item in levels_div.items() if item.get("direction") == "top" and item.get("active")]
         bottom_text = "、".join(bottom) if bottom else "无"
         top_text = "、".join(top) if top else "无"
-        evidence.append(f"背离：底背离 {bottom_text}；顶背离 {top_text}（甲方公式 + 镜像对称扩展，五档/方向）")
+        evidence.append(f"背离：底背离 {bottom_text}；顶背离 {top_text}（参考公式 + 镜像对称扩展，五档/方向）")
         divergence_summary = dconf_mod.summarize(divergence_raw, strength.as_dict())
         evidence.append(
             "背离组合："
@@ -232,14 +232,14 @@ class TechnicalDimension(AnalysisDimension):
         )
         align_active = list((alignment_raw or {}).get("active") or [])
         evidence.append(
-            "均线多头（甲方 JX 条件）：" + ("、".join(align_active) if align_active else "无")
+            "均线多头（参考 JX 条件）：" + ("、".join(align_active) if align_active else "无")
             + "；档位 = 32N/64N/128N/256N（MA1/MA2/MA4 与基础定义同口径）"
         )
 
         # 4b) 新增且条件所需的 32/64/128N 方向（三组 JX 对应）
         base_directions: Dict[str, int] = {}
         close_arr = df["close"].to_numpy(dtype=float)
-        for base in (1, 2, 4, 8, 16, 32, 64, 128):
+        for base in (1, 2, 4, 8, 16, 32, 64, 128, 256):
             try:
                 f, m, s = fbs.lines_by_base(close_arr, base, N=n)
                 base_directions[str(base)] = int(fbs.direction(f, m, s)[-1]) if len(close_arr) else 0
@@ -250,8 +250,10 @@ class TechnicalDimension(AnalysisDimension):
         dbl_condition: Dict[str, Any] = {}
         try:
             from ..engine.condition import evaluate_close as _evaluate_dbl_condition
-            dbl_condition = _evaluate_dbl_condition(close_arr, N=n)["groups"]
-        except Exception:
+            _dbl_result = _evaluate_dbl_condition(close_arr, N=n, low=df["low"].to_numpy(dtype=float))
+            dbl_condition = {**_dbl_result.get("groups", {}), **_dbl_result.get("new_groups", {})}
+        except Exception as exc:  # noqa: BLE001
+            degraded.append(f"条件快速求值降级：{type(exc).__name__}: {exc}")
             dbl_condition = {}
 
         # 5) 装配读数（报告层契约，见 tas/report/API.md §4）

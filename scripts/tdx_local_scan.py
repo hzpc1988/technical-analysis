@@ -111,7 +111,7 @@ def scan(tdx_root: Path, *, limit: int = 0, offset: int = 0, symbols_file: Optio
         bars = parse_day(path)
         if as_of:
             bars = [bar for bar in bars if str(bar["datetime"]) <= as_of]
-        if len(bars) < 300:
+        if len(bars) < 256:
             continue
         code = symbol[2:]
         code_events = events.get(code, [])
@@ -124,7 +124,8 @@ def scan(tdx_root: Path, *, limit: int = 0, offset: int = 0, symbols_file: Optio
         if as_of:
             adjusted = [bar for bar in adjusted if str(bar["datetime"]) <= as_of]
         closes = np.asarray([bar["close"] for bar in adjusted], dtype=float)
-        condition = evaluate_close(closes)
+        lows = np.asarray([bar["low"] for bar in adjusted], dtype=float)
+        condition = evaluate_close(closes, low=lows)
         rows.append({
             "symbol": symbol,
             "bars": len(bars),

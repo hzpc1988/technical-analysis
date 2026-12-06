@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "chg-df41742e66b113ef",
+  "ts": "2026-12-04T09:25:32",
+  "kind": "docs",
+  "scope": "wording",
+  "note": "变更记录描述清理",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "status": "M",
+      "sha256": "93f0a9af7c957cef8e6c0c188bf9debcfa7763f6f3726f972a5db76fd8db1963"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 126,
+    "hash": "ff4e1ca6470966acb8833845563f003563c514a903eb38eb5cac603a5fb3a9f8"
+  }
+}

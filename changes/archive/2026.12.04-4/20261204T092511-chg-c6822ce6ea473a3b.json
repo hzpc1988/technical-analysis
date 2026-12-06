@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "chg-c6822ce6ea473a3b",
+  "ts": "2026-12-04T09:25:11",
+  "kind": "docs",
+  "scope": "technical",
+  "note": "删除第一根表述；只保留第一次向下过程",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "tas/engine/condition.py",
+      "status": "M",
+      "sha256": "6d00f0bb12263e1021542d246adf66510b51acb1dae709bfa26de0a45b5a07a4"
+    },
+    {
+      "path": "定义/三个技术条件口径.md",
+      "status": "M",
+      "sha256": "1172319dafe122ff952787c1e1f582b25d22bd36495c0b4f3ec4459c9dc5b708"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 124,
+    "hash": "384ebe71804bd63e425dd252cfd740f9ca6dc2f92c3cf11efabfe7d088822b25"
+  }
+}

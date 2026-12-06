@@ -9,10 +9,10 @@ global.header          —                     标题、标的、截止日、规
 global.verdict         结论摘要              综合分/排名、四层方向、共振、段/势力度要点
 technical.summary      技术面总览            四层方向/8 类/离差/本段/翻转/力度状态一张表
 technical.ma           均线读数              四层 F/M/S、F−S 与 M−S 乖离%、排列
-technical.alignment    均线多头条件          甲方 JX：32N/64N/128N/256N 的快/中/慢线持续多头+慢线不降
+technical.alignment    均线多头条件          参考 JX：32N/64N/128N/256N 的快/中/慢线持续多头+慢线不降
 technical.levels       四级方向与离差        逐层方向、b/c/a、DEV/SUM_DEV/MEAN_DEV、W、动量、valid
 technical.strength     力度比较              逐层 power/同向比/反向比/动量/状态/flags + 口径说明
-technical.divergence   力度比较 · 背离       甲方公式基准的背离 v2：底（原式）+ 顶（镜像），事件/状态/数值口径可见
+technical.divergence   力度比较 · 背离       参考公式基准的背离 v2：底（原式）+ 顶（镜像），事件/状态/数值口径可见
 technical.segments     最近 8 类区间         每层最近 3 段：区间、标签、根数、涨跌%、均离差、power
 technical.evidence     证据与降级            evidence 列表 + degraded 列表（降级必须可见）
 global.manifest        运行清单              版本/契约/规格/维度版本/数据源/指纹/降级/备注
@@ -644,7 +644,7 @@ class TechnicalAlignmentSection(SectionRenderer):
     title = "均线多头条件"
     order = 35
     display_name = "均线多头条件"
-    description = "甲方 JX 条件：MA1>MA4、MA2>MA4 持续，且 MA4 不低于中线最后下穿时的慢线值。"
+    description = "参考 JX 条件：MA1>MA4、MA2>MA4 持续，且 MA4 不低于中线最后下穿时的慢线值。"
 
     def render(self, ctx: SectionContext) -> str:
         readings = ctx.readings if isinstance(ctx.readings, dict) else {}
@@ -677,7 +677,7 @@ class TechnicalAlignmentSection(SectionRenderer):
             ["结论", "均线多头：" + ("、".join(active) if active else "无")],
             ["档位", "、".join(str(base) + "N" for base in _as_list(config.get("bases"))) or DASH],
             ["数值口径", f"相对容差 {_text(config.get('rel_eps'))} · 指纹 {_text(config.get('fingerprint'))}"],
-            ["公式来源", "甲方 JX 公式；空头为价格镜像扩展（可选，非原式）"],
+            ["公式来源", "参考 JX 公式；空头为价格镜像扩展（可选，非原式）"],
             ["边界", "只判断均线多头条件；不含价格新高/量能条件，不做买卖建议"],
         ]
         parts: List[str] = [table(
@@ -822,7 +822,7 @@ class TechnicalStrengthSection(SectionRenderer):
                 )
         return (
             "口径：段力度 = |均离差| / |S(段末)|；ratio_prev_same = 当前段 / 上一同向段，"
-            "state 按该比值分档。阈值见 spec/strength/default.json（基线占位，待甲方迭代）；"
+            "state 按该比值分档。阈值见 spec/strength/default.json（基线占位，待后续迭代）；"
             "力度读数只描述技术状态。"
         )
 
@@ -831,13 +831,13 @@ class TechnicalStrengthSection(SectionRenderer):
 # technical.divergence
 # ---------------------------------------------------------------------------
 class TechnicalDivergenceSection(SectionRenderer):
-    """力度比较 · 背离：甲方公式（底）+ 镜像对称扩展（顶），档位与状态可见。"""
+    """力度比较 · 背离：参考公式（底）+ 镜像对称扩展（顶），档位与状态可见。"""
 
     section_id = "technical.divergence"
     title = "力度比较 · 背离"
     order = 55
     display_name = "力度比较 · 背离"
-    description = "以甲方通达信公式为基准的背离判断：补偿求和、NaN 掩码、双方向与事件状态。"
+    description = "以参考通达信公式为基准的背离判断：补偿求和、NaN 掩码、双方向与事件状态。"
 
     def render(self, ctx: SectionContext) -> str:
         readings = ctx.readings if isinstance(ctx.readings, dict) else {}
@@ -871,7 +871,7 @@ class TechnicalDivergenceSection(SectionRenderer):
         summary = [
             ["结论", f"底背离 {'、'.join(bottom) if bottom else '无'}；顶背离 {'、'.join(top) if top else '无'}"],
             ["组合描述", f"命中 {_text(summary_payload.get('active_count'))} 档（底 {_text(summary_payload.get('bottom_count'))} / 顶 {_text(summary_payload.get('top_count'))}）；方向状态 {_text(summary_payload.get('direction_state'))}"],
-            ["公式来源", "底背离 = 甲方通达信原式；顶背离 = 镜像对称扩展（已标注，非原式）"],
+            ["公式来源", "底背离 = 参考通达信原式；顶背离 = 镜像对称扩展（已标注，非原式）"],
             ["数值口径", f"{_text(config.get('numerical'))} · 比较 {_text(config.get('compare'))} · 指纹 {_text(config.get('fingerprint'))}"],
             ["变量映射", "XXX=方向（±2↔±1）· SUM_DEV=区段离差和 · MA1=快线 F"],
             ["DEV 条件", "原公式注释掉的条件仅作只读参考（最后一列），不参与主判断"],
@@ -887,7 +887,7 @@ class TechnicalDivergenceSection(SectionRenderer):
             if degraded:
                 parts.append(f'<p class="note">{esc("；".join(fmt_text(item) for item in degraded))}</p>')
             parts.append(
-                f'<p class="note">{esc("口径：以甲方公式为基准，区段离差和用补偿求和、无效值用掩码比较；顶背离为镜像扩展；不做买卖建议。")}</p>'
+                f'<p class="note">{esc("口径：以参考公式为基准，区段离差和用补偿求和、无效值用掩码比较；顶背离为镜像扩展；不做买卖建议。")}</p>'
             )
         return "".join(parts)
 

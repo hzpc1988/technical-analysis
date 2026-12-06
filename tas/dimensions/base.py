@@ -6,7 +6,7 @@
    实现 :meth:`analyze` 返回 :class:`DimensionResult`；
 2. 在 ``dimensions/builtin.py`` 里注册（本仓库内维度），或在自己的包里用 entry point
    ``tas.dimensions = "your_pkg:register"``（第三方维度，本技能核心不用改一行）；
-3. 维度只输出读数/证据/降级，不做评分；选股规则等甲方要求后再开发。
+3. 维度只输出读数/证据/降级，不做评分；选股规则等需求后再开发。
 
 维度之间**不互相调用**：各自只产出自己的 ``DimensionResult``。
 """

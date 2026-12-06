@@ -688,6 +688,9 @@ class SyntheticBarProvider:
         low = np.minimum(open_, close) * (1.0 - np.abs(rng.normal(0.0, 0.004, n)))
         volume = rng.integers(50_000, 500_000, n).astype(float)
         index = pd.bdate_range(end=end_ts, periods=n)
+        # pandas 在 end 落在周末时可能返回 n-1 根；补齐到精确 n 根。
+        if len(index) < n:
+            index = pd.bdate_range(end=end_ts, periods=n + (n - len(index)))[-n:]
         index.name = "date"
         return pd.DataFrame(
             {

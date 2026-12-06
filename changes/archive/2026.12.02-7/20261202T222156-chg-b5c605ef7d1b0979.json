@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "chg-b5c605ef7d1b0979",
+  "ts": "2026-12-02T22:21:56",
+  "kind": "docs",
+  "scope": "technical",
+  "note": "JX措辞精确化：区分最后一次低于与跌破；无事件锚定为首个有效慢线",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "tas/engine/ma_alignment.py",
+      "status": "M",
+      "sha256": "a1f7270abdb293d3dc1333b7fb34b41bbcd5fdc48f560146a65a6b207209d5e2"
+    },
+    {
+      "path": "定义/三个技术条件口径.md",
+      "status": "M",
+      "sha256": "e9ca65bc2e726de34688cbac720f90a34ce388c62cc130c618875eeca780610a"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 82,
+    "hash": "8005a1cc773139a7ade320241941bf1f63b52e731bfa58c7401c3ef0d0240457"
+  }
+}

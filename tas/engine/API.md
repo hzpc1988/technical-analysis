@@ -68,7 +68,7 @@ def segments(close, group, N=1.0, set_="第1组") -> pd.DataFrame
 - **新增**（不破坏基线）：`analyze` 保持原签名；额外提供
   `level_readings(df, N=1.0, set_="第1组") -> dict[str, GroupState]`（等价 analyze，语义更明确）。
 
-## 4. `tas/engine/strength.py` —— 力度（v1 基线，待甲方迭代）
+## 4. `tas/engine/strength.py` —— 力度（v1 基线，待后续迭代）
 
 力度是**段级**概念：方向翻转后进入新段，段结束时比较“这一段比上一段更猛还是更弱”。
 所有阈值从 `spec` 读取，spec 字段见 `spec/strength/default.json`；实现必须允许覆盖。

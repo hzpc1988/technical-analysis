@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "chg-bd166780e38e8d12",
+  "ts": "2026-12-03T09:33:53",
+  "kind": "refactor",
+  "scope": "repo",
+  "note": "旧报告移出仓库；删除3个过期卡片生成器；报告保留策略/默认路径收口",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/build_current_records.py",
+      "status": "M",
+      "sha256": "f8c6cf35b3af9f21738eb54f2b67ba4140fe71a91f68b90bf6d2888d80f1d9d4"
+    },
+    {
+      "path": "scripts/build_selection_cards.py",
+      "status": "M",
+      "sha256": "e289baff8ea9215c22133ee4012e72ef78adb812da1105e7b2c489099d8f227d"
+    },
+    {
+      "path": "scripts/build_selection_compact.py",
+      "status": "D",
+      "sha256": ""
+    },
+    {
+      "path": "scripts/build_selection_dashboard.py",
+      "status": "D",
+      "sha256": ""
+    },
+    {
+      "path": "scripts/build_selection_deliverables.py",
+      "status": "D",
+      "sha256": ""
+    },
+    {
+      "path": "scripts/tdx_financial_condition.py",
+      "status": "M",
+      "sha256": "e805d8dbcc62dfa90f8e154e538fd4c261dc3075f29f40d04c1bb5ab937eb5e3"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "66cdae352394cb8ed2d9b63e76380c8c29029cd304826fc64bf0f764bdf372ce"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 100,
+    "hash": "d2219625fe42788329a2d64ca9b4de2fb3da1f7ae285046c4de3489878a39700"
+  }
+}

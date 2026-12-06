@@ -30,8 +30,9 @@ class TestRoute:
     def test_punctuation_stripped(self):
         assert trig.route(["600519，"])[0] == "analyze"
 
-    def test_removed_selection_triggers_are_unknown(self):
-        assert trig.route(["选股"])[0] == "unknown"
+    def test_selection_triggers_route_screen(self):
+        for token in trig.SCREEN_TRIGGERS:
+            assert trig.route([token])[0] == "screen"
         assert trig.route(["扫描", "600519"])[0] == "unknown"
 
 
@@ -45,7 +46,7 @@ class TestSkillDocSync:
 
     def test_all_registered_triggers_in_skill_md(self, repo_root):
         section = self._section(repo_root)
-        for token in trig.ANALYZE_TRIGGERS + trig.HELP_TRIGGERS:
+        for token in trig.ANALYZE_TRIGGERS + trig.SCREEN_TRIGGERS + trig.HELP_TRIGGERS:
             assert token in section, f"triggers.py 有 {token!r}，但 SKILL.md 没有"
 
     def test_describe_mentions_analyze(self):

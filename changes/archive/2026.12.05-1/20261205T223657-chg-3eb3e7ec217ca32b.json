@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "id": "chg-3eb3e7ec217ca32b",
+  "ts": "2026-12-05T22:36:57",
+  "kind": "feat",
+  "scope": "technical",
+  "note": "势↑段↓新增非首段A/B限制；DBL补1N/2N档位；low全链路；数据不足上报；strict锚/级别修复",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "401d244091c17811307b55c6982f29f6481b496e707afc3564825a1b7dece8dd"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "7d3f2d023cd3e0ef804d4b3bbe6edaf2bccffdd97ec5ae5d2b43c87f34836418"
+    },
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "c9b556d51d787924cce6208fdc3dc75a3687cafba2c39c2cba56a97f260acd0a"
+    },
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "M",
+      "sha256": "9f167ed5ec2f3b483b6bc7d428e9b3b412473fda3038d9d7606a49cd045b7efa"
+    },
+    {
+      "path": "scripts/scan_condition.py",
+      "status": "M",
+      "sha256": "18a922851efed96c385d4e8c921387c2a787713e87f0eab67daaab2a57b5f03f"
+    },
+    {
+      "path": "scripts/tdx_local_scan.py",
+      "status": "M",
+      "sha256": "06242ff6aaf4c10dd81fac4f31813c46b7311dd7660646cf1f3ea6bcf3ac8819"
+    },
+    {
+      "path": "tas/dimensions/technical.py",
+      "status": "M",
+      "sha256": "6f8dfafbb08869c15b2ec5b84aec72903db084208f5d25a76e255e2444af7f94"
+    },
+    {
+      "path": "tas/engine/condition.py",
+      "status": "M",
+      "sha256": "bb8e61c6eff522d85f2bcf32f956ae2b40c3640002939a6b30476e9cae758438"
+    },
+    {
+      "path": "tests/test_condition_fast.py",
+      "status": "M",
+      "sha256": "3212c59f6b3a1143530419681824a00bbb9f2e3f5d4ebf17fe436c8fbd9c9a55"
+    },
+    {
+      "path": "tests/test_data_hub.py",
+      "status": "M",
+      "sha256": "3147227983d9bc14dfad5b25d24f04801f5de1c183821e6e3247360f0b37c683"
+    },
+    {
+      "path": "tests/test_old_restriction.py",
+      "status": "A",
+      "sha256": "e7ddd6827d3ae5e972869fba5c422dc49cb73110215ac2a46bd01636ad362a81"
+    },
+    {
+      "path": "tests/test_scan_condition.py",
+      "status": "M",
+      "sha256": "8572ee8f744784419b7b458edc2bc08898ffade90bd0f74b840ed2ba6d1fc0fc"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "d733ddb9cbc09b1fe05bd7aab9729f94ab49cb3ffe09bc7b51e5970b4f84c481"
+    },
+    {
+      "path": "定义/三个技术条件口径.md",
+      "status": "M",
+      "sha256": "3aec5ffa355f4caba5d1113429acd16e54f3adb0b3292b456c490833fe780abc"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "87ba8762626635e21a61b6f85aa8bae2ecd6f346f0b6def5ddaccbf8960959ba"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 142,
+    "hash": "26f4ee19c6343a32bafe73a729de83e6233478a1ebedbc5ae12452a7f6c2e52e"
+  }
+}

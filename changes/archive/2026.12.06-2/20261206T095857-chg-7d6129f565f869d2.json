@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "chg-7d6129f565f869d2",
+  "ts": "2026-12-06T09:58:57",
+  "kind": "feat",
+  "scope": "data",
+  "note": "新增长历史预取与缓存：腾讯分页+Baostock回退、超时、按缺失股票补；实时循环只读缓存",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "b58324b3b1c585fd20c73a4713a89f27df225fb91622a8c0fe771e7a34e4c409"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "56f8b7c92f851c66a5cd6afaaca50924fabf7507ddd9129bccf4bceed6c94974"
+    },
+    {
+      "path": "scripts/prefetch_long_history.py",
+      "status": "A",
+      "sha256": "021e172c92c7b67153456ab518217e66e9ca71bda2864621664d4e572b1b4c7d"
+    },
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "M",
+      "sha256": "4fb319d87ca19bd29534d5070a78bfdc51bb5213a8d1a5c0b69f4ebc002ef4ef"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "3363f8d35362a6213507b15afdb49bd802d4ac180aa14dd736ed8f2e1a187657"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 150,
+    "hash": "4e19d8608ed1bbb3f44b89dcf0a3191c8978d4b02bd8328745e6404bae38e510"
+  }
+}

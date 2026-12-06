@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "chg-68d4a515946d904e",
+  "ts": "2026-12-03T09:16:34",
+  "kind": "fix",
+  "scope": "realtime",
+  "note": "默认实时/显式回测命令文档收口；realtime 清理未用东方财富残留；口径纪律更新",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "aeefb595025715b014f177f53819e5dcc0d1e3b5007cbb956b3a74e06259131c"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "1aa7ac109bfd838eb8ed48d6a96e8169042ac4586d29818277919fb49c1fd27e"
+    },
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "20c71b2ce63247dc392a55aa1f0cee190160949267bc33818afd3292f424c9a6"
+    },
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "M",
+      "sha256": "49e47bf1ed882d870767b06e91f3e1c1f50ded94e2668a11a8f2410b4402c0c3"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "266d7d44492dcd863aea6d0e0ac51c24e0187e038d7dca3782dc2c95960c4872"
+    },
+    {
+      "path": "定义/三个技术条件口径.md",
+      "status": "M",
+      "sha256": "bf4c31f305ff62d8d88208a154df105f3091b2bb2e9c5d262ec39594317bd25e"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 92,
+    "hash": "9f4191fb84344f581ca2b09dedc756f95fec5f0adce4b90018630d2c361d882e"
+  }
+}

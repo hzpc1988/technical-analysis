@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "id": "chg-2a5ac3ea00a8acaf",
+  "ts": "2026-12-06T19:39:09",
+  "kind": "fix",
+  "scope": "technical",
+  "note": "移除数据不足/规则边界自造分类；LOW仅校验有限；DBL缺失不再静默跳过；术语统一",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "M",
+      "sha256": "3caef85e43b81459afca8cb0e3171645960d0b9009e0366ce3828db4f0f085b7"
+    },
+    {
+      "path": "scripts/scan_condition.py",
+      "status": "M",
+      "sha256": "76ce46d3c21a6c0286604032ad40293cda6032460b0e34a82bd95ea2fc8ce5ff"
+    },
+    {
+      "path": "tests/test_scan_condition.py",
+      "status": "M",
+      "sha256": "170755d5ff4a241bd3a21de03d487da49e3ab77a905a703bc4999a2573c7ddcf"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 166,
+    "hash": "750ef932b02e3dd718717c59b00ab3fc320f5774ff0fe34efac44b870d129ce3"
+  }
+}

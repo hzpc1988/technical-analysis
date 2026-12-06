@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "chg-c2159294116063ef",
+  "ts": "2026-12-05T23:41:09",
+  "kind": "feat",
+  "scope": "technical",
+  "note": "势↑段↑基础限制：第1/2段豁免，第3段起A/B前两段上/下结构；代码文档测试全链路",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "655bf7572b26745aed93fe3eb1b8ce78e2f8f55633629c2a32b371c4d06fe21c"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "dfbf5c9d29dce4b91c27cc72ee042300fd92fb0a2e63a00b1986ef117859d90e"
+    },
+    {
+      "path": "scripts/check_docs.py",
+      "status": "M",
+      "sha256": "d2a23d67fcf104e8db3dbf8bb6bb84c42035e0bb5ac7518744c19e8a6156f329"
+    },
+    {
+      "path": "tas/engine/condition.py",
+      "status": "M",
+      "sha256": "29377a003a0c367c059a18f4c79ea69cb2b24ceeb84b3ae873b86f5e549d322f"
+    },
+    {
+      "path": "tests/test_new_restriction.py",
+      "status": "A",
+      "sha256": "a0458299b25cb0ef287bdb01c53b7de5b596b336b8aba43c8f078bf2e87a011f"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "e0886ba5d346c6c9777301018efe0ad6c80eafa9b4b1fb1a51d94b1d5588a7a7"
+    },
+    {
+      "path": "定义/三个技术条件口径.md",
+      "status": "M",
+      "sha256": "4436b2ef85a5190f3c59cbc997f0a95066d044b3b225c458e91f74ae5cc74418"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "a5bfb28648ccfb216368d76a9d56893be7337430d56a456e3bc8fce168bb1f7d"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 146,
+    "hash": "1a069ad2e7e5e2934ef293258f49d807ca41583333d65da4d1ac0a927ad7d977"
+  }
+}

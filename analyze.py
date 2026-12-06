@@ -10,4 +10,9 @@ import sys
 from tas.cli import main
 
 if __name__ == "__main__":
-    sys.exit(main(["analyze", *sys.argv[1:]]))
+    from tas.skill.triggers import SCREEN_TRIGGERS
+    raw = sys.argv[1:]
+    if raw and raw[0] in SCREEN_TRIGGERS:
+        from scripts.realtime_scan import main as screen_main
+        sys.exit(screen_main(raw[1:]))
+    sys.exit(main(["analyze", *raw]))

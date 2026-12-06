@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "chg-ef57d8472e7cac69",
+  "ts": "2026-12-03T10:57:06",
+  "kind": "refactor",
+  "scope": "docs",
+  "note": "文档门禁改为结构/命令/链接检查；删除词禁式检查",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/check_docs.py",
+      "status": "M",
+      "sha256": "df9f1a433c87be41c4822992f16f9886cc78fdcdae325c42e3e029487db2bc11"
+    },
+    {
+      "path": "scripts/ci_check.py",
+      "status": "M",
+      "sha256": "c95de429ad5f62b34a5f520f56547710d1e0adef9f2a41a050c792bc85565697"
+    },
+    {
+      "path": "tests/test_docs_quality.py",
+      "status": "M",
+      "sha256": "8e3e3520125e335aabc9800bbf69c36f316fbb1878b8c265c84a6fe4e76e5357"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "e4ea1844772b65d994ed5b683a978ce2f62120ba011e815561334e9d1c8e750b"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 110,
+    "hash": "6557df2205752f1daab329398707f6459e7016633839c5c4826ba5689904bee4"
+  }
+}

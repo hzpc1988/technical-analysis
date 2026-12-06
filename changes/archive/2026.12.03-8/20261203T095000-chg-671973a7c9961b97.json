@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "chg-671973a7c9961b97",
+  "ts": "2026-12-03T09:50:00",
+  "kind": "fix",
+  "scope": "spec",
+  "note": "spec strength-default@2 与代码默认版本对齐",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "tas/engine/strength.py",
+      "status": "M",
+      "sha256": "ce7f493d4f50fa7140fcc816ce716f39329a637fbc8843669c18d3780dfd5f07"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 106,
+    "hash": "391aa3b9dc12a5a811dfc122000965042e6f100078fcd8f725a355e4da1d6560"
+  }
+}

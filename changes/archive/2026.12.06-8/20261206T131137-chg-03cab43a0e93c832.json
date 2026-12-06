@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "chg-03cab43a0e93c832",
+  "ts": "2026-12-06T13:11:37",
+  "kind": "fix",
+  "scope": "technical",
+  "note": "锚点当根计入段数；短线样本不足显式上报；缓存as_of/门槛收口",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/prefetch_long_history.py",
+      "status": "M",
+      "sha256": "8386605be4a236dda45bf686392fb5b375859027d08e7ca8bf0d361848aa25ed"
+    },
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "M",
+      "sha256": "fd2bf6d23729a13745ba41f9f437215e8eac64b06a833844d6f2e07e460f1375"
+    },
+    {
+      "path": "scripts/tdx_local_scan.py",
+      "status": "M",
+      "sha256": "0e1925970bd296a92e2ceeb30b776ab60993d8e79818d7177de8af3f023970e8"
+    },
+    {
+      "path": "tas/engine/condition.py",
+      "status": "M",
+      "sha256": "c3f58889d13b4b18f08751b831334f3e323fd528d2d08979e590c30ca1a2c708"
+    },
+    {
+      "path": "tests/test_new_restriction.py",
+      "status": "M",
+      "sha256": "5d4299bb6347797c0b1b24025cc8de25fb26a2046d2da6301e0cc68523abc507"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 162,
+    "hash": "3a4257204936d008b47b47cd617b730166e5117ff4642310ec50d6e15c1f3b8d"
+  }
+}
