@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "chg-ec2cf4c0e896c885",
+  "ts": "2026-12-06T23:25:16",
+  "kind": "feat",
+  "scope": "sync",
+  "note": "新增只读remote_status与staging remote_pull；不自动覆盖工作树",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "c09bbf7398b66dc5e7ed7bba9bd3bf670c2dafd080db78c398660217e9c9c1a5"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "0fd5d6bc7800f8eb834de4f582718061b54bfc646fec59d95863c0a089dd25d6"
+    },
+    {
+      "path": "scripts/remote_pull.py",
+      "status": "A",
+      "sha256": "397c21cc6e017ac30034a556a47d8b4ccb8e71450ca2f4ee6602cd4a630e03a0"
+    },
+    {
+      "path": "scripts/remote_status.py",
+      "status": "A",
+      "sha256": "ef81032212edf49ce889c8d2d49aff8cddc1f42f5c61f9414fa15966a3d28f94"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "d07acdf924787b4407f4e03a1f48ea268e574c036fffed5008df7ecd582dd7de"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 170,
+    "hash": "ec2d74f40c47abbf938c5e8850b5926641bb45e490817f006d7d10b19dfd9207"
+  }
+}

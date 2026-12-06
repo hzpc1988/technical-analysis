@@ -119,3 +119,12 @@ python scripts/prefetch_long_history.py --from-scan
 - 不提供买卖建议、目标价、收益预测。
 
 若数据开始时 64N/128N/256N 已经向上、没有看到“由下转上”的前一根，则以首个有效向上根作为本轮向上起点，不判“锚点缺失”；这解决上市即首段向上的股票。
+
+## 远端同步（只读/分阶段）
+
+```bash
+python scripts/remote_status.py        # 本地 HEAD/工作区 vs Gitee 发布清单
+python scripts/remote_pull.py          # 只拉变化到 reports/sync_staging，不改工作树
+```
+
+不自动覆盖本地；远端更新先到 staging，审查后再人工同步。发布仍走 `scripts/publish_gitee.py`。

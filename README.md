@@ -220,3 +220,12 @@ python scripts/prefetch_long_history.py --from-scan
 补完后重跑选股；实时循环只读 `reports/long_history/` 缓存，不在主循环联网拉长历史。
 
 若数据开始时 64N/128N/256N 已经向上、没有看到“由下转上”的前一根，则以首个有效向上根作为本轮向上起点，不判“锚点缺失”；这解决上市即首段向上的股票。
+
+## 远端同步（只读/分阶段）
+
+```bash
+python scripts/remote_status.py        # 本地 HEAD/工作区 vs Gitee 发布清单
+python scripts/remote_pull.py          # 只拉变化到 reports/sync_staging，不改工作树
+```
+
+不自动覆盖本地；远端更新先到 staging，审查后再人工同步。发布仍走 `scripts/publish_gitee.py`。
