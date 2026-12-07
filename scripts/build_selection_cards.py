@@ -156,8 +156,7 @@ button.detail{{padding:2px 7px;font-size:10.5px;border-radius:5px;color:var(--bl
   </div>
 
   <div class="toolbar">
-    <button class="active" data-f="all">全部</button>
-    {buttons_html}
+        {buttons_html}
     <input id="q" placeholder="搜索代码 / 名称 / 组别">
     <span class="count">共 <b id="total">{count}</b> 只</span>
   </div>
@@ -231,7 +230,12 @@ function apply() {{
   }});
   render(list); document.getElementById('total').textContent=list.length;
 }}
-document.querySelectorAll('button[data-f]').forEach(b=>b.onclick=()=>{{document.querySelectorAll('button[data-f]').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.f;apply();}});
+document.querySelectorAll('button[data-f]').forEach(b=>b.onclick=()=>{{
+  const same = filter === b.dataset.f;
+  document.querySelectorAll('button[data-f]').forEach(x=>x.classList.remove('active'));
+  if (same) {{ filter = 'all'; }} else {{ b.classList.add('active'); filter = b.dataset.f; }}
+  apply();
+}});
 document.getElementById('q').oninput=apply;
 apply();
 </script>

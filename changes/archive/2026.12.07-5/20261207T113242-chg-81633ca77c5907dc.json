@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "chg-81633ca77c5907dc",
+  "ts": "2026-12-07T11:32:42",
+  "kind": "fix",
+  "scope": "report",
+  "note": "移除全部按钮；重复点击组别恢复全部",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/build_selection_cards.py",
+      "status": "M",
+      "sha256": "48591583282ba30c0afb61c26e93cb518e41570759ec115918da4895733c6f79"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 180,
+    "hash": "7e0a366b7dd5818ef99f35f9246cad78fb5372ac75eaeba61b65a03f679e2415"
+  }
+}
