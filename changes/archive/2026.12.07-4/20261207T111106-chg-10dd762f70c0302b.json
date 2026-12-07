@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "chg-10dd762f70c0302b",
+  "ts": "2026-12-07T11:11:06",
+  "kind": "fix",
+  "scope": "report",
+  "note": "全部按钮去掉只数，仅保留当前计数区",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/build_selection_cards.py",
+      "status": "M",
+      "sha256": "b6ff00a9005d4fc7ad2ef7880534bd66ef679fe3ea81158feec4db9194a88d09"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 178,
+    "hash": "9c474aecea6b8d8612381b71622d507b0d6f95c8e353a6cdd9cc82aaadd824e3"
+  }
+}

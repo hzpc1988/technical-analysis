@@ -156,7 +156,7 @@ button.detail{{padding:2px 7px;font-size:10.5px;border-radius:5px;color:var(--bl
   </div>
 
   <div class="toolbar">
-    <button class="active" data-f="all">全部（{count}）</button>
+    <button class="active" data-f="all">全部</button>
     {buttons_html}
     <input id="q" placeholder="搜索代码 / 名称 / 组别">
     <span class="count">共 <b id="total">{count}</b> 只</span>
