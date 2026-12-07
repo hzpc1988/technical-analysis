@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "chg-3e4981ef34d102c0",
+  "ts": "2026-12-07T10:53:02",
+  "kind": "fix",
+  "scope": "report",
+  "note": "恢复老版报告文字/结构，仅采用新版配色与线条",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/build_selection_cards.py",
+      "status": "M",
+      "sha256": "2d0f1d4547ebac2c39dbebb4b96434e33b092a3b506ad89bb0cd174c2d456db6"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "d9cc6f06cc9aca705ab90344ec0f88b935fedf55e8b577832fee954b61539de9"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 176,
+    "hash": "9e02811793e8a1c152bda8a8d904a9d37c1f290c1ead52d6b9cfdf5836c71e82"
+  }
+}
