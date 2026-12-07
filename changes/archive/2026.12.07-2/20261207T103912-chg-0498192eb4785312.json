@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "chg-0498192eb4785312",
+  "ts": "2026-12-07T10:39:12",
+  "kind": "feat",
+  "scope": "report",
+  "note": "重做选股HTML：KPI总览、组别分布、筛选排序、现代卡片、明细展开、移动端与打印",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "scripts/build_selection_cards.py",
+      "status": "M",
+      "sha256": "b6bf7513a967b3a3b50545458df43964cec8e520643ee0bbd55c81e15f24daf4"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "97a759c610a907be8fec5cf34e0f582e32aab214e8d8a57ac462dcd2eb06bcbc"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 174,
+    "hash": "d697c1898407f9190489a8bde4b04dcd9ef35babdd5729f5690b4a27331f7b23"
+  }
+}
