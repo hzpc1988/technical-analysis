@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "chg-362dafccca7055d1",
+  "ts": "2026-12-07T09:09:58",
+  "kind": "feat",
+  "scope": "sync",
+  "note": "新增sync_apply安全fast-forward与session_start开场守卫",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "e0b1fe62f16fd58164c383ad8fc8f97e4ed780811f5be3392977c849383d1d9b"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "6770ef6612b8563edc873a787ad28d08837c0f36b37a49d696ebbd8c412c9b37"
+    },
+    {
+      "path": "scripts/session_start.py",
+      "status": "A",
+      "sha256": "60be370b2a53bb19ec23c99092b2c198c74cb10bb51164a4c997b72ff53f3711"
+    },
+    {
+      "path": "scripts/sync_apply.py",
+      "status": "A",
+      "sha256": "747a370dece55568ab547f3c8dd1f4cf09816686aefdfeae6e7c8ee984036309"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "d9cc6f06cc9aca705ab90344ec0f88b935fedf55e8b577832fee954b61539de9"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 172,
+    "hash": "94193a1a471014a6b65ca6b835f63652b91eb795b2c9e357e007dba81a91fb9d"
+  }
+}

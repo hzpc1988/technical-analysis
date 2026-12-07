@@ -128,3 +128,12 @@ python scripts/remote_pull.py          # 只拉变化到 reports/sync_staging，
 ```
 
 不自动覆盖本地；远端更新先到 staging，审查后再人工同步。发布仍走 `scripts/publish_gitee.py`。
+
+## 自动安全对齐
+
+```bash
+python scripts/session_start.py        # 只检查
+python scripts/session_start.py --auto # 仅在远端是本地后代、工作区干净时 fast-forward
+```
+
+`safe_apply` 应用后跑完整门禁；失败自动回滚到旧 HEAD。不自动合并分叉，不自动 force。
