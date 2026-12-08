@@ -17,8 +17,8 @@
 
 3. **更实用**
    - 动态窗口 HHV/LLV 用单调队列 O(n)，长序列不再 O(n²)；
-   - 输出最近事件（bar/日期/数值/父层高低点距离），不只最后一根；
-   - 每档带状态与质量标记：样本不足、父层未出现峰值、无事件，都不静默；
+   - 输出最近事件（bar/日期/数值/较高级别高低点距离），不只最后一根；
+   - 每档带状态与质量标记：样本不足、较高级别未出现峰值、无事件，都不静默；
    - 结果带 ``config`` 指纹与 ``assumptions``，可复现、可审计。
 
 公式（参考原始）与变量映射见 ``定义/背离口径-v2.md``；底背离严格对应原式，
@@ -138,7 +138,7 @@ def _rolling_naive(x: np.ndarray, n: Any, fn) -> np.ndarray:
 def _rolling_extreme(x: np.ndarray, n: Any, mode: str) -> np.ndarray:
     """动态窗口 HHV/LLV。
 
-    窗口 n 由 BARSLAST 派生，``left = i - n + 1`` 在每个父层段内保持不变、
+    窗口 n 由 BARSLAST 派生，``left = i - n + 1`` 在每个较高级别段内保持不变、
     在事件处只向右跳（非减），因此可用单调队列 O(n)。若检测到 left 非单调，
     自动回退到朴素实现（正确性优先）。
     """
@@ -275,8 +275,8 @@ def _bottom_pair(child: Dict[str, np.ndarray], parent: Dict[str, np.ndarray], co
 
     # 掩码比较：无效处为 NaN，不用 999999 哨兵
     sum_cond = np.where(cd == _DOWN, sum_dev, np.nan)
-    prior_low = _rolling_extreme(sum_cond, bars_since_peak, "min")
-    active = (pd == _DOWN) & (cd == _DOWN) & np.isfinite(prior_low) & (sum_dev > prior_low)
+    prior_min_sum_dev = _rolling_extreme(sum_cond, bars_since_peak, "min")
+    active = (pd == _DOWN) & (cd == _DOWN) & np.isfinite(prior_min_sum_dev) & (sum_dev > prior_min_sum_dev)
     active &= np.isfinite(sum_dev)
 
     dev_cond = np.where(cd == _DOWN, dev, np.nan)
@@ -287,7 +287,7 @@ def _bottom_pair(child: Dict[str, np.ndarray], parent: Dict[str, np.ndarray], co
         "reference_active_dev": dev_active,
         "child_sum_dev": sum_dev,
         "child_dev": dev,
-        "prior_low": prior_low,
+        "prior_low": prior_min_sum_dev,
         "prior_dev_low": prior_dev_low,
         "bars_since_parent_extreme": bars_since_peak,
         "bars_since_parent_flip": bars_since_up,
@@ -421,7 +421,7 @@ def analyze(
         if hit:
             active.append(name)
 
-    # 每档状态更细：父层未出现峰/谷、样本不足
+    # 每档状态更细：较高级别未出现峰/谷、样本不足
     for name in list(levels):
         if levels[name]["active"]:
             continue
@@ -455,7 +455,7 @@ def analyze(
             "SUM_DEV=区段离差和（补偿求和，随方向翻转重置）",
             "底背离严格对应参考公式；顶背离=镜像对称扩展（非通达信原式，已标注）",
             "原公式注释掉的 DEV 第二条件作为只读参考（reference_dev_active），不参与主判断",
-            "HHV/LLV 窗口为 0 或未出现父层峰/谷时不算背离",
+            "HHV/LLV 窗口为 0 或未出现较高级别峰/谷时不算背离",
         ],
     }
 

@@ -877,7 +877,7 @@ class TechnicalDivergenceSection(SectionRenderer):
             ["DEV 条件", "原公式注释掉的条件仅作只读参考（最后一列），不参与主判断"],
         ]
         parts: List[str] = [table(
-            ["档位", "方向", "子层 → 父层", "背离", "子层离差和", "前极值", "距父层极值(根)", "状态", "DEV 参考"],
+            ["档位", "方向", "级别对比", "背离", "当前档 SUM_DEV", "窗口最小值", "距峰值(根)", "状态", "DEV 参考"],
             rows,
         ), kv_table(summary)]
         if not rows:

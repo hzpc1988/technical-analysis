@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "chg-8b48efc4431afb93",
+  "ts": "2026-12-08T09:24:18",
+  "kind": "fix",
+  "scope": "technical",
+  "note": "DBL口径明确为SUM_DEV大于向下段最小值；移除父层子层文案；补回归",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "tas/engine/condition.py",
+      "status": "M",
+      "sha256": "cf35dcf3c71d91be10dc04a7c059601ca1a5f731dd628b537fbcc4dba54197de"
+    },
+    {
+      "path": "tas/engine/divergence.py",
+      "status": "M",
+      "sha256": "d80e3fecc467c667e7b0fde27384e00f26c1de8c78531fbb64f79564c7372211"
+    },
+    {
+      "path": "tas/report/sections.py",
+      "status": "M",
+      "sha256": "805d0e9bb1ea22329a9bdd0dfc45fc3c5f05222e13f6a2a57043f295cd8f27b1"
+    },
+    {
+      "path": "tests/test_divergence.py",
+      "status": "M",
+      "sha256": "b3e6f6641a32bef04be7faaa32d8654a3099da65199ff41390d50ad8f1940e24"
+    },
+    {
+      "path": "定义/三个技术条件口径.md",
+      "status": "M",
+      "sha256": "16a6912e40edd8bac6410835ec651f770b54a62b67e028cd7f8fddfc16336d4c"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 182,
+    "hash": "ea845e2a3e1f31e724852a18f7485254b3d8fd00e593167539d716032dd44c9c"
+  }
+}

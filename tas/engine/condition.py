@@ -38,7 +38,7 @@ from .divergence import DivergenceConfig, series as divergence_series
 from .fenxingbiduanshi import dev_series, direction, lines_by_base
 from .ma_alignment import AlignmentConfig, series as alignment_series
 
-#: 三组 → 该组的 (势基准, 段基准)；笔背离档位固定为子层笔/父层段。
+#: 三组 → 该组的 (势基准, 段基准)；笔背离档位固定为低级别笔/高级别段。
 GROUP_SPECS: Tuple[Tuple[str, str, int, int], ...] = (
     ("第1组", "第1组（默认/标准组）", 64, 16),
     ("第2组", "第2组（2倍组）", 128, 32),

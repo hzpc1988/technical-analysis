@@ -213,3 +213,21 @@ class TestAnalyze:
             dv.DivergenceConfig(compare="price")
         with pytest.raises(ValueError):
             dv.DivergenceConfig(numerical="float32")
+
+
+class TestSumDevSemantics:
+    def test_current_above_min_of_down_segment(self):
+        """底背离第5点：当前 SUM_DEV > 向下段最小 SUM_DEV，负数越大（越接近0）越通过。"""
+        child = {
+            "direction": np.array([-1, -1, -1, -1, -1], dtype=float),
+            "f": np.array([1.0, 2.0, 3.0, 2.0, 1.0]),
+            "sum_dev_precise": np.array([-100.0, -100.0, -100.0, -100.0, -80.0]),
+            "dev_precise": np.array([-1.0, -1.0, -1.0, -1.0, -1.0]),
+            "sum_dev_core": np.full(5, np.nan),
+            "dev_core": np.full(5, np.nan),
+        }
+        parent = {"direction": np.array([-1, 1, 1, -1, -1], dtype=float), "f": np.array([1.0, 2.0, 3.0, 2.0, 1.0])}
+        out = dv._bottom_pair(child, parent, dv.DivergenceConfig(directions=("bottom",), numerical="compensated"))
+        assert out["prior_low"][4] == -100.0
+        assert not out["active"][3]
+        assert out["active"][4]
