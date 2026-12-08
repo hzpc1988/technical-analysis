@@ -1,9 +1,9 @@
 {
   "manifest_version": 1,
-  "skill_version": "2.22.5",
+  "skill_version": "2.22.6",
   "contract_version": 2,
   "file_count": 157,
-  "generated_at": "2026-12-08T10:02:05",
+  "generated_at": "2026-12-08T10:11:13",
   "files": {
     ".ta-skill.json": {
       "sha256": "a0d967acb6fef445609ebb5941b8de3c7c380a2099a54b55624e91f91dc71bc0",
@@ -14,15 +14,15 @@
       "size": 6951
     },
     "CHANGELOG.md": {
-      "sha256": "7ef454f0099a2c910a6e6a8f1ccce9812903ba0c7331041d9325b5c4e63212e1",
-      "size": 15833
+      "sha256": "e054d1bb4f11831b4d0ba7918252a581ba4113e8c9555192b7f57f008adbe567",
+      "size": 15966
     },
     "README.md": {
       "sha256": "6770ef6612b8563edc873a787ad28d08837c0f36b37a49d696ebbd8c412c9b37",
       "size": 9331
     },
     "SKILL.md": {
-      "sha256": "5acac1de5980cef1c8d057fcbdffd54054287da9599b130dccf40e66440febc7",
+      "sha256": "fb4a29fc12f87d1c927903046ab2179657185d89961789a31daeaa6a6f2c1d62",
       "size": 6087
     },
     "analyze.py": {
@@ -30,7 +30,7 @@
       "size": 610
     },
     "pyproject.toml": {
-      "sha256": "56c292efde557b895845a705a572e050c4a296bcf94df75569d80192f37b2904",
+      "sha256": "f446e5e2685821678d09850e449fe898f128b07fea944749ed2e08a7ec179265",
       "size": 863
     },
     "scripts/auto_release.py": {
@@ -418,7 +418,7 @@
       "size": 11889
     },
     "tas/version.py": {
-      "sha256": "d2cea0ffc0181eac979afc2b186b1ea95f64fa520374c3157ca3a799b23207e1",
+      "sha256": "284b58fef68856919f2d52d82f07a573d432d98c99759efe9955fce17369b375",
       "size": 707
     },
     "tests/conftest.py": {
@@ -606,12 +606,12 @@
       "size": 6160
     },
     "交付说明.md": {
-      "sha256": "2431fa0b955fcf4cd4fc013ebc897d242c86e707f28f249a9c4328ec5565ff0a",
+      "sha256": "349542319e75d0fa2413458e3ce587ba0cd28a3e7d6226099fd85933e5148fc5",
       "size": 5623
     },
     "定义/三个技术条件口径.md": {
-      "sha256": "e099b72cb9a1f930344a275264437be073f2ed8b4ca9e7d5c879b832560b5fc4",
-      "size": 14404
+      "sha256": "9915a84bb6ac71b2f8d4f5400a56f26f23ca3b63e795345f11c00bd28e617a01",
+      "size": 14169
     },
     "定义/分型笔段势-均线组-方向-力度.md": {
       "sha256": "aca61140f709926b0b85dbfab16ecd319207f670173d8a1af7dc4d6047ed2544",

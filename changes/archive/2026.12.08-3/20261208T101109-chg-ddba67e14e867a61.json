@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "chg-ddba67e14e867a61",
+  "ts": "2026-12-08T10:11:09",
+  "kind": "fix",
+  "scope": "docs",
+  "note": "压缩DBL口径文档到长度闸门内",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "定义/三个技术条件口径.md",
+      "status": "M",
+      "sha256": "9915a84bb6ac71b2f8d4f5400a56f26f23ca3b63e795345f11c00bd28e617a01"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 186,
+    "hash": "1107746526e1e8409bd72f3356d3c87cd081238c3088d7bf41c41211e8c8da6d"
+  }
+}
