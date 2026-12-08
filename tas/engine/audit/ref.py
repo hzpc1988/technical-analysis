@@ -61,6 +61,7 @@ def valuewhen(cond: List[bool], x: List) -> List:
 
 
 def barslast(cond: List[bool]) -> List[int]:
+    """通达信基线适配器：从未成立返回 0；生产代码不用这个默认语义。"""
     """BARSLAST(COND)：距上一次 COND 为真的根数；当根真为 0；从未真过为 0。"""
     out: List[int] = []
     last = None

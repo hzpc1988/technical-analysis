@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "chg-27bce3212ce53196",
+  "ts": "2026-12-08T14:26:08",
+  "kind": "feat",
+  "scope": "policy",
+  "note": "固化仓库定位与BARSLAST语义：生产安全默认，通达信仅基线适配",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "122ece3caad19b65d4eb4466659ff5d477367ade462112fe13a8e7996ac2966e"
+    },
+    {
+      "path": "tas/engine/audit/ref.py",
+      "status": "M",
+      "sha256": "d011a557b49dcb919035f89965361b0df7557d3f5f531e16d57837ce08cf011c"
+    },
+    {
+      "path": "tas/engine/divergence.py",
+      "status": "M",
+      "sha256": "c0918ff9db4cc4fdf91803bf3a964555ab1f0902bc84ea527ba004c281a19752"
+    },
+    {
+      "path": "tests/test_repo_policy.py",
+      "status": "A",
+      "sha256": "e03a570d791bd63366a8d219236b015cddc5bd09b1d6fdec988d49c41a1b493b"
+    },
+    {
+      "path": "定义/三个技术条件口径.md",
+      "status": "M",
+      "sha256": "64d0667e385ba71e8cfc22f7e2c0c6a414d7074106b600747b84454e75b3c8c1"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "6bf28ac306fe67a09d414038a780b2acab04d3413193301d743af0066610120a"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 188,
+    "hash": "c5562ec3313d62aabcb83ebe17f3013f4f69740bf1479243ea31c809c0ed843f"
+  }
+}

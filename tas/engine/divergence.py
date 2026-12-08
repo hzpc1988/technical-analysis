@@ -261,12 +261,12 @@ def _prepare(close: np.ndarray, N: float, config: DivergenceConfig) -> Dict[str,
 
 
 def _bottom_pair(child: Dict[str, np.ndarray], parent: Dict[str, np.ndarray], config: DivergenceConfig) -> Dict[str, np.ndarray]:
-    """DBL：当前较低级别向下笔的 SUM_DEV > 自上一较高级别向上段的 F 最高点以来、所有较低级别向下笔 SUM_DEV 的最小值。
+    """DBL：当前低级别向下时，当根 SUM_DEV > 自上一高级别向上段 F 最高点以来、所有低级别向下根 SUM_DEV 的最小值。
 
-    代码中的 ``ma1_high`` 是上一较高级别向上段内较低级别 F 的 HHV；
-    ``parent_peak`` 是该最高点；``bars_since_peak`` 之后的窗口内，
-    ``prior_min_sum_dev`` 取所有较低级别向下笔的 SUM_DEV 最小值。
-    判断严格 ``>``；当前值若创新低，自己就是最小值，不会通过。
+    对应公式：``SUM_DEV_1N > LLV(IF(1N向下, SUM_DEV_1N, inf),
+    BARSLAST(F_1N=HHV(F_1N, 自4N转上以来) AND 4N向上))``。
+    比较的是当根 SUM_DEV。严格大于；
+    当前值若创新低，它自己就是最小值，不通过。
     """
     cd = child["direction"]
     pd = parent["direction"]

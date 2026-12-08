@@ -1,28 +1,28 @@
 {
   "manifest_version": 1,
-  "skill_version": "2.22.6",
+  "skill_version": "2.23.0",
   "contract_version": 2,
-  "file_count": 157,
-  "generated_at": "2026-12-08T10:11:13",
+  "file_count": 158,
+  "generated_at": "2026-12-08T14:26:13",
   "files": {
     ".ta-skill.json": {
       "sha256": "a0d967acb6fef445609ebb5941b8de3c7c380a2099a54b55624e91f91dc71bc0",
       "size": 2907
     },
     "AGENTS.md": {
-      "sha256": "e0b1fe62f16fd58164c383ad8fc8f97e4ed780811f5be3392977c849383d1d9b",
-      "size": 6951
+      "sha256": "122ece3caad19b65d4eb4466659ff5d477367ade462112fe13a8e7996ac2966e",
+      "size": 7666
     },
     "CHANGELOG.md": {
-      "sha256": "e054d1bb4f11831b4d0ba7918252a581ba4113e8c9555192b7f57f008adbe567",
-      "size": 15966
+      "sha256": "c656785e151c0c1528f2220f1861f059b80e78ce440dd9db14320877849544a9",
+      "size": 16148
     },
     "README.md": {
       "sha256": "6770ef6612b8563edc873a787ad28d08837c0f36b37a49d696ebbd8c412c9b37",
       "size": 9331
     },
     "SKILL.md": {
-      "sha256": "fb4a29fc12f87d1c927903046ab2179657185d89961789a31daeaa6a6f2c1d62",
+      "sha256": "ed480e9c560093fb7f3b33ee2d0c59e8f8233a8b80ba651d484becda8dbc6a9f",
       "size": 6087
     },
     "analyze.py": {
@@ -30,7 +30,7 @@
       "size": 610
     },
     "pyproject.toml": {
-      "sha256": "f446e5e2685821678d09850e449fe898f128b07fea944749ed2e08a7ec179265",
+      "sha256": "0fc2298a3aeca46335f17266e6b7a378e617ff8956828fbb01960cc7b6eb00c2",
       "size": 863
     },
     "scripts/auto_release.py": {
@@ -318,8 +318,8 @@
       "size": 1958
     },
     "tas/engine/audit/ref.py": {
-      "sha256": "f95b1e98ac19738ee4ebbbf87f28c77655d05c47ac9ce6f327bbbee2a2b8445f",
-      "size": 5352
+      "sha256": "d011a557b49dcb919035f89965361b0df7557d3f5f531e16d57837ce08cf011c",
+      "size": 5608
     },
     "tas/engine/audit/verify_full.py": {
       "sha256": "eb043de9b603849da9ec7b785daf7585f8ab5ce735c0e810a7d730331dbcb743",
@@ -330,8 +330,8 @@
       "size": 26550
     },
     "tas/engine/divergence.py": {
-      "sha256": "ca1962c0bc514524eb188bba0806e834396cb00e7a679dc05a0e03217e0ac7d8",
-      "size": 20688
+      "sha256": "c0918ff9db4cc4fdf91803bf3a964555ab1f0902bc84ea527ba004c281a19752",
+      "size": 20596
     },
     "tas/engine/divergence_confluence.py": {
       "sha256": "865f6e9579671e23485a0d90cc11d2a1a600ea20d3d0eb34d1c7ae67d745a55a",
@@ -418,7 +418,7 @@
       "size": 11889
     },
     "tas/version.py": {
-      "sha256": "284b58fef68856919f2d52d82f07a573d432d98c99759efe9955fce17369b375",
+      "sha256": "8f2d5540d9f294d26e3f390effff737cd1cf7e8c79e76f64ef334d78988088ce",
       "size": 707
     },
     "tests/conftest.py": {
@@ -549,6 +549,10 @@
       "sha256": "026e75ae40c3cef5e03602b821c637337a787c8bcacfcb635623bc4e4c75c168",
       "size": 4193
     },
+    "tests/test_repo_policy.py": {
+      "sha256": "e03a570d791bd63366a8d219236b015cddc5bd09b1d6fdec988d49c41a1b493b",
+      "size": 1081
+    },
     "tests/test_report_format.py": {
       "sha256": "46c07cf0801454d0250ad1ec522234e8e2f0d253cf4529b99685ec0ca1346856",
       "size": 7524
@@ -606,20 +610,20 @@
       "size": 6160
     },
     "交付说明.md": {
-      "sha256": "349542319e75d0fa2413458e3ce587ba0cd28a3e7d6226099fd85933e5148fc5",
+      "sha256": "260765e1a86c65fd3c348b0c1757ee6b377f8a082ac182df99a33016238b0b23",
       "size": 5623
     },
     "定义/三个技术条件口径.md": {
-      "sha256": "9915a84bb6ac71b2f8d4f5400a56f26f23ca3b63e795345f11c00bd28e617a01",
-      "size": 14169
+      "sha256": "64d0667e385ba71e8cfc22f7e2c0c6a414d7074106b600747b84454e75b3c8c1",
+      "size": 14295
     },
     "定义/分型笔段势-均线组-方向-力度.md": {
       "sha256": "aca61140f709926b0b85dbfab16ecd319207f670173d8a1af7dc4d6047ed2544",
       "size": 6744
     },
     "文件索引.md": {
-      "sha256": "d9cc6f06cc9aca705ab90344ec0f88b935fedf55e8b577832fee954b61539de9",
-      "size": 18853
+      "sha256": "6bf28ac306fe67a09d414038a780b2acab04d3413193301d743af0066610120a",
+      "size": 18927
     },
     "架构论证方案.md": {
       "sha256": "d4d3eb09f9525751c7b39563de38f1dfd677701e21ed16fab7477ff551340107",
