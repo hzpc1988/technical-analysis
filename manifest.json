@@ -1,9 +1,9 @@
 {
   "manifest_version": 1,
-  "skill_version": "2.24.0",
+  "skill_version": "2.24.1",
   "contract_version": 2,
   "file_count": 160,
-  "generated_at": "2026-12-09T11:30:03",
+  "generated_at": "2026-12-09T12:19:36",
   "files": {
     ".ta-skill.json": {
       "sha256": "a0d967acb6fef445609ebb5941b8de3c7c380a2099a54b55624e91f91dc71bc0",
@@ -14,15 +14,15 @@
       "size": 8006
     },
     "CHANGELOG.md": {
-      "sha256": "2eb90c8362b898da680bb455f88f82862b226764e71b16afb38a6fed74417898",
-      "size": 16496
+      "sha256": "dcc4cfb2b41f887f9e17f28f067274009c708f3ffc2429045d0807ffa849abf4",
+      "size": 16667
     },
     "README.md": {
       "sha256": "87c0f33d888e1b8c794521d754edbfa18de0533db599cdcbc2d5d0e42262725d",
       "size": 9574
     },
     "SKILL.md": {
-      "sha256": "5d32c00bf5a1cb926fb8d7f9c6910bf0dcd1cd58e5acfb60b9d83b63870819bb",
+      "sha256": "95ce0f003fa604ccddbcca2027f8c8253f2e3c539a6d12f9580d56a43913bd0a",
       "size": 6087
     },
     "analyze.py": {
@@ -30,7 +30,7 @@
       "size": 610
     },
     "pyproject.toml": {
-      "sha256": "19d0c0632dae2ac9decee30adf3714c3b7f0b274a48ab6ae1de5596558778f93",
+      "sha256": "05282ec7057a4a7022a204e09b486c650763b234fd8d3657b550aa9641a129c4",
       "size": 726
     },
     "scripts/auto_release.py": {
@@ -74,8 +74,8 @@
       "size": 1960
     },
     "scripts/cloud_select.py": {
-      "sha256": "e9fa6e9d93f2a45b4ce82843d03f76ced444b003823cd5b523592929871260c4",
-      "size": 5774
+      "sha256": "fd5e2899cc0460acdf1b0a552cd694bc137df130f2a1c3a4b8b6bf0940eedc43",
+      "size": 6260
     },
     "scripts/cninfo_authoritative.py": {
       "sha256": "126ba65e01f7697e91ae34e81d5ec00962d0964f81aaa2910c3eb0a4a8f12001",
@@ -110,8 +110,8 @@
       "size": 10536
     },
     "scripts/eastmoney_financial_periods.py": {
-      "sha256": "b4828d394bb33e8f6a0600da91bc41870afbd2446dfc68cfb8e4813d45716535",
-      "size": 3693
+      "sha256": "a00cf73b1b4a99017f9b987ef70a36559276baf0e0e015ac334d739ae168223a",
+      "size": 3828
     },
     "scripts/prefetch_bars.py": {
       "sha256": "e4f20f59bf4ecdfa4017cae7e3a566924bde0740c99723a5f25408d4fd0bc0db",
@@ -158,8 +158,8 @@
       "size": 10153
     },
     "scripts/tdx_financial_screen_all.py": {
-      "sha256": "07384447ab815d8e94ab9df73a97b6b16101c61863efa85035d56cbadc1a6f69",
-      "size": 5605
+      "sha256": "1edbd25c6fa6236d8786103c626fbaa2b2a28c473da5f01789db52a635a393e2",
+      "size": 5698
     },
     "scripts/tdx_local_scan.py": {
       "sha256": "0e1925970bd296a92e2ceeb30b776ab60993d8e79818d7177de8af3f023970e8",
@@ -426,7 +426,7 @@
       "size": 11889
     },
     "tas/version.py": {
-      "sha256": "b1dc53a294d50bb7d77a147698ab2a6b1a463cd2cd5b22a9ed11b4a62273a6d5",
+      "sha256": "4fafebaa076c18cd9d009492dd4885c947fcd854f006bd76499707e13cd9bf7d",
       "size": 707
     },
     "tests/conftest.py": {
@@ -618,7 +618,7 @@
       "size": 6160
     },
     "交付说明.md": {
-      "sha256": "bc6d5a6361a693d03c5baefe302b727e40a994dd6faf5307601f614eb22463b2",
+      "sha256": "3f101c6d58e73974f0d014fd9c7761d6808f4a1afdedefedc516e46820b359b2",
       "size": 5623
     },
     "定义/三个技术条件口径.md": {

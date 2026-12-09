@@ -56,7 +56,9 @@ def screen(periods, *, latest_only: bool = False):
     # 公式只要求本季/上1季/上2季 >10000；上3季是分母，只要求可定义（非0）
     valid_abs = (v0 > 10000) & (v1 > 10000) & (v2 > 10000) & np.isfinite(v3) & (v3 != 0)
     valid_prior = np.all(np.isfinite(prior4), axis=0)
-    cwtj1 = (valid_abs & valid_prior & (v0 > np.nanmax(prior4, axis=0))
+    prior_safe = np.where(np.isfinite(prior4), prior4, -np.inf)
+    prior_max = np.max(prior_safe, axis=0)
+    cwtj1 = (valid_abs & valid_prior & (v0 > prior_max)
              & (g1 >= 5) & (g2 >= 3) & (g3 >= 3) & ((g1 + g2 + g3) >= 15))
 
     # 条件2：最近三季单季扣非同比；负基数分母取绝对值

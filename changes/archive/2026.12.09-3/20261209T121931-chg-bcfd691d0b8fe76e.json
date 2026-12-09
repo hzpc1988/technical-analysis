@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "id": "chg-bcfd691d0b8fe76e",
+  "ts": "2026-12-09T12:19:31",
+  "kind": "fix",
+  "scope": "cloud",
+  "note": "DMSK TTM/单季修正、名称/缓存、去nanmax警告；本地默认保持TDX",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/cloud_select.py",
+      "status": "M",
+      "sha256": "fd5e2899cc0460acdf1b0a552cd694bc137df130f2a1c3a4b8b6bf0940eedc43"
+    },
+    {
+      "path": "scripts/eastmoney_financial_periods.py",
+      "status": "M",
+      "sha256": "a00cf73b1b4a99017f9b987ef70a36559276baf0e0e015ac334d739ae168223a"
+    },
+    {
+      "path": "scripts/tdx_financial_screen_all.py",
+      "status": "M",
+      "sha256": "1edbd25c6fa6236d8786103c626fbaa2b2a28c473da5f01789db52a635a393e2"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 194,
+    "hash": "8ec8d61dd494b29841379c2cdeaff84ee396be0da00cbc98bf3c6ff54633b05b"
+  }
+}

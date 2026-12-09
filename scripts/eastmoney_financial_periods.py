@@ -82,7 +82,9 @@ def load_periods(cache_dir: Path | str = "reports/tdx_financial_cache_east") -> 
             ttm = sum(parts) if all(x is not None and math.isfinite(x) for x in parts) else None
             col233.append(q if q is not None and math.isfinite(q) else float("nan"))
             col309.append(ttm if ttm is not None else float("nan"))
-        out[compact] = pd.DataFrame({"col233": col233, "col309": col309}, index=codes)
+        df = pd.DataFrame({"col233": col233, "col309": col309}, index=codes)
+        df.attrs["names"] = {str(code): str((raw.get(p) or {}).get(code, {}).get("name") or code) for code in codes}
+        out[compact] = df
     return out
 
 

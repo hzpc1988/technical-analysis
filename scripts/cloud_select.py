@@ -61,7 +61,6 @@ def main() -> int:
     ap.add_argument("--financial-cache", default=str(ROOT / "reports/tdx_financial_cache_east"))
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--symbols", nargs="*", default=None)
-    ap.add_argument("--workers", type=int, default=6)
     args = ap.parse_args()
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -80,10 +79,18 @@ def main() -> int:
     print("[2/3] 外部 K 线（腾讯长历史，失败回退 Baostock）", flush=True)
     rows: List[Dict[str, Any]] = []
     errors = []
+    cache_dir = Path(args.cache)
+    cache_dir.mkdir(parents=True, exist_ok=True)
     for item in candidates:
         symbol = item["symbol"]
+        cache_file = cache_dir / f"{symbol}_{args.as_of}.json"
         try:
-            bars = fetch_long_history(symbol, args.as_of)
+            if cache_file.exists():
+                bars = json.loads(cache_file.read_text(encoding="utf-8"))
+            else:
+                bars = fetch_long_history(symbol, args.as_of)
+                if len(bars) >= 300:
+                    cache_file.write_text(json.dumps(bars, ensure_ascii=False) + "\n", encoding="utf-8")
         except Exception as exc:  # noqa: BLE001
             errors.append({"symbol": symbol, "error": f"{type(exc).__name__}: {exc}"})
             continue
@@ -99,7 +106,7 @@ def main() -> int:
         rows.append({
             "symbol": symbol,
             "code": symbol[-6:],
-            "name": symbol,
+            "name": (periods.get("20260930").attrs.get("names", {}) if periods.get("20260930") is not None else {}).get(symbol[-6:], symbol),
             "groups": groups,
             "group_rows": _group_rows(condition, groups),
             "status": "云端外部源",
