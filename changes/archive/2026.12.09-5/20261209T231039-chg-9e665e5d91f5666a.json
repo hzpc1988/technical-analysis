@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "chg-9e665e5d91f5666a",
+  "ts": "2026-12-09T23:10:39",
+  "kind": "fix",
+  "scope": "cloud",
+  "note": "云端并行取数+缓存复用；依赖声明；给出WorkBuddy入口",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/cloud_select.py",
+      "status": "M",
+      "sha256": "f79a9cc5dbf7de916d3248cae0b340e48dec0b095a5d41facb0292354c586c56"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 198,
+    "hash": "85dca1f473af22263eca2415a1bd4b9525e64f48fec1cd760378b2c9eb9b49fd"
+  }
+}

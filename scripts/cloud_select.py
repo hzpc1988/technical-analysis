@@ -9,6 +9,7 @@ import argparse
 import json
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List
@@ -61,6 +62,7 @@ def main() -> int:
     ap.add_argument("--financial-cache", default=str(ROOT / "reports/tdx_financial_cache_east"))
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--symbols", nargs="*", default=None)
+    ap.add_argument("--workers", type=int, default=4)
     args = ap.parse_args()
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -79,28 +81,38 @@ def main() -> int:
     latest_period = next(iter(periods), "")
     name_map = (periods.get(latest_period).attrs.get("names", {}) if latest_period and periods.get(latest_period) is not None else {})
     print("[2/3] 外部 K 线（腾讯长历史，失败回退 Baostock）", flush=True)
-    rows: List[Dict[str, Any]] = []
-    errors = []
     cache_dir = Path(args.cache)
     cache_dir.mkdir(parents=True, exist_ok=True)
-    for item in candidates:
+    latest_period = next(iter(periods), "")
+    name_map = (periods.get(latest_period).attrs.get("names", {}) if latest_period and periods.get(latest_period) is not None else {})
+
+    def load_one(item: Dict[str, Any]) -> tuple[str, Any, Any, str, str]:
         symbol = item["symbol"]
         cache_file = cache_dir / f"{symbol}_{args.as_of}.json"
         try:
             if cache_file.exists():
-                bars = json.loads(cache_file.read_text(encoding="utf-8"))
+                ext = json.loads(cache_file.read_text(encoding="utf-8"))
             else:
-                bars = fetch_long_history(symbol, args.as_of)
-                if len(bars) >= 300:
-                    cache_file.write_text(json.dumps(bars, ensure_ascii=False) + "\n", encoding="utf-8")
+                ext = fetch_long_history(symbol, args.as_of)
+                if len(ext) >= 300:
+                    cache_file.write_text(json.dumps(ext, ensure_ascii=False) + "\n", encoding="utf-8")
+            return symbol, item, ext, name_map.get(symbol[-6:], symbol), ""
         except Exception as exc:  # noqa: BLE001
-            errors.append({"symbol": symbol, "error": f"{type(exc).__name__}: {exc}"})
+            return symbol, item, None, symbol, f"{type(exc).__name__}: {exc}"
+
+    results = []
+    with ThreadPoolExecutor(max_workers=max(1, int(args.workers))) as pool:
+        futures = [pool.submit(load_one, item) for item in candidates]
+        for future in as_completed(futures):
+            results.append(future.result())
+    rows: List[Dict[str, Any]] = []
+    errors = []
+    for symbol, item, ext, name, error in sorted(results, key=lambda x: x[0]):
+        if error or not ext or len(ext) < 300:
+            errors.append({"symbol": symbol, "error": error or f"bars={0 if not ext else len(ext)}"})
             continue
-        if len(bars) < 300:
-            errors.append({"symbol": symbol, "error": f"bars={len(bars)}"})
-            continue
-        close = np.asarray([x["close"] for x in bars], dtype=float)
-        low = np.asarray([x["low"] for x in bars], dtype=float)
+        close = np.asarray([x["close"] for x in ext], dtype=float)
+        low = np.asarray([x["low"] for x in ext], dtype=float)
         condition = evaluate_close(close, low=low)
         groups = list(condition.get("matched_groups") or [])
         if not groups:
@@ -108,7 +120,7 @@ def main() -> int:
         rows.append({
             "symbol": symbol,
             "code": symbol[-6:],
-            "name": name_map.get(symbol[-6:], symbol),
+            "name": name,
             "groups": groups,
             "group_rows": _group_rows(condition, groups),
             "status": "云端外部源",
@@ -119,8 +131,8 @@ def main() -> int:
             "g4": item.get("g4") or [],
             "tags": ["DMSK"] + list(item.get("tags") or []),
             "data_source": "external_long_history",
-            "bars": len(bars),
-            "data_last_date": bars[-1]["datetime"],
+            "bars": len(ext),
+            "data_last_date": ext[-1]["datetime"],
         })
     rows.sort(key=lambda r: (-(float(r["g"][0]) if r.get("g") and r["g"][0] is not None else -1e9), r["symbol"]))
     payload = {
