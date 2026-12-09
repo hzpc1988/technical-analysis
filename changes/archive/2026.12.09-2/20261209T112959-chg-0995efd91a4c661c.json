@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "chg-0995efd91a4c661c",
+  "ts": "2026-12-09T11:29:59",
+  "kind": "feat",
+  "scope": "cloud",
+  "note": "云端外部源选股：东财DMSK财务+腾讯长历史/baostock；独立缓存，不碰本地TDX",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "9257bb36f00661fcecc63addaf60eef18a33331a4cd84964b67cbe7b92c94cfd"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "87c0f33d888e1b8c794521d754edbfa18de0533db599cdcbc2d5d0e42262725d"
+    },
+    {
+      "path": "scripts/cloud_select.py",
+      "status": "A",
+      "sha256": "e9fa6e9d93f2a45b4ce82843d03f76ced444b003823cd5b523592929871260c4"
+    },
+    {
+      "path": "scripts/eastmoney_financial_periods.py",
+      "status": "A",
+      "sha256": "b4828d394bb33e8f6a0600da91bc41870afbd2446dfc68cfb8e4813d45716535"
+    },
+    {
+      "path": "scripts/tdx_financial_screen_all.py",
+      "status": "M",
+      "sha256": "07384447ab815d8e94ab9df73a97b6b16101c61863efa85035d56cbadc1a6f69"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "f424d5ead3ef00333f1dd48557b4c0c43cff439a4c08f55ddcde677fe45b3b6d"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 192,
+    "hash": "589bde0362fac5177f0b9b48126da546b0d7f58af3ab4eab50639742f2b50cec"
+  }
+}

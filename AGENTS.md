@@ -146,3 +146,14 @@ python scripts/session_start.py --auto # 仅在远端是本地后代、工作区
 ```
 
 `safe_apply` 应用后跑完整门禁；失败自动回滚到旧 HEAD。不自动合并分叉，不自动 force。
+
+## 云端外部源选股
+
+本地默认选股不变；仅在没有本地 TDX 时用：
+
+```bash
+python scripts/cloud_select.py --out-dir reports/cloud_real
+```
+
+数据：东财 DMSK 财务 + 腾讯长历史 K 线（失败回退 Baostock）。
+不读取、不修改 D:\app\new_tdx64；结果写独立 reports/cloud_* 与缓存。

@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""云端选股：东财 DMSK 财务 + 腾讯/东财 K 线，完全不依赖本地通达信。
+
+本地默认选股 unchanged；本脚本只用于 WorkBuddy/云端或本机外部源验证。
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Dict, List
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.build_current_records import GROUP_DISPLAY, GROUP_ORDER  # noqa: E402
+from scripts.eastmoney_financial_periods import load_periods  # noqa: E402
+from scripts.tdx_financial_screen_all import screen  # noqa: E402
+from tas.engine.condition import evaluate_close  # noqa: E402
+from scripts.realtime_scan import fetch_long_history  # noqa: E402
+
+
+def _date_text(value: str) -> str:
+    return f"{value[:4]}-{value[4:6]}-{value[6:8]}" if len(value) == 8 else value
+
+
+def _group_rows(condition: Dict[str, Any], groups: List[str]) -> List[Dict[str, Any]]:
+    rows = []
+    for group in groups:
+        detail = (condition.get("groups") or {}).get(group) or (condition.get("new_groups") or {}).get(group) or {}
+        high, low, anchor = {
+            "第1组": ("64N", "32N", "16N"),
+            "第2组": ("128N", "64N", "32N"),
+            "第3组": ("256N", "128N", "64N"),
+            "新第1组": ("64N", "32N", "16N"),
+            "新第2组": ("128N", "64N", "32N"),
+            "新第3组": ("256N", "128N", "64N"),
+        }[group]
+        short, full = GROUP_DISPLAY.get(group, (group, group))
+        rows.append({
+            "group": group,
+            "group_short": short,
+            "group_full": full,
+            "tech": f"{high}↑ + JX_{high} + {low}↑ + JX_{low} + {anchor}结构",
+            "branch": "",
+        })
+    return rows
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(prog="cloud_select")
+    ap.add_argument("--as-of", default=datetime.now().strftime("%Y%m%d"))
+    ap.add_argument("--cache", default=str(ROOT / "reports/cloud_cache"))
+    ap.add_argument("--out-dir", default=str(ROOT / "reports/cloud_real"))
+    ap.add_argument("--financial-cache", default=str(ROOT / "reports/tdx_financial_cache_east"))
+    ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--symbols", nargs="*", default=None)
+    ap.add_argument("--workers", type=int, default=6)
+    args = ap.parse_args()
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    print("[1/3] 东财 DMSK 财务筛选", flush=True)
+    periods = load_periods(Path(args.financial_cache))
+    financial = screen(periods)
+    candidates = financial["candidates"]
+    if args.symbols:
+        wanted = set(args.symbols)
+        candidates = [x for x in candidates if x["symbol"] in wanted]
+    if args.limit:
+        candidates = candidates[: args.limit]
+    print(f"财务候选 {len(candidates)}", flush=True)
+
+    print("[2/3] 外部 K 线（腾讯长历史，失败回退 Baostock）", flush=True)
+    rows: List[Dict[str, Any]] = []
+    errors = []
+    for item in candidates:
+        symbol = item["symbol"]
+        try:
+            bars = fetch_long_history(symbol, args.as_of)
+        except Exception as exc:  # noqa: BLE001
+            errors.append({"symbol": symbol, "error": f"{type(exc).__name__}: {exc}"})
+            continue
+        if len(bars) < 300:
+            errors.append({"symbol": symbol, "error": f"bars={len(bars)}"})
+            continue
+        close = np.asarray([x["close"] for x in bars], dtype=float)
+        low = np.asarray([x["low"] for x in bars], dtype=float)
+        condition = evaluate_close(close, low=low)
+        groups = list(condition.get("matched_groups") or [])
+        if not groups:
+            continue
+        rows.append({
+            "symbol": symbol,
+            "code": symbol[-6:],
+            "name": symbol,
+            "groups": groups,
+            "group_rows": _group_rows(condition, groups),
+            "status": "云端外部源",
+            "restated": False,
+            "ttm": item.get("ttm") or [],
+            "g": [item.get("g1"), item.get("g2"), item.get("g3")],
+            "single": item.get("single") or [],
+            "g4": item.get("g4") or [],
+            "tags": ["DMSK"] + list(item.get("tags") or []),
+            "data_source": "external_long_history",
+            "bars": len(bars),
+            "data_last_date": bars[-1]["datetime"],
+        })
+    rows.sort(key=lambda r: (-(float(r["g"][0]) if r.get("g") and r["g"][0] is not None else -1e9), r["symbol"]))
+    payload = {
+        "count": len(rows),
+        "as_of": args.as_of,
+        "group_order": list(GROUP_ORDER),
+        "group_labels": {g: {"short": v[0], "full": v[1]} for g, v in GROUP_DISPLAY.items()},
+        "rows": rows,
+    }
+    (out_dir / "current_full.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (out_dir / "cloud_scan.json").write_text(json.dumps({"financial_source": "eastmoney_dmsk", "candidates": len(candidates), "hits": len(rows), "errors": errors}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"[3/3] 命中 {len(rows)}；生成 HTML", flush=True)
+    subprocess.run([sys.executable, str(ROOT / "scripts/build_selection_cards.py"), "--data", str(out_dir / "current_full.json"), "--out-dir", str(out_dir)], cwd=str(ROOT), check=True)
+    print(f"完成：{out_dir} · {_date_text(args.as_of)} · 命中 {len(rows)} · 错误 {len(errors)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -91,13 +91,30 @@ def screen(periods, *, latest_only: bool = False):
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog="tdx_financial_screen_all")
     parser.add_argument("--cache", default="reports/tdx_financial_cache")
+    parser.add_argument("--east-cache", default="reports/tdx_financial_cache_east")
+    parser.add_argument("--source", choices=("auto", "tdx", "eastmoney"), default="auto")
     parser.add_argument("--out-dir", default="reports/fin_screen_all")
     args = parser.parse_args(argv)
     started = time.time()
-    periods = load_periods(Path(args.cache))
+    source = "tdx-professional-financial"
+    if args.source == "eastmoney":
+        from scripts.eastmoney_financial_periods import load_periods as load_periods_east
+        periods = load_periods_east(Path(args.east_cache))
+        source = "eastmoney-dmsk"
+    else:
+        try:
+            periods = load_periods(Path(args.cache))
+        except Exception as exc:
+            if args.source == "tdx":
+                raise
+            print(f"[回退] 通达信财务包不可用：{type(exc).__name__}: {exc}", flush=True)
+            from scripts.eastmoney_financial_periods import load_periods as load_periods_east
+            periods = load_periods_east(Path(args.east_cache))
+            source = "eastmoney-dmsk"
     result = screen(periods)
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
+    result["source"] = source
     (out / "financial_candidates.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
