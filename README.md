@@ -238,12 +238,12 @@ python scripts/session_start.py --auto # 仅在远端是本地后代、工作区
 ```
 
 `safe_apply` 应用后跑完整门禁；失败自动回滚到旧 HEAD。不自动合并分叉，不自动 force。
-
 ## 云端外部源选股
 
 本地默认不变；仅无本地 TDX 时用：
 
 ```bash
+pip install -e ".[cloud]"
 python scripts/cloud_select.py --out-dir reports/cloud_real
 ```
 东财 DMSK 财务 + 腾讯长历史（失败回退 Baostock）；不碰本地 TDX。

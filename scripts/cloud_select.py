@@ -76,6 +76,8 @@ def main() -> int:
         candidates = candidates[: args.limit]
     print(f"财务候选 {len(candidates)}", flush=True)
 
+    latest_period = next(iter(periods), "")
+    name_map = (periods.get(latest_period).attrs.get("names", {}) if latest_period and periods.get(latest_period) is not None else {})
     print("[2/3] 外部 K 线（腾讯长历史，失败回退 Baostock）", flush=True)
     rows: List[Dict[str, Any]] = []
     errors = []
@@ -106,7 +108,7 @@ def main() -> int:
         rows.append({
             "symbol": symbol,
             "code": symbol[-6:],
-            "name": (periods.get("20260930").attrs.get("names", {}) if periods.get("20260930") is not None else {}).get(symbol[-6:], symbol),
+            "name": name_map.get(symbol[-6:], symbol),
             "groups": groups,
             "group_rows": _group_rows(condition, groups),
             "status": "云端外部源",

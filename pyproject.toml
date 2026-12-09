@@ -10,7 +10,7 @@ build-backend = "setuptools.build_meta"
 
 name = "tas-skill"
 
-version = "2.24.1"
+version = "2.24.2"
 
 description = "技术面分析技能：分型/笔/段/势 · 均线组 · 方向 · 力度 · 背离 · 均线多头"
 
@@ -35,6 +35,9 @@ dev = ["pytest>=8", "pyflakes>=3"]
 # 可选：YAML 规格文件（默认规格用 JSON，不装也能跑）
 
 yaml = ["PyYAML>=6"]
+
+# 云端模式：Baostock 长历史兜底 + pytdx 通达信财务包解析
+cloud = ["baostock>=0.8.8", "pytdx>=1.72"]
 
 
 
