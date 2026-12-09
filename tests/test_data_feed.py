@@ -80,7 +80,6 @@ def test_offline_mode_disables_network_providers(tmp_path):
     feed = DataFeed(cache_dir=tmp_path / "cache", offline=True, local_dir=tmp_path / "local")
     ids = feed.hub.provider_ids()
     assert "tencent" not in ids
-    assert "akshare" not in ids
     # 合成供应方只在显式 --synthetic 模式进入链路，绝不在真实模式里兜底
     assert ids == ["local"]
     import pytest

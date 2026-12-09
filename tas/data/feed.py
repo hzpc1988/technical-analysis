@@ -4,7 +4,6 @@
 
 - ``local``（priority 10，读本地落盘，离线/审计优先）
 - ``tencent``（priority 20，默认数据源，纯标准库 urllib）
-- ``akshare``（priority 30，可选；未安装时 ``supports()=False``，不影响主链路）
 - ``eastmoney``（priority 15，可选；``eastmoney=True`` 时注册，长历史，默认不开启）
 
 **合成供应方只走显式开关**：``synthetic`` 不在默认链路里，绝不悄悄顶替真实数据
@@ -29,7 +28,6 @@ from .cache import DiskCache, default_cache_dir
 from .hub import ProviderHub
 from .normalize import as_date_str, normalize, normalize_adjust
 from .providers import (
-    AkshareBarProvider,
     LocalBarProvider,
     SyntheticBarProvider,
     TencentBarProvider,
@@ -91,8 +89,7 @@ class DataFeed:
                 self.hub.register(EastmoneyBarProvider())
             if not self.offline:
                 self.hub.register(TencentBarProvider())
-                self.hub.register(AkshareBarProvider())
-
+        
         if self.verbose:
             modes = []
             if self.offline:

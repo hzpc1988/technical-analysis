@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "chg-5c2062a745679966",
+  "ts": "2026-12-09T09:25:39",
+  "kind": "refactor",
+  "scope": "data",
+  "note": "删除未使用的akshare可选供应方；baostock保留为长历史兜底",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "pyproject.toml",
+      "status": "M",
+      "sha256": "61a6d25ff0f05ef0ee6d4915642b52e681d4c255e2b67bb99ef578cb89032d23"
+    },
+    {
+      "path": "tas/data/__init__.py",
+      "status": "M",
+      "sha256": "a475d2e4319100c121c614ed1bb4251a5a72303a1d0f89d646434f8d848329f4"
+    },
+    {
+      "path": "tas/data/feed.py",
+      "status": "M",
+      "sha256": "606981ba797ff0ca0b3c9ac1aa47c68ef8e9ef558decf4fc444f8e54310b8f87"
+    },
+    {
+      "path": "tas/data/providers.py",
+      "status": "M",
+      "sha256": "59a7e962a872670b6e5e7667b30593d0aca609113e7ff0e7933e400570b41f1b"
+    },
+    {
+      "path": "tests/test_data_feed.py",
+      "status": "M",
+      "sha256": "a9326f5a8faff2abb679c301344c17f247e1ee01657989ed461ada1f1bc55a53"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 190,
+    "hash": "3f846e0c28d2d8dc3229f6ff412e0f89c37b58fc53de9288cc3c56a7e182be4d"
+  }
+}

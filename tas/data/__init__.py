@@ -6,7 +6,7 @@
                                               │
                                               ├─ DiskCache（键含 instrument/adjust/start/end/as_of）
                                               └─ 供应方链（priority 升序 + supports 过滤 + 逐级降级）
-                                                 local(10) → tencent(20) → akshare(30)（synthetic 仅在显式 --synthetic 模式）
+                                                 local(10) → tencent(20)（synthetic 仅在显式 --synthetic 模式）
 
 能力协商：v1 只实现 ``Capability.BARS``；基本面/资金面/基金档案/指数成分/宏观/一致预期/新闻
 的协议已在 :mod:`tas.contracts.capabilities` 冻结，``ProviderHub.available()`` 对它们返回
@@ -37,8 +37,7 @@ from .providers import (
     TENCENT_ENDPOINT,
     TENCENT_ENDPOINTS,
     TENCENT_MAX_BARS,
-    AkshareBarProvider,
-    LocalBarProvider,
+        LocalBarProvider,
     SyntheticBarProvider,
     TencentBarProvider,
     parse_kline,
@@ -68,7 +67,6 @@ __all__ = [
     "TENCENT_MAX_BARS",
     "LocalBarProvider",
     "SyntheticBarProvider",
-    "AkshareBarProvider",
     # cache
     "DiskCache",
     "cache_key",
