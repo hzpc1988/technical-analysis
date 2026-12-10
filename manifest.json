@@ -1,9 +1,9 @@
 {
   "manifest_version": 1,
-  "skill_version": "2.24.3",
+  "skill_version": "2.24.4",
   "contract_version": 2,
-  "file_count": 160,
-  "generated_at": "2026-12-09T23:10:44",
+  "file_count": 161,
+  "generated_at": "2026-12-10T10:05:40",
   "files": {
     ".ta-skill.json": {
       "sha256": "a0d967acb6fef445609ebb5941b8de3c7c380a2099a54b55624e91f91dc71bc0",
@@ -14,15 +14,15 @@
       "size": 8006
     },
     "CHANGELOG.md": {
-      "sha256": "2acdd92d0961c0fd6eb605655268cf47cac19f474518c4e197ccda328d1a1092",
-      "size": 16982
+      "sha256": "95ae9d28334bffc76e2bc16d99e45aa058ea060eca0b0c137cfe4a56aebbbddb",
+      "size": 17181
     },
     "README.md": {
       "sha256": "469b2689c600fff087a278fdfc02bc063c23eddf210af9e59adda2541b890c00",
       "size": 9599
     },
     "SKILL.md": {
-      "sha256": "43eef84c71c950139c64b92d6665dccb9533be24f672c4bd14cc939a82310383",
+      "sha256": "98a73f0c30c4b48451432ac0ee8c8c1499887c0aaa6aa6e8528ceee86f569595",
       "size": 6087
     },
     "analyze.py": {
@@ -30,7 +30,7 @@
       "size": 610
     },
     "pyproject.toml": {
-      "sha256": "166f268ef7c6608ed3a9f8d0502077b2c0881730514b55385f96f476b316aa60",
+      "sha256": "ce1b0f3cf9af8b893137666b1f0eb83933bc60ed202380f8ff263889f71d9074",
       "size": 845
     },
     "scripts/auto_release.py": {
@@ -74,8 +74,8 @@
       "size": 1960
     },
     "scripts/cloud_select.py": {
-      "sha256": "f79a9cc5dbf7de916d3248cae0b340e48dec0b095a5d41facb0292354c586c56",
-      "size": 7097
+      "sha256": "31d1b682d9bf89dd2578aed1ca04e9418b4f0a1f2adb58daa7ad80363b5e9a09",
+      "size": 8073
     },
     "scripts/cninfo_authoritative.py": {
       "sha256": "126ba65e01f7697e91ae34e81d5ec00962d0964f81aaa2910c3eb0a4a8f12001",
@@ -118,7 +118,7 @@
       "size": 6765
     },
     "scripts/prefetch_long_history.py": {
-      "sha256": "8386605be4a236dda45bf686392fb5b375859027d08e7ca8bf0d361848aa25ed",
+      "sha256": "0c7d6134babf04137b009b30c612d6c9589b2c8993b05b8a8232e7cc0a9cf6bf",
       "size": 4799
     },
     "scripts/publish_gitee.py": {
@@ -130,8 +130,8 @@
       "size": 4071
     },
     "scripts/realtime_scan.py": {
-      "sha256": "3caef85e43b81459afca8cb0e3171645960d0b9009e0366ce3828db4f0f085b7",
-      "size": 17192
+      "sha256": "719905665f60db9b81529fe922d7221ac1031dabaaa2792333bfe1eb7fe5c003",
+      "size": 14587
     },
     "scripts/remote_pull.py": {
       "sha256": "397c21cc6e017ac30034a556a47d8b4ccb8e71450ca2f4ee6602cd4a630e03a0",
@@ -264,6 +264,10 @@
     "tas/data/hub.py": {
       "sha256": "96805b024b54a6c70e953283efa1f6b9c115e65cba0fc92436da48b0a7def551",
       "size": 21481
+    },
+    "tas/data/long_history.py": {
+      "sha256": "9c1e01516308d84cb286c6990f74810a5bcbc63b1b260cb05756fb263dbea4c5",
+      "size": 2899
     },
     "tas/data/normalize.py": {
       "sha256": "e476a128d3c71bd8e69c7b059943c2ddc950c7a90d24e626d96f3745ba2304a7",
@@ -426,7 +430,7 @@
       "size": 11889
     },
     "tas/version.py": {
-      "sha256": "42b51ffe55e9fcc608556336e92b9e52dac5da7a00c400e267d6ee4723a0cfbc",
+      "sha256": "087ece7937e7e2b1c3b9bc66e2f7097cd826577aedbabcf11c1f5dff4de8b86d",
       "size": 707
     },
     "tests/conftest.py": {
@@ -618,7 +622,7 @@
       "size": 6160
     },
     "交付说明.md": {
-      "sha256": "c5be6b312102c4dbc371dd7a6f42b6536f2a128ee0257f1272a42c9c4f1adc02",
+      "sha256": "b0a96a398b3c71cab5451c2a449a8c8af83d3f84b649110192bbc42b8eb581b5",
       "size": 5623
     },
     "定义/三个技术条件口径.md": {
@@ -630,8 +634,8 @@
       "size": 6744
     },
     "文件索引.md": {
-      "sha256": "f424d5ead3ef00333f1dd48557b4c0c43cff439a4c08f55ddcde677fe45b3b6d",
-      "size": 19173
+      "sha256": "701a0885d9b59269a8cf12c0863df0f0341b8a06c2d26def0aea8e7b17ff2a75",
+      "size": 19269
     },
     "架构论证方案.md": {
       "sha256": "d4d3eb09f9525751c7b39563de38f1dfd677701e21ed16fab7477ff551340107",

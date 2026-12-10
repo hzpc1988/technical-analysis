@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "chg-1d8fdfd381cb677a",
+  "ts": "2026-12-10T10:05:35",
+  "kind": "fix",
+  "scope": "cloud",
+  "note": "长历史模块独立去tdxdata隐式依赖；SQLite单缓存；tdxdata依赖声明；云端文档",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "pyproject.toml",
+      "status": "M",
+      "sha256": "ce124116a41bd0b5bf2f8077567f8c548ac6a7c4c128b00b503f7031a0cb3305"
+    },
+    {
+      "path": "scripts/cloud_select.py",
+      "status": "M",
+      "sha256": "31d1b682d9bf89dd2578aed1ca04e9418b4f0a1f2adb58daa7ad80363b5e9a09"
+    },
+    {
+      "path": "scripts/prefetch_long_history.py",
+      "status": "M",
+      "sha256": "0c7d6134babf04137b009b30c612d6c9589b2c8993b05b8a8232e7cc0a9cf6bf"
+    },
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "M",
+      "sha256": "719905665f60db9b81529fe922d7221ac1031dabaaa2792333bfe1eb7fe5c003"
+    },
+    {
+      "path": "tas/data/long_history.py",
+      "status": "A",
+      "sha256": "9c1e01516308d84cb286c6990f74810a5bcbc63b1b260cb05756fb263dbea4c5"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "701a0885d9b59269a8cf12c0863df0f0341b8a06c2d26def0aea8e7b17ff2a75"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 200,
+    "hash": "f94646351f3793d4d9ebe67689dbb2f43934c570abde120c34bcfbe7a273039d"
+  }
+}

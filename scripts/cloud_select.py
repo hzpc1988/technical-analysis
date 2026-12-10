@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sqlite3
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -24,7 +25,7 @@ from scripts.build_current_records import GROUP_DISPLAY, GROUP_ORDER  # noqa: E4
 from scripts.eastmoney_financial_periods import load_periods  # noqa: E402
 from scripts.tdx_financial_screen_all import screen  # noqa: E402
 from tas.engine.condition import evaluate_close  # noqa: E402
-from scripts.realtime_scan import fetch_long_history  # noqa: E402
+from tas.data.long_history import fetch_long_history  # noqa: E402
 
 
 def _date_text(value: str) -> str:
@@ -52,6 +53,37 @@ def _group_rows(condition: Dict[str, Any], groups: List[str]) -> List[Dict[str, 
             "branch": "",
         })
     return rows
+
+
+def _cache_load(cache_dir: Path, as_of: str) -> Dict[str, Any]:
+    path = cache_dir / "bars.sqlite"
+    out: Dict[str, Any] = {}
+    if not path.exists():
+        return out
+    try:
+        with sqlite3.connect(str(path)) as conn:
+            conn.execute("CREATE TABLE IF NOT EXISTS bars (symbol TEXT, as_of TEXT, payload TEXT, PRIMARY KEY(symbol, as_of))")
+            for symbol, payload in conn.execute("SELECT symbol, payload FROM bars WHERE as_of=?", (as_of,)):
+                try:
+                    out[str(symbol)] = json.loads(payload)
+                except ValueError:
+                    continue
+    except sqlite3.Error:
+        return {}
+    return out
+
+
+def _cache_save(cache_dir: Path, as_of: str, bars: Dict[str, Any]) -> None:
+    if not bars:
+        return
+    path = cache_dir / "bars.sqlite"
+    with sqlite3.connect(str(path)) as conn:
+        conn.execute("CREATE TABLE IF NOT EXISTS bars (symbol TEXT, as_of TEXT, payload TEXT, PRIMARY KEY(symbol, as_of))")
+        conn.executemany(
+            "INSERT OR REPLACE INTO bars(symbol, as_of, payload) VALUES(?,?,?)",
+            [(s, as_of, json.dumps(rows, ensure_ascii=False)) for s, rows in bars.items()],
+        )
+        conn.commit()
 
 
 def main() -> int:
@@ -83,19 +115,14 @@ def main() -> int:
     print("[2/3] 外部 K 线（腾讯长历史，失败回退 Baostock）", flush=True)
     cache_dir = Path(args.cache)
     cache_dir.mkdir(parents=True, exist_ok=True)
-    latest_period = next(iter(periods), "")
-    name_map = (periods.get(latest_period).attrs.get("names", {}) if latest_period and periods.get(latest_period) is not None else {})
+    cached = _cache_load(cache_dir, args.as_of)
 
     def load_one(item: Dict[str, Any]) -> tuple[str, Any, Any, str, str]:
         symbol = item["symbol"]
-        cache_file = cache_dir / f"{symbol}_{args.as_of}.json"
         try:
-            if cache_file.exists():
-                ext = json.loads(cache_file.read_text(encoding="utf-8"))
-            else:
+            ext = cached.get(symbol)
+            if ext is None:
                 ext = fetch_long_history(symbol, args.as_of)
-                if len(ext) >= 300:
-                    cache_file.write_text(json.dumps(ext, ensure_ascii=False) + "\n", encoding="utf-8")
             return symbol, item, ext, name_map.get(symbol[-6:], symbol), ""
         except Exception as exc:  # noqa: BLE001
             return symbol, item, None, symbol, f"{type(exc).__name__}: {exc}"
@@ -105,6 +132,7 @@ def main() -> int:
         futures = [pool.submit(load_one, item) for item in candidates]
         for future in as_completed(futures):
             results.append(future.result())
+    _cache_save(cache_dir, args.as_of, {s: ext for s, _, ext, _, _ in results if ext and len(ext) >= 300})
     rows: List[Dict[str, Any]] = []
     errors = []
     for symbol, item, ext, name, error in sorted(results, key=lambda x: x[0]):

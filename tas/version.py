@@ -10,7 +10,7 @@
 """
 from __future__ import annotations
 
-SKILL_VERSION = "2.24.3"
+SKILL_VERSION = "2.24.4"
 CONTRACT_VERSION = 2
 SPEC_API_VERSION = 3
 

@@ -20,7 +20,7 @@ OUT = ROOT / "reports" / "long_history"
 
 
 def _worker(symbol: str, end: str, target: Path) -> int:
-    from scripts.realtime_scan import fetch_long_history
+    from tas.data.long_history import fetch_long_history
     rows = fetch_long_history(symbol, end)
     if len(rows) < 256:
         return 1
