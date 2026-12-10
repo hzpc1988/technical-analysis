@@ -1,36 +1,36 @@
 {
   "manifest_version": 1,
-  "skill_version": "2.24.4",
+  "skill_version": "2.24.5",
   "contract_version": 2,
   "file_count": 161,
-  "generated_at": "2026-12-10T10:05:40",
+  "generated_at": "2026-12-10T10:58:26",
   "files": {
     ".ta-skill.json": {
       "sha256": "a0d967acb6fef445609ebb5941b8de3c7c380a2099a54b55624e91f91dc71bc0",
       "size": 2907
     },
     "AGENTS.md": {
-      "sha256": "9257bb36f00661fcecc63addaf60eef18a33331a4cd84964b67cbe7b92c94cfd",
-      "size": 8006
+      "sha256": "37344f7218396e2cd7765e5cb009ac8cab487485ec09d95924df27a36c16b657",
+      "size": 8119
     },
     "CHANGELOG.md": {
-      "sha256": "95ae9d28334bffc76e2bc16d99e45aa058ea060eca0b0c137cfe4a56aebbbddb",
-      "size": 17181
+      "sha256": "9224b4b18b4fb608149d01059d7c624d4a54212d4c323dfb57633ab1d2901c46",
+      "size": 17355
     },
     "README.md": {
       "sha256": "469b2689c600fff087a278fdfc02bc063c23eddf210af9e59adda2541b890c00",
       "size": 9599
     },
     "SKILL.md": {
-      "sha256": "98a73f0c30c4b48451432ac0ee8c8c1499887c0aaa6aa6e8528ceee86f569595",
-      "size": 6087
+      "sha256": "ebfe1a79e45c7bd07374d7b239d3f867fb23c275a3baf88a85cb952026a4fcd7",
+      "size": 6139
     },
     "analyze.py": {
       "sha256": "a15522614b06e56760cc8b59badb223a4fc56ace29de74e47a1aeebed8e2bb5a",
       "size": 610
     },
     "pyproject.toml": {
-      "sha256": "ce1b0f3cf9af8b893137666b1f0eb83933bc60ed202380f8ff263889f71d9074",
+      "sha256": "86c9eab3304694352983c766c5f94485987422580682aecf48e79a42bf0c427b",
       "size": 845
     },
     "scripts/auto_release.py": {
@@ -430,7 +430,7 @@
       "size": 11889
     },
     "tas/version.py": {
-      "sha256": "087ece7937e7e2b1c3b9bc66e2f7097cd826577aedbabcf11c1f5dff4de8b86d",
+      "sha256": "054e452db947ce1283f3c5e3e6fb8f16f35de0b5823508df453a014a4b59ebf0",
       "size": 707
     },
     "tests/conftest.py": {
@@ -622,7 +622,7 @@
       "size": 6160
     },
     "交付说明.md": {
-      "sha256": "b0a96a398b3c71cab5451c2a449a8c8af83d3f84b649110192bbc42b8eb581b5",
+      "sha256": "6c7a2105f7122719c5b32abde6bc5ff9fa64fd0ad926d5276d2f801aa4bc919d",
       "size": 5623
     },
     "定义/三个技术条件口径.md": {

@@ -21,7 +21,8 @@
 |---|---|
 | 单只代码/名称 | `python analyze.py 600519` |
 | 全 A 技术扫描 | `python scripts/tdx_local_scan.py --tdx-root D:\app\new_tdx64 --out-dir reports/scan_all_a_tdx` |
-| 默认选股（最新行情） | 先 `python scripts/tdx_financial_screen_all.py`，再 `python scripts/realtime_scan.py --symbols-file reports/fin_screen_all/candidates.txt` |
+| 本地选股（最新行情） | 先 `python scripts/tdx_financial_screen_all.py`，再 `python scripts/realtime_scan.py --symbols-file reports/fin_screen_all/candidates.txt` |
+| 云端选股（无本地 TDX） | `python scripts/cloud_select.py --out-dir reports/cloud_real --workers 4` |
 | 收盘后/回测选股 | `python scripts/tdx_local_scan.py --symbols-file reports/fin_screen_all/candidates.txt --as-of YYYYMMDD`；必须显式指定截止日 |
 | 盘中持续刷新 | `python scripts/realtime_scan.py --symbols-file reports/fin_screen_all/candidates.txt --interval 60` |
 | 通达信 vs 东财校验 | `python scripts/validate_financial_sources.py --financial-json ...` |

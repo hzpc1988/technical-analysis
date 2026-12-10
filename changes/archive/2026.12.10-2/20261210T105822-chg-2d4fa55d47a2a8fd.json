@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "chg-2d4fa55d47a2a8fd",
+  "ts": "2026-12-10T10:58:22",
+  "kind": "fix",
+  "scope": "docs",
+  "note": "云端环境路由写入SKILL/AGENTS：无D盘走cloud_select，不跑realtime_scan",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "37344f7218396e2cd7765e5cb009ac8cab487485ec09d95924df27a36c16b657"
+    },
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "8e6e4bdab9b71620d180680df00f5f98a08ea06f6a85501a0561deda32e6e689"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 202,
+    "hash": "ac2cbec33e7322f40316e7988c01cf64765810ea99228ecb4afad99c0ed32bba"
+  }
+}
