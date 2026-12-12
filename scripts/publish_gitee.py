@@ -123,11 +123,18 @@ class GiteeApi:
         return str(self._get(f"branches/{branch}").get("commit", {}).get("sha", ""))
 
     def tags(self) -> Dict[str, str]:
-        items = self._get("tags?per_page=100") or []
         out: Dict[str, str] = {}
-        for item in items:
-            commit = item.get("commit") or {}
-            out[str(item.get("name"))] = str(commit.get("sha", ""))
+        page = 1
+        while True:
+            items = self._get(f"tags?per_page=100&page={page}") or []
+            if not items:
+                break
+            for item in items:
+                commit = item.get("commit") or {}
+                out[str(item.get("name"))] = str(commit.get("sha", ""))
+            if len(items) < 100:
+                break
+            page += 1
         return out
 
     def tree(self, sha: str) -> Dict[str, Dict[str, Any]]:

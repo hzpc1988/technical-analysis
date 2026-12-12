@@ -1,9 +1,9 @@
 {
   "manifest_version": 1,
-  "skill_version": "2.25.1",
+  "skill_version": "2.25.2",
   "contract_version": 2,
   "file_count": 175,
-  "generated_at": "2026-12-12T20:49:28",
+  "generated_at": "2026-12-12T20:55:41",
   "files": {
     ".ta-skill.json": {
       "sha256": "e1c12e026fbc8b5d8dbf576c5139d6e622aaf8f5c1425f1f35a9c32d26d5556a",
@@ -14,15 +14,15 @@
       "size": 8119
     },
     "CHANGELOG.md": {
-      "sha256": "1c088fb3847bc3934047f7c8cd201a97b5d4a09b822e6f0b40ead4f395d2d62c",
-      "size": 17734
+      "sha256": "f384740e5032b80f22cd6125712548e8ce84281022d1a13a6f49795675aa965b",
+      "size": 17886
     },
     "README.md": {
       "sha256": "469b2689c600fff087a278fdfc02bc063c23eddf210af9e59adda2541b890c00",
       "size": 9599
     },
     "SKILL.md": {
-      "sha256": "fc4ce74fb79e640bf8509d2a7ca2ae71caadb4773f6a8580e81edb198bbc8d8c",
+      "sha256": "c4a8038669554b5224d74dc5b4c1f920a2a72a01145688dda2c64446d1ff99f6",
       "size": 6139
     },
     "analyze.py": {
@@ -42,7 +42,7 @@
       "size": 7508
     },
     "pyproject.toml": {
-      "sha256": "b743dde0df223428300d76144053a99268729a164ef51270ab34d8380689cf87",
+      "sha256": "c43882115fad8c5b60848d90b50d274d4bf063f23c2fa28a0c7e76c3efd44a38",
       "size": 845
     },
     "scripts/_atomic.py": {
@@ -142,8 +142,8 @@
       "size": 4717
     },
     "scripts/publish_gitee.py": {
-      "sha256": "01868125c9aae1f958f9fb91e37da97fc509760754eb34312d394d1306f252d7",
-      "size": 20383
+      "sha256": "97139829166d052bae51d9181a9cf546e78cefa9bd1233f36e45089ca659f886",
+      "size": 21036
     },
     "scripts/qmt_internal_export.py": {
       "sha256": "17dc5e3f79c5ac07e01661f348cbf1e7a890456cb74cbfa83d1c1d0f4152708f",
@@ -458,7 +458,7 @@
       "size": 11889
     },
     "tas/version.py": {
-      "sha256": "8f391deb0904ac5467afdd16a7eb03e230be8d4d6e13ee70ca579c77b527f3fb",
+      "sha256": "6a8618a8ec401d215a5d724bc8bb7703b945b7839a4bc678685f58256716b9fe",
       "size": 707
     },
     "tests/conftest.py": {
@@ -678,7 +678,7 @@
       "size": 6175
     },
     "交付说明.md": {
-      "sha256": "92e880fddf8c2a1a75fed498dbd5b88735985d9780f046d5843f8d99ba692f1a",
+      "sha256": "f6815bce2b25ecabbbdafd0fb329fd3bebd5dce09c19b84361873ba33f014088",
       "size": 5623
     },
     "定义/三个技术条件口径.md": {

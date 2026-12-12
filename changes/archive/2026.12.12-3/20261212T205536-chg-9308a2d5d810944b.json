@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "chg-9308a2d5d810944b",
+  "ts": "2026-12-12T20:55:36",
+  "kind": "fix",
+  "scope": "infra",
+  "note": "publish_gitee 标签分页，修复100+标签后校验误报",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/publish_gitee.py",
+      "status": "M",
+      "sha256": "97139829166d052bae51d9181a9cf546e78cefa9bd1233f36e45089ca659f886"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 208,
+    "hash": "438482810f8f6fec64180028ad7c8f8885fb422e57aa01edf68e3aa3a777ac2c"
+  }
+}
