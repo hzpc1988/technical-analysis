@@ -44,7 +44,7 @@ def output_meta(*, mode: str, as_of: str, data_sources: list[str], financial_per
     }
 
 
-def data_status(*, errors: int = 0, empty: bool = False) -> str:
+def data_status(*, errors: int = 0, empty: bool = False, rows: int = 0) -> str:
     if errors:
-        return "unknown"
-    return "ok_empty" if empty else "ok"
+        return "failed" if rows == 0 else "unknown"
+    return "empty" if empty else "ok"

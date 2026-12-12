@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "chg-b3153fb8ffe95551",
+  "ts": "2026-12-12T21:35:51",
+  "kind": "fix",
+  "scope": "infra",
+  "note": "状态四态、HTML/CSV元数据、clean-clone门禁、原子写补齐",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/build_current_records.py",
+      "status": "M",
+      "sha256": "3bf3286f38a5fba0776839f822b95190f8d24ab55a9b4292cdb4a77ba0be77b2"
+    },
+    {
+      "path": "scripts/ci_clean_clone.py",
+      "status": "A",
+      "sha256": "49650fa493d87bf1221f4fccdab389526054ed0dc96493b003675103807db822"
+    },
+    {
+      "path": "tas/build_info.py",
+      "status": "M",
+      "sha256": "696dc2b1215cdfff051855d962ab25c1693663457b1e3d23185a05c6c09ca53b"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "99fb0835ef74d1d8fd7d00313dddde2c50d879978a74a2bbc0386f675898e68f"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 214,
+    "hash": "c8999e75c5427387e454077556bc7affb69627eb18484ca86d4344036461bfe0"
+  }
+}

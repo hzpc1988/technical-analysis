@@ -137,7 +137,7 @@ def main() -> None:
         as_of = max(str(h.get("data_last_date") or "") for h in scan["hits"])
     payload = {
         "count": len(rows),
-        "meta": {**output_meta(mode="local_tdx", as_of=as_of, data_sources=["tdx", "tencent"], financial_period="unknown"), "status": ("ok_empty" if not rows else "ok")},
+        "meta": {**output_meta(mode="local_tdx", as_of=as_of, data_sources=["tdx", "tencent"], financial_period="unknown"), "status": ("empty" if not rows else "ok")},
         "as_of": as_of,
         "group_order": list(GROUP_ORDER),
         "group_labels": {g: {"short": GROUP_DISPLAY[g][0], "full": GROUP_DISPLAY[g][1]} for g in GROUP_ORDER},
