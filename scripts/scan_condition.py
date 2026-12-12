@@ -261,9 +261,10 @@ def _scan_one(feed: DataFeed, dimension: Any, symbol: str, *, start: str, as_of:
 def _write_outputs(rows: Sequence[Dict[str, Any]], errors: Sequence[Dict[str, Any]], *, out_dir: Path, args: argparse.Namespace) -> Dict[str, str]:
     out_dir.mkdir(parents=True, exist_ok=True)
     hits = [row for row in rows if row["condition"]["any"]]
+    as_of = max((str(row.get("data_last_date") or "") for row in rows), default="")
     payload = {
         "generated_at": datetime.now().isoformat(timespec="seconds"),
-        "meta": __import__("tas.build_info", fromlist=["output_meta"]).output_meta(mode="local_scan", as_of="", data_sources=["local"]),
+        "meta": __import__("tas.build_info", fromlist=["output_meta"]).output_meta(mode="local_scan", as_of=as_of, data_sources=["local"]),
         "condition": "三组任一组：势上 + 次势上 + 段下 + 新DBL（向下笔：当根大/小DBL；向上笔：当前向上笔之前最近向下笔最后K线大DBL）",
         "group_mode": "any",
         "groups": [{"group": group, "dbl_level": dbl} for group, dbl in GROUP_LEVELS],

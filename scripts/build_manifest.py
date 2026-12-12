@@ -20,6 +20,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from scripts._atomic import write_json_atomic  # noqa: E402
 
 #: 必须进清单的文件/目录（相对仓库根）
 DOC_FILES = [
@@ -138,7 +140,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[OK] manifest 校验通过：{manifest.get('file_count')} 个文件")
         return 0
     manifest = build()
-    target.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    write_json_atomic(target, manifest)
     print(f"[OK] 已生成 {target}：{manifest['file_count']} 个文件，技能 v{manifest['skill_version']}")
     return 0
 
