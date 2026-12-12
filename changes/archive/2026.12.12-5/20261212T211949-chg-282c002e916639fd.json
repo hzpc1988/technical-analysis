@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "chg-282c002e916639fd",
+  "ts": "2026-12-12T21:19:49",
+  "kind": "fix",
+  "scope": "infra",
+  "note": "补齐状态/HTML元数据/CSV原子写/扫描承诺清理",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/_atomic.py",
+      "status": "M",
+      "sha256": "9d5f9eb7b4a50d7e9d9b16c31bdcf4db4d4ab216ccec0118e6f95dd194c5c699"
+    },
+    {
+      "path": "scripts/build_current_records.py",
+      "status": "M",
+      "sha256": "433ef2ad4dd35738c6c8a862241901e4d9e0af7ae330e6c4db3e03c1e5e0020a"
+    },
+    {
+      "path": "scripts/build_selection_cards.py",
+      "status": "M",
+      "sha256": "aad98634b94fc19c475d23685ea8012724ec20f08866f1cce2aeec005502e545"
+    },
+    {
+      "path": "scripts/cloud_select.py",
+      "status": "M",
+      "sha256": "26291a7d68c9d72c47a220bae7b29887a4c3ead9c17934be81662a6ce39f11b7"
+    },
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "M",
+      "sha256": "fea8ffb671e43d97caace310db5b4c1eaf44ba46650a969791fd47526225b2d7"
+    },
+    {
+      "path": "scripts/scan_condition.py",
+      "status": "M",
+      "sha256": "f390fbffce7ee929cc0853a8f5f0e593875c90c3c774fffa288602f01ae13973"
+    },
+    {
+      "path": "tas/build_info.py",
+      "status": "M",
+      "sha256": "b23d2ec4b6bec3242aa9c743a39d42d693c8ebb6e25b38b74a8cf5fea0b0aed3"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 212,
+    "hash": "38021d4d7c4fee402f73e12ba26f43865eacd04524a5900e976bf96280a52116"
+  }
+}

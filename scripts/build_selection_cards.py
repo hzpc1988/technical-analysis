@@ -29,6 +29,7 @@ def main() -> None:
     args = ap.parse_args()
     raw = json.loads(Path(args.data).read_text(encoding="utf-8"))
     rows: List[Dict[str, Any]] = raw["rows"]
+    meta = raw.get("meta") or {}
     as_of = str(raw.get("as_of") or "")
     as_of_text = f"{as_of[:4]}-{as_of[4:6]}-{as_of[6:8]}" if len(as_of) == 8 else "—"
     count = len(rows)
@@ -152,7 +153,8 @@ button.detail{{padding:2px 7px;font-size:10.5px;border-radius:5px;color:var(--bl
   <div class="page-head">
     <div>
       <h1>基础财务条件与技术条件选股</h1>
-      <div class="meta">技术截止 {as_of_text} · 财务截止 {raw.get("financial_period") or "—"}</div>
+      <div class="meta">技术截止 {as_of_text} · 财务期 {meta.get("financial_period") or raw.get("financial_period") or "—"}</div>
+      <div class="meta">版本 {meta.get("build_id") or "—"} · 模式 {meta.get("mode") or "—"} · 状态 {meta.get("status") or "—"} · 来源 {", ".join(meta.get("data_sources") or []) or "—"}</div>
     </div>
   </div>
 

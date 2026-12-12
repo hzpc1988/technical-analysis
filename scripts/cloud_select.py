@@ -173,7 +173,7 @@ def main() -> int:
     rows.sort(key=lambda r: (-(float(r["g"][0]) if r.get("g") and r["g"][0] is not None else -1e9), r["symbol"]))
     payload = {
         "count": len(rows),
-        "meta": __import__("tas.build_info", fromlist=["output_meta"]).output_meta(mode="cloud_external", as_of=args.as_of, data_sources=["eastmoney_dmsk", "tencent_long_history"], financial_period=f"{latest_period[:4]}-{latest_period[4:6]}-{latest_period[6:8]}" if len(latest_period) == 8 else None),
+        "meta": {**__import__("tas.build_info", fromlist=["output_meta"]).output_meta(mode="cloud_external", as_of=args.as_of, data_sources=["eastmoney_dmsk", "tencent_long_history"], financial_period=f"{latest_period[:4]}-{latest_period[4:6]}-{latest_period[6:8]}" if len(latest_period) == 8 else None), "status": __import__("tas.build_info", fromlist=["data_status"]).data_status(errors=len(errors), empty=not rows)},
         "as_of": args.as_of,
         "group_order": list(GROUP_ORDER),
         "group_labels": {g: {"short": v[0], "full": v[1]} for g, v in GROUP_DISPLAY.items()},

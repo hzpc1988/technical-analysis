@@ -37,7 +37,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
-from scripts._atomic import write_json_atomic, write_text_atomic  # noqa: E402
+from scripts._atomic import write_csv_atomic, write_json_atomic, write_text_atomic  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -264,7 +264,7 @@ def _write_outputs(rows: Sequence[Dict[str, Any]], errors: Sequence[Dict[str, An
     as_of = max((str(row.get("data_last_date") or "") for row in rows), default="")
     payload = {
         "generated_at": datetime.now().isoformat(timespec="seconds"),
-        "meta": __import__("tas.build_info", fromlist=["output_meta"]).output_meta(mode="local_scan", as_of=as_of, data_sources=["local"]),
+        "meta": {**__import__("tas.build_info", fromlist=["output_meta"]).output_meta(mode="local_scan", as_of=as_of, data_sources=["local"]), "status": __import__("tas.build_info", fromlist=["data_status"]).data_status(errors=len(errors), empty=not hits)},
         "condition": "三组任一组：势上 + 次势上 + 段下 + 新DBL（向下笔：当根大/小DBL；向上笔：当前向上笔之前最近向下笔最后K线大DBL）",
         "group_mode": "any",
         "groups": [{"group": group, "dbl_level": dbl} for group, dbl in GROUP_LEVELS],
@@ -280,17 +280,13 @@ def _write_outputs(rows: Sequence[Dict[str, Any]], errors: Sequence[Dict[str, An
     write_json_atomic(json_path, payload)
 
     csv_path = out_dir / "scan_condition.csv"
-    with csv_path.open("w", newline="", encoding="utf-8-sig") as handle:
-        writer = csv.writer(handle)
-        writer.writerow(["代码", "名称", "市场", "命中的组", "数据截止", "K线数", "模式"])
-        for row in hits:
-            writer.writerow([
-                row["symbol"], row["name"], row["market"],
-                "、".join(row["condition"]["matched_groups"]),
-                row["data_last_date"], row["bars"], row.get("mode", "fast"),
-            ])
-
-    md_path = out_dir / "scan_condition.md"
+    csv_rows = []
+    for row in hits:
+        csv_rows.append([
+            row["symbol"], row["name"], row["market"], "、".join(row["condition"]["matched_groups"]),
+            row.get("data_last_date", ""), row.get("bars", 0), row.get("mode", ""),
+        ])
+    write_csv_atomic(csv_path, csv_rows, header=["代码", "名称", "市场", "命中的组", "数据截止", "K线数", "模式"])
     lines = [
         "# 条件扫描 · 三组任一组：势上 + 次势上 + 段下 + 新DBL",
         "",

@@ -20,7 +20,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from scripts._atomic import write_json_atomic, write_text_atomic  # noqa: E402
+from scripts._atomic import write_csv_atomic, write_json_atomic, write_text_atomic  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -236,7 +236,7 @@ def scan_once(tdx_root: Path, symbols: List[str]) -> Dict[str, Any]:
     as_of = max((str(r["data_last_date"]) for r in rows), default="")
     return {
         "generated_at": datetime.now(CN).isoformat(timespec="seconds"),
-        "meta": __import__("tas.build_info", fromlist=["output_meta"]).output_meta(mode="local_realtime", as_of=as_of, data_sources=["tdx", "tencent"]),
+        "meta": {**__import__("tas.build_info", fromlist=["output_meta"]).output_meta(mode="local_realtime", as_of=as_of, data_sources=["tdx", "tencent"]), "status": __import__("tas.build_info", fromlist=["data_status"]).data_status(errors=len(errors), empty=not hits)},
         "as_of": as_of,
         "mode": "realtime",
         "source": "local qfq daily + Tencent quote",
@@ -254,14 +254,11 @@ def scan_once(tdx_root: Path, symbols: List[str]) -> Dict[str, Any]:
 def write_outputs(result: Dict[str, Any], out_dir: Path) -> bool:
     out_dir.mkdir(parents=True, exist_ok=True)
     write_json_atomic(out_dir / "realtime_scan.json", result)
-    with (out_dir / "realtime_scan.csv").open("w", newline="", encoding="utf-8-sig") as handle:
-        writer = csv.writer(handle)
-        writer.writerow(["代码", "名称", "命中组", "报价时间", "最新价", "数据截止", "K线数"])
-        for row in result["hits"]:
-            writer.writerow([
-                row["symbol"], row["name"], "、".join(row["condition"]["matched_groups"]),
-                row["quote_time"], row["price"], row["data_last_date"], row["bars"],
-            ])
+    csv_rows = [[
+        row["symbol"], row["name"], "、".join(row["condition"]["matched_groups"]),
+        row["quote_time"], row["price"], row["data_last_date"], row["bars"],
+    ] for row in result["hits"]]
+    write_csv_atomic(out_dir / "realtime_scan.csv", csv_rows, header=["代码", "名称", "命中组", "报价时间", "最新价", "数据截止", "K线数"])
     lines = [
         "# 盘中实时选股",
         "",
