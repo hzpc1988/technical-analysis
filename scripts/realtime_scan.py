@@ -254,6 +254,7 @@ def scan_once(tdx_root: Path, symbols: List[str]) -> Dict[str, Any]:
 def write_outputs(result: Dict[str, Any], out_dir: Path) -> bool:
     out_dir.mkdir(parents=True, exist_ok=True)
     write_json_atomic(out_dir / "realtime_scan.json", result)
+    write_json_atomic(out_dir / "meta.json", result["meta"])
     csv_rows = [[
         row["symbol"], row["name"], "、".join(row["condition"]["matched_groups"]),
         row["quote_time"], row["price"], row["data_last_date"], row["bars"],

@@ -180,6 +180,7 @@ def main() -> int:
         "rows": rows,
     }
     write_json_atomic(out_dir / "current_full.json", payload)
+    write_json_atomic(out_dir / "meta.json", payload["meta"])
     write_json_atomic(out_dir / "cloud_scan.json", {"meta": payload["meta"], "financial_source": "eastmoney_dmsk", "candidates": len(candidates), "hits": len(rows), "errors": errors})
     print(f"[3/3] 命中 {len(rows)}；生成 HTML", flush=True)
     subprocess.run([sys.executable, str(ROOT / "scripts/build_selection_cards.py"), "--data", str(out_dir / "current_full.json"), "--out-dir", str(out_dir)], cwd=str(ROOT), check=True)

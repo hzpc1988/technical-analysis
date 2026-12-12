@@ -156,6 +156,7 @@ def write_outputs(result: Dict[str, Any], out_dir: Path) -> Dict[str, str]:
     out_dir.mkdir(parents=True, exist_ok=True)
     json_path = out_dir / "scan_condition.json"
     write_json_atomic(json_path, result)
+    write_json_atomic(json_path.parent / "meta.json", result["meta"])
     csv_path = out_dir / "scan_condition.csv"
     with csv_path.open("w", newline="", encoding="utf-8-sig") as handle:
         writer = csv.writer(handle)

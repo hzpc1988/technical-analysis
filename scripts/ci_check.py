@@ -51,6 +51,7 @@ def main(argv: list[str] | None = None) -> int:
     if not args.quick:
         results["selftest"] = _run("离线自检", [sys.executable, "-m", "tas", "selftest"])
         results["release_verify"] = _run("发布校验", [sys.executable, "scripts/versionctl.py", "verify", "--full"])
+        results["clean_clone"] = _run("干净副本", [sys.executable, "scripts/ci_clean_clone.py"], timeout=900)
     print("\n===== 汇总 =====")
     for name, ok in results.items():
         print(f"  {'[PASS]' if ok else '[FAIL]'} {name}")

@@ -278,6 +278,7 @@ def _write_outputs(rows: Sequence[Dict[str, Any]], errors: Sequence[Dict[str, An
     }
     json_path = out_dir / "scan_condition.json"
     write_json_atomic(json_path, payload)
+    write_json_atomic(out_dir / "meta.json", payload["meta"])
 
     csv_path = out_dir / "scan_condition.csv"
     csv_rows = []

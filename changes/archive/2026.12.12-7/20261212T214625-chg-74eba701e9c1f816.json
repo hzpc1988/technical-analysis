@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "chg-74eba701e9c1f816",
+  "ts": "2026-12-12T21:46:25",
+  "kind": "fix",
+  "scope": "infra",
+  "note": "clean-clone 纳入 full CI；输出 meta 侧车；四态状态收口",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/ci_check.py",
+      "status": "M",
+      "sha256": "e65333beb6a2894f17c23460114a099e5fd531bad8b47a026a396171e2d1fdeb"
+    },
+    {
+      "path": "scripts/cloud_select.py",
+      "status": "M",
+      "sha256": "893b93ae7c46539b9bd2c331737e3673f98822e28f0fd35aeb0f312ee5098c53"
+    },
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "M",
+      "sha256": "67211c2b7e20393562a960943eccb434bf2eae853e9173dc1593ac2dc0accc1a"
+    },
+    {
+      "path": "scripts/scan_condition.py",
+      "status": "M",
+      "sha256": "c7af081452054ea638f025a6ad0357bd2bc4689c4f210b3620e307cd7688f43c"
+    },
+    {
+      "path": "scripts/tdx_local_scan.py",
+      "status": "M",
+      "sha256": "2e647dd605792accc426eeac7055e526fe028718143444ff9a5e4f5cb85b5fd6"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 216,
+    "hash": "880b49c96e06997ec7adbae93d7559fb8965318521ae171fcb983f5a45d5a22e"
+  }
+}
