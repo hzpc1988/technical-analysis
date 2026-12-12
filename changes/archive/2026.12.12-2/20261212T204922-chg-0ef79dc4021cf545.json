@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "chg-0ef79dc4021cf545",
+  "ts": "2026-12-12T20:49:22",
+  "kind": "fix",
+  "scope": "infra",
+  "note": "第六轮收口：测试/元数据/文档路径/SQLite/原子写",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/build_current_records.py",
+      "status": "M",
+      "sha256": "9a998b7c465b81566ef0bfadb906875f1eb1f4e1cb593ea20ab757ac2a2314f1"
+    },
+    {
+      "path": "tests/test_check_secrets.py",
+      "status": "M",
+      "sha256": "ab0bdd3363036773f02cd3b5fbf9f02b96e0e852b9e1d3192a7d3898c50dccec"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 206,
+    "hash": "84a8cf10cefcf093440c64f3583380d18ab68b20f7292e602fef65423550d73a"
+  }
+}

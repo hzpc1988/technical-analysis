@@ -9,6 +9,7 @@ from typing import Any, Dict, List
 
 from scripts._atomic import write_json_atomic, write_text_atomic  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
+from tas.build_info import output_meta  # noqa: E402
 OUT = ROOT / "reports/realtime"
 
 GROUP_META = {
@@ -136,6 +137,7 @@ def main() -> None:
         as_of = max(str(h.get("data_last_date") or "") for h in scan["hits"])
     payload = {
         "count": len(rows),
+        "meta": output_meta(mode="local_tdx", as_of=as_of, data_sources=["tdx", "tencent"], financial_period="unknown"),
         "as_of": as_of,
         "group_order": list(GROUP_ORDER),
         "group_labels": {g: {"short": GROUP_DISPLAY[g][0], "full": GROUP_DISPLAY[g][1]} for g in GROUP_ORDER},

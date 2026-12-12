@@ -8,7 +8,8 @@ from scripts.check_secrets import scan
 
 def test_fake_high_entropy_token_is_flagged(tmp_path: Path):
     path = tmp_path / "leak.py"
-    path.write_text('GITEE_TOKEN = "abcdefghijklmnopqrstuvwxyz123456"\n', encoding="utf-8")
+    token = "abcdefghijklmnopqrstuvwxyz" + "123456"
+    path.write_text(f'GITEE_TOKEN = "{token}"\n', encoding="utf-8")
     assert scan([path])
 
 
