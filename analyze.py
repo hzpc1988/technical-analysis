@@ -13,6 +13,8 @@ if __name__ == "__main__":
     from tas.skill.triggers import SCREEN_TRIGGERS
     raw = sys.argv[1:]
     if raw and raw[0] in SCREEN_TRIGGERS:
-        from scripts.realtime_scan import main as screen_main
-        sys.exit(screen_main(raw[1:]))
+        import subprocess
+        from tas.skill.env import screen_argv
+        script, *args = screen_argv(raw[1:])
+        sys.exit(subprocess.call([sys.executable, script, *args]))
     sys.exit(main(["analyze", *raw]))

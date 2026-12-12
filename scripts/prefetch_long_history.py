@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
+from scripts._atomic import write_json_atomic, write_text_atomic  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -25,10 +26,7 @@ def _worker(symbol: str, end: str, target: Path) -> int:
     if len(rows) < 256:
         return 1
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(
-        json.dumps({"symbol": symbol, "as_of": end, "rows": rows}, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
+    write_json_atomic(target, {"symbol": symbol, "as_of": end, "rows": rows})
     return 0
 
 
@@ -101,10 +99,7 @@ def main(argv: List[str] | None = None) -> int:
         except subprocess.TimeoutExpired:
             failed.append({"symbol": symbol, "reason": "timeout"})
             print(f"[TIMEOUT] {symbol}", flush=True)
-    (out_dir / "manifest.json").write_text(
-        json.dumps({"as_of": args.end, "ok": ok, "failed": failed}, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    write_json_atomic(out_dir / "manifest.json", {"as_of": args.end, "ok": ok, "failed": failed})
     print(f"完成：成功 {len(ok)}，失败 {len(failed)}；目录 {out_dir}")
     return 0 if not failed else 1
 

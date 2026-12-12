@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List
 
+from scripts._atomic import write_json_atomic, write_text_atomic  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "reports/realtime"
 
@@ -140,7 +141,7 @@ def main() -> None:
         "group_labels": {g: {"short": GROUP_DISPLAY[g][0], "full": GROUP_DISPLAY[g][1]} for g in GROUP_ORDER},
         "rows": rows,
     }
-    Path(args.out).write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    write_json_atomic(Path(args.out), payload)
     print("written", args.out, "count", len(rows), "as_of", payload["as_of"])
 
 

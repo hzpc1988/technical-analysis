@@ -17,6 +17,7 @@ from typing import Any, Dict, List
 
 import numpy as np
 
+from scripts._atomic import write_json_atomic, write_text_atomic  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -55,6 +56,9 @@ def _group_rows(condition: Dict[str, Any], groups: List[str]) -> List[Dict[str, 
     return rows
 
 
+CACHE_SCHEMA = 1
+
+
 def _cache_load(cache_dir: Path, as_of: str) -> Dict[str, Any]:
     path = cache_dir / "bars.sqlite"
     out: Dict[str, Any] = {}
@@ -62,7 +66,9 @@ def _cache_load(cache_dir: Path, as_of: str) -> Dict[str, Any]:
         return out
     try:
         with sqlite3.connect(str(path)) as conn:
-            conn.execute("CREATE TABLE IF NOT EXISTS bars (symbol TEXT, as_of TEXT, payload TEXT, PRIMARY KEY(symbol, as_of))")
+            version = int(conn.execute("PRAGMA user_version").fetchone()[0])
+            if version != CACHE_SCHEMA:
+                return {}
             for symbol, payload in conn.execute("SELECT symbol, payload FROM bars WHERE as_of=?", (as_of,)):
                 try:
                     out[str(symbol)] = json.loads(payload)
@@ -79,10 +85,12 @@ def _cache_save(cache_dir: Path, as_of: str, bars: Dict[str, Any]) -> None:
     path = cache_dir / "bars.sqlite"
     with sqlite3.connect(str(path)) as conn:
         conn.execute("CREATE TABLE IF NOT EXISTS bars (symbol TEXT, as_of TEXT, payload TEXT, PRIMARY KEY(symbol, as_of))")
+        conn.execute(f"PRAGMA user_version={CACHE_SCHEMA}")
         conn.executemany(
             "INSERT OR REPLACE INTO bars(symbol, as_of, payload) VALUES(?,?,?)",
             [(s, as_of, json.dumps(rows, ensure_ascii=False)) for s, rows in bars.items()],
         )
+        conn.execute("DELETE FROM bars WHERE as_of NOT IN (SELECT as_of FROM (SELECT DISTINCT as_of FROM bars ORDER BY as_of DESC LIMIT 3))")
         conn.commit()
 
 
@@ -165,13 +173,14 @@ def main() -> int:
     rows.sort(key=lambda r: (-(float(r["g"][0]) if r.get("g") and r["g"][0] is not None else -1e9), r["symbol"]))
     payload = {
         "count": len(rows),
+        "meta": __import__("tas.build_info", fromlist=["output_meta"]).output_meta(mode="cloud_external", as_of=args.as_of, data_sources=["eastmoney_dmsk", "tencent_long_history"], financial_period=f"{latest_period[:4]}-{latest_period[4:6]}-{latest_period[6:8]}" if len(latest_period) == 8 else None),
         "as_of": args.as_of,
         "group_order": list(GROUP_ORDER),
         "group_labels": {g: {"short": v[0], "full": v[1]} for g, v in GROUP_DISPLAY.items()},
         "rows": rows,
     }
-    (out_dir / "current_full.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    (out_dir / "cloud_scan.json").write_text(json.dumps({"financial_source": "eastmoney_dmsk", "candidates": len(candidates), "hits": len(rows), "errors": errors}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    write_json_atomic(out_dir / "current_full.json", payload)
+    write_json_atomic(out_dir / "cloud_scan.json", {"meta": payload["meta"], "financial_source": "eastmoney_dmsk", "candidates": len(candidates), "hits": len(rows), "errors": errors})
     print(f"[3/3] 命中 {len(rows)}；生成 HTML", flush=True)
     subprocess.run([sys.executable, str(ROOT / "scripts/build_selection_cards.py"), "--data", str(out_dir / "current_full.json"), "--out-dir", str(out_dir)], cwd=str(ROOT), check=True)
     print(f"完成：{out_dir} · {_date_text(args.as_of)} · 命中 {len(rows)} · 错误 {len(errors)}")

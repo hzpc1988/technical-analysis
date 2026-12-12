@@ -25,7 +25,7 @@ from typing import Dict, List, Tuple
 ROOT = Path(__file__).resolve().parents[1]
 INDEX_NAME = "文件索引.md"
 EXCLUDE_DIRS = {".git", "reports", "versioning", "changes", "__pycache__", ".pytest_tmp", ".pytest_cache", "cache"}
-INCLUDE_DIRS = ("scripts", "spec", "tas", "tests", "vendor", "定义")
+INCLUDE_DIRS = ("scripts", "spec", "tas", "tests", "vendor", "定义", "docs")
 
 #: 非 Python 文件/特殊文件的中文说明（其余从 docstring/标题自动提取）。
 SPECIAL: Dict[str, str] = {

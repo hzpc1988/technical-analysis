@@ -39,7 +39,7 @@ DOC_FILES = [
     "pyproject.toml",
     "analyze.py",
 ]
-DOC_DIRS = ["spec"]
+DOC_DIRS = ["spec", "docs"]
 CODE_DIRS = ["tas", "tests", "scripts"]
 SKIP_PARTS = {"__pycache__", ".pytest_cache", "reports"}
 SKIP_SUFFIX = {".pyc", ".pyo"}

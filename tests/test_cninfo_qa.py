@@ -13,7 +13,7 @@ from pathlib import Path
 from scripts import cninfo_qa as qa
 
 ROOT = Path(__file__).resolve().parents[1]
-QA_DIR = ROOT / "reports" / "cninfo_qa"
+QA_DIR = ROOT / "tests" / "fixtures" / "cninfo_qa"
 
 
 def _load(name: str):

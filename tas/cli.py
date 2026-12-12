@@ -532,8 +532,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if intent == "analyze":
             raw = ["analyze", *rest]
         elif intent == "screen":
-            script = Path(__file__).resolve().parents[1] / "scripts" / "realtime_scan.py"
-            return subprocess.call([sys.executable, str(script), *rest], cwd=str(Path(__file__).resolve().parents[1]))
+            from .skill.env import screen_argv
+            script, *args = screen_argv(rest)
+            return subprocess.call([sys.executable, script, *args], cwd=str(Path(__file__).resolve().parents[1]))
         elif intent == "help":
             raw = ["--help"]
         else:

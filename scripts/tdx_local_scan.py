@@ -23,6 +23,7 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 import numpy as np
 
+from scripts._atomic import write_json_atomic, write_text_atomic  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -138,6 +139,7 @@ def scan(tdx_root: Path, *, limit: int = 0, offset: int = 0, symbols_file: Optio
     hits = [row for row in rows if row["condition"]["any"]]
     return {
         "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "meta": __import__("tas.build_info", fromlist=["output_meta"]).output_meta(mode="local_tdx", as_of=str(as_of), data_sources=["tdx"]),
         "source": "tdx-local",
         "tdx_root": str(tdx_root),
         "condition": "三组任一组：势上+次势上+段下+新DBL（向下笔当根大/小DBL；向上笔当前向上笔之前最近向下笔最后K线大DBL）",
@@ -153,7 +155,7 @@ def scan(tdx_root: Path, *, limit: int = 0, offset: int = 0, symbols_file: Optio
 def write_outputs(result: Dict[str, Any], out_dir: Path) -> Dict[str, str]:
     out_dir.mkdir(parents=True, exist_ok=True)
     json_path = out_dir / "scan_condition.json"
-    json_path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    write_json_atomic(json_path, result)
     csv_path = out_dir / "scan_condition.csv"
     with csv_path.open("w", newline="", encoding="utf-8-sig") as handle:
         writer = csv.writer(handle)
@@ -173,7 +175,7 @@ def write_outputs(result: Dict[str, Any], out_dir: Path) -> Dict[str, str]:
     for row in result["hits"]:
         lines.append(f"| {row['symbol']} | {'、'.join(row['condition']['matched_groups'])} | {row['data_last_date']} |")
     lines += ["", "口径：三组任一（势上+次势上+段下+新DBL）；本地前复权；不评分、不构成投资建议。"]
-    md_path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+    write_text_atomic(md_path, "\n".join(lines).rstrip() + "\n")
     return {"json": str(json_path), "csv": str(csv_path), "md": str(md_path)}
 
 

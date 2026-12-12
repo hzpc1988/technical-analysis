@@ -37,6 +37,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
+from scripts._atomic import write_json_atomic, write_text_atomic  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -262,6 +263,7 @@ def _write_outputs(rows: Sequence[Dict[str, Any]], errors: Sequence[Dict[str, An
     hits = [row for row in rows if row["condition"]["any"]]
     payload = {
         "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "meta": __import__("tas.build_info", fromlist=["output_meta"]).output_meta(mode="local_scan", as_of="", data_sources=["local"]),
         "condition": "三组任一组：势上 + 次势上 + 段下 + 新DBL（向下笔：当根大/小DBL；向上笔：当前向上笔之前最近向下笔最后K线大DBL）",
         "group_mode": "any",
         "groups": [{"group": group, "dbl_level": dbl} for group, dbl in GROUP_LEVELS],
@@ -274,7 +276,7 @@ def _write_outputs(rows: Sequence[Dict[str, Any]], errors: Sequence[Dict[str, An
         "disclaimer": "只做技术条件命中，不做评分/收益预测，不构成投资建议。",
     }
     json_path = out_dir / "scan_condition.json"
-    json_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    write_json_atomic(json_path, payload)
 
     csv_path = out_dir / "scan_condition.csv"
     with csv_path.open("w", newline="", encoding="utf-8-sig") as handle:
@@ -310,7 +312,7 @@ def _write_outputs(rows: Sequence[Dict[str, Any]], errors: Sequence[Dict[str, An
         "- 第3组：256N上+JX256、128N上+JX128、64N下；16N向下看当根DBL_16N/DBL_4N，16N向上看当前向上笔之前最近向下笔最后K线DBL_16N",
         "- 三组任一组命中即入选；不评分、不预测收益、不构成投资建议。",
     ])
-    md_path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+    write_text_atomic(md_path, "\n".join(lines).rstrip() + "\n")
     return {"json": str(json_path), "csv": str(csv_path), "md": str(md_path)}
 
 
@@ -347,7 +349,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             instruments = fetch_cn_a_share_list()
             symbols = [item.symbol for item in instruments]
             cache.parent.mkdir(parents=True, exist_ok=True)
-            cache.write_text("\n".join(symbols) + "\n", encoding="utf-8")
+            write_text_atomic(cache, "\n".join(symbols) + "\n")
             print(f"[全A] 已缓存 {len(symbols)} 只 → {cache}", flush=True)
     else:
         symbols = list(dict.fromkeys(load_universe(args.universe)))

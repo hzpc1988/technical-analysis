@@ -25,6 +25,7 @@ from typing import List, Optional, Sequence
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
+from scripts._atomic import write_json_atomic, write_text_atomic  # noqa: E402
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
@@ -117,11 +118,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     result["source"] = source
-    (out / "financial_candidates.json").write_text(
-        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    write_json_atomic(out / "financial_candidates.json", result)
     symbols = [row["symbol"] for row in result["candidates"]]
-    (out / "candidates.txt").write_text("\n".join(symbols) + "\n", encoding="utf-8")
+    write_text_atomic(out / "candidates.txt", "\n".join(symbols) + "\n")
     print(f"全市场 {result['total']} · 财务候选 {len(symbols)} · {time.time()-started:.1f}s → {out}")
     return 0
 

@@ -64,6 +64,7 @@
     ],
     "dirs": [
       "定义",
+      "docs",
       "vendor",
       "spec",
       "tas",

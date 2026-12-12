@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List
 
+from scripts._atomic import write_json_atomic, write_text_atomic  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "reports/realtime"
 DATA = OUT / "current_full.json"
@@ -29,7 +30,7 @@ def main() -> None:
     raw = json.loads(Path(args.data).read_text(encoding="utf-8"))
     rows: List[Dict[str, Any]] = raw["rows"]
     as_of = str(raw.get("as_of") or "")
-    as_of_text = f"{as_of[:4]}-{as_of[4:6]}-{as_of[6:8]}" if len(as_of) == 8 else "2026-11-27"
+    as_of_text = f"{as_of[:4]}-{as_of[4:6]}-{as_of[6:8]}" if len(as_of) == 8 else "—"
     count = len(rows)
     group_order = list(raw.get("group_order") or ("第1组", "第2组", "第3组", "新第1组", "新第2组", "新第3组"))
     group_labels = raw.get("group_labels") or {}
@@ -151,7 +152,7 @@ button.detail{{padding:2px 7px;font-size:10.5px;border-radius:5px;color:var(--bl
   <div class="page-head">
     <div>
       <h1>基础财务条件与技术条件选股</h1>
-      <div class="meta">技术截止 {as_of_text} · 财务截止 2026-09-30</div>
+      <div class="meta">技术截止 {as_of_text} · 财务截止 {raw.get("financial_period") or "—"}</div>
     </div>
   </div>
 
@@ -188,24 +189,24 @@ function render(list) {{
       <div class="tech">${{tech}}</div>
       <div class="fin-title">扣非 TTM（亿元）及环比（%）</div>
       <div class="fin">
-        <div class="cell"><div class="lab">2026Q1</div><div class="val">${{money(r.ttm[1])}}</div><div class="ring">${{pct(r.g[2])}}</div></div>
-        <div class="cell"><div class="lab">2026Q2</div><div class="val">${{money(r.ttm[2])}}</div><div class="ring">${{pct(r.g[1])}}</div></div>
-        <div class="cell"><div class="lab">2026Q3</div><div class="val">${{money(r.ttm[3])}}</div><div class="ring">${{pct(r.g[0])}}</div></div>
+        <div class="cell"><div class="lab">Q-2</div><div class="val">${{money(r.ttm[1])}}</div><div class="ring">${{pct(r.g[2])}}</div></div>
+        <div class="cell"><div class="lab">Q-1</div><div class="val">${{money(r.ttm[2])}}</div><div class="ring">${{pct(r.g[1])}}</div></div>
+        <div class="cell"><div class="lab">本季</div><div class="val">${{money(r.ttm[3])}}</div><div class="ring">${{pct(r.g[0])}}</div></div>
       </div>
       <div class="fin-title">扣非单季（亿元）及同比（%）<button class="single-toggle" id="b-${{idx}}" onclick="toggleSingle(${{idx}})">展开 ▾</button></div>
       <div class="fin" id="s-${{idx}}" style="display:none">
-        <div class="cell"><div class="lab">2026Q1</div><div class="val">${{money(r.single[3])}}</div><div class="ring">${{pct(r.g4[2])}}</div></div>
-        <div class="cell"><div class="lab">2026Q2</div><div class="val">${{money(r.single[4])}}</div><div class="ring">${{pct(r.g4[1])}}</div></div>
-        <div class="cell"><div class="lab">2026Q3</div><div class="val">${{money(r.single[5])}}</div><div class="ring">${{pct(r.g4[0])}}</div></div>
+        <div class="cell"><div class="lab">Q-2</div><div class="val">${{money(r.single[3])}}</div><div class="ring">${{pct(r.g4[2])}}</div></div>
+        <div class="cell"><div class="lab">Q-1</div><div class="val">${{money(r.single[4])}}</div><div class="ring">${{pct(r.g4[1])}}</div></div>
+        <div class="cell"><div class="lab">本季</div><div class="val">${{money(r.single[5])}}</div><div class="ring">${{pct(r.g4[0])}}</div></div>
       </div>
       <div class="bottom"><div><span class="tag">${{(r.tags||[]).join('、')}}</span></div><button class="detail" onclick="toggle(${{idx}})">明细</button></div>
       <div class="detail" id="d-${{idx}}">
         <h4>TTM（亿元，旧 → 新）</h4>
-        <table class="mini"><tr><th>2025FY</th><th>2026Q1</th><th>2026Q2</th><th>2026Q3</th></tr><tr>${{r.ttm.map(v=>`<td>${{money(v)}}</td>`).join('')}}</tr></table>
+        <table class="mini"><tr><th>前4期</th><th>Q-2</th><th>Q-1</th><th>本季</th></tr><tr>${{r.ttm.map(v=>`<td>${{money(v)}}</td>`).join('')}}</tr></table>
         <h4>单季（亿元，旧 → 新）</h4>
-        <table class="mini"><tr><th>2025Q1</th><th>2025Q2</th><th>2025Q3</th><th>2026Q1</th><th>2026Q2</th><th>2026Q3</th></tr><tr>${{r.single.map(v=>`<td>${{money(v)}}</td>`).join('')}}</tr></table>
+        <table class="mini"><tr><th>前7期</th><th>前6期</th><th>前5期</th><th>Q-2</th><th>Q-1</th><th>本季</th></tr><tr>${{r.single.map(v=>`<td>${{money(v)}}</td>`).join('')}}</tr></table>
         <h4>TTM 环比 / 单季同比（旧 → 新）</h4>
-        <table class="mini"><tr><th>项目</th><th>2026Q1</th><th>2026Q2</th><th>2026Q3</th></tr>
+        <table class="mini"><tr><th>项目</th><th>Q-2</th><th>Q-1</th><th>本季</th></tr>
           <tr><td>TTM</td><td>${{pct(r.g[2])}}</td><td>${{pct(r.g[1])}}</td><td>${{pct(r.g[0])}}</td></tr>
           <tr><td>单季</td><td>${{pct(r.g4[2])}}</td><td>${{pct(r.g4[1])}}</td><td>${{pct(r.g4[0])}}</td></tr>
         </table>
@@ -243,7 +244,7 @@ apply();
 </html>
 """
     out = Path(args.out_dir) / f"基础财务条件与技术条件选股_{count}只_{as_of_text}.html"
-    out.write_text(html, encoding="utf-8")
+    write_text_atomic(out, html)
     print("written", out, "count", count)
 
 

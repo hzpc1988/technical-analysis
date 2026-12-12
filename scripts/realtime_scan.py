@@ -20,6 +20,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from scripts._atomic import write_json_atomic, write_text_atomic  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -235,6 +236,7 @@ def scan_once(tdx_root: Path, symbols: List[str]) -> Dict[str, Any]:
     as_of = max((str(r["data_last_date"]) for r in rows), default="")
     return {
         "generated_at": datetime.now(CN).isoformat(timespec="seconds"),
+        "meta": __import__("tas.build_info", fromlist=["output_meta"]).output_meta(mode="local_realtime", as_of=as_of, data_sources=["tdx", "tencent"]),
         "as_of": as_of,
         "mode": "realtime",
         "source": "local qfq daily + Tencent quote",
@@ -249,9 +251,9 @@ def scan_once(tdx_root: Path, symbols: List[str]) -> Dict[str, Any]:
     }
 
 
-def write_outputs(result: Dict[str, Any], out_dir: Path) -> None:
+def write_outputs(result: Dict[str, Any], out_dir: Path) -> bool:
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "realtime_scan.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    write_json_atomic(out_dir / "realtime_scan.json", result)
     with (out_dir / "realtime_scan.csv").open("w", newline="", encoding="utf-8-sig") as handle:
         writer = csv.writer(handle)
         writer.writerow(["代码", "名称", "命中组", "报价时间", "最新价", "数据截止", "K线数"])
@@ -279,7 +281,7 @@ def write_outputs(result: Dict[str, Any], out_dir: Path) -> None:
         for item in result["data_insufficient"]:
             lines.append(f"- {item['symbol']} {item['name']} · {item['group']} · {item['reason']}")
     lines += ["", "口径：本地前复权日线 + 腾讯当前报价，盘中为暂定信号；收盘后以完整日线重算为准。"]
-    (out_dir / "realtime_scan.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    write_text_atomic(out_dir / "realtime_scan.md", "\n".join(lines) + "\n")
     # 同步生成 HTML 卡片：复用现有 record/card 生成器，避免两套口径。
     try:
         root = Path(__file__).resolve().parents[1]
@@ -298,7 +300,9 @@ def write_outputs(result: Dict[str, Any], out_dir: Path) -> None:
             "--out-dir", str(out_dir),
         ], check=True, cwd=str(root))
     except Exception as exc:  # noqa: BLE001
-        print(f"[警告] HTML 生成失败：{type(exc).__name__}: {exc}", file=sys.stderr)
+        print(f"[错误] HTML 生成失败：{type(exc).__name__}: {exc}", file=sys.stderr)
+        return False
+    return True
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -322,7 +326,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         out_dir = root / out_dir
     while True:
         result = scan_once(tdx_root, symbols)
-        write_outputs(result, out_dir)
+        if not write_outputs(result, out_dir):
+            return 1
         print(f"请求 {result['requested']} · 报价 {result['quoted']} · 命中 {result['hit_count']} · {result['generated_at']}")
         if args.interval <= 0:
             return 0

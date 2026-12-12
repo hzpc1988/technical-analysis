@@ -17,9 +17,9 @@ CANONICAL = (
     "交付说明.md",
     "定义/三个技术条件口径.md",
     "定义/巨潮扣非提取规则.md",
-    "reports/技术条件简表.md",
-    "reports/财务条件与数据链全面评估.md",
-    "reports/audit_jx_summary.md",
+    "docs/技术条件简表.md",
+    "docs/财务条件与数据链全面评估.md",
+    "docs/audit_jx_summary.md",
 )
 MAX_LINES = 250
 MAX_KB = 20
@@ -61,7 +61,7 @@ def _check_links() -> list[str]:
             target = (match.group(1) or match.group(2) or "").strip()
             if not target or target.startswith(("http://", "https://", "#")):
                 continue
-            if path.name == "reports/audit_jx_summary.md":
+            if rel == "docs/audit_jx_summary.md":
                 continue
             candidate = Path(target)
             if not candidate.is_absolute():

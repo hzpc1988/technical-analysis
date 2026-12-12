@@ -1,0 +1,184 @@
+{
+  "schema": 1,
+  "id": "chg-29159c49778326e7",
+  "ts": "2026-12-12T20:42:29",
+  "kind": "feat",
+  "scope": "infra",
+  "note": "第六轮落地：docs clean-clone、指针化、env路由、envelope、原子写、密钥、SQLite版本、CI硬化",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": ".ta-skill.json",
+      "status": "M",
+      "sha256": "e1c12e026fbc8b5d8dbf576c5139d6e622aaf8f5c1425f1f35a9c32d26d5556a"
+    },
+    {
+      "path": "analyze.py",
+      "status": "M",
+      "sha256": "6a0c54edfb1dc91080816f8bc6ac825a2982daacb9fa5b171895c36b94b4d5af"
+    },
+    {
+      "path": "docs/audit_jx_summary.md",
+      "status": "A",
+      "sha256": "a13678205f84e932be8b5b3ab7197873eaaa0da901f2f18ee8fe76df29aff4fc"
+    },
+    {
+      "path": "docs/技术条件简表.md",
+      "status": "A",
+      "sha256": "e958d00f0e2d78d4162dcdc52ac53d3b31ec8997ba1e68288251d97d9e117d46"
+    },
+    {
+      "path": "docs/财务条件与数据链全面评估.md",
+      "status": "A",
+      "sha256": "ce21e623d149501452768563dcf0793908c29cee65634a7e843b65709e985cca"
+    },
+    {
+      "path": "scripts/_atomic.py",
+      "status": "A",
+      "sha256": "eadf85b039b971e1123d58f7c29590595e54b88639fb3b8de7192df671b18640"
+    },
+    {
+      "path": "scripts/build_current_records.py",
+      "status": "M",
+      "sha256": "e00de717df79d83db2d8f76e192bc0eb4d48aa52c6cb4f74244a78f0c0b83ca2"
+    },
+    {
+      "path": "scripts/build_file_index.py",
+      "status": "M",
+      "sha256": "bcfa923f63692187c73342c4ce20778af41bd2c653439aa130044f0b5a382a88"
+    },
+    {
+      "path": "scripts/build_manifest.py",
+      "status": "M",
+      "sha256": "2a75f0dd14098cf916c481fd4b2da9bec62bb818e26c28428e53dc51514872a2"
+    },
+    {
+      "path": "scripts/build_selection_cards.py",
+      "status": "M",
+      "sha256": "21330c66d08f4bcbf25359bcaeb9ee4d18c3afe606ee70a9b7508c27893012ff"
+    },
+    {
+      "path": "scripts/check_docs.py",
+      "status": "M",
+      "sha256": "159fe79e2d82445a22250ae19acd0c7905d1b160f09c1c73fa970aafea22b476"
+    },
+    {
+      "path": "scripts/check_secrets.py",
+      "status": "A",
+      "sha256": "796b465d58fa515ecf8ce6b0fc39a49fb77e1ce56c7d34ead3f5662e37e5ae43"
+    },
+    {
+      "path": "scripts/ci_check.py",
+      "status": "M",
+      "sha256": "6ee6d6404d3dde5208e68bdced5311dc9cc2b4781b0244eab46328155f169e48"
+    },
+    {
+      "path": "scripts/cloud_select.py",
+      "status": "M",
+      "sha256": "b8afaa441e912d818591d54e7f8fe39fe64b8a0d47cdc9729c53ca2bf760c02c"
+    },
+    {
+      "path": "scripts/prefetch_long_history.py",
+      "status": "M",
+      "sha256": "d9423c5c3a1292280b68dbaa545f4dc19bad1b0911cc191650e046153b874169"
+    },
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "M",
+      "sha256": "8678804adcc88b43c49ab57361913a4c9aeb71b5c9bf45d67fd961d7ee60cd36"
+    },
+    {
+      "path": "scripts/scan_condition.py",
+      "status": "M",
+      "sha256": "2568a9e5ba650601d0285e64bf1868062e253644ba966ba21a0143b0ba33e5df"
+    },
+    {
+      "path": "scripts/tdx_financial_condition.py",
+      "status": "M",
+      "sha256": "5f80632cef6556eb9f7d5648d4ec9a9a4d03bad826ee729024c1c82738fa7f29"
+    },
+    {
+      "path": "scripts/tdx_financial_screen_all.py",
+      "status": "M",
+      "sha256": "62e6b6e9de3d2781c71cf454c94fdb6323ac5670cb63dacce8c5175ab320dcf6"
+    },
+    {
+      "path": "scripts/tdx_local_scan.py",
+      "status": "M",
+      "sha256": "7d859bbcddd9bd389342ba0f3d5e4aa4db474bbef45810e8cdf48685566cc195"
+    },
+    {
+      "path": "tas/build_info.py",
+      "status": "A",
+      "sha256": "4e3d9b5abcbb24de7caafb0832ae24835aa3e7b139b4368748a42723f4bee7b3"
+    },
+    {
+      "path": "tas/cli.py",
+      "status": "M",
+      "sha256": "578fdc34bc744f357115969b890a5abbb17afb68f39f850ecd1b94473e82b750"
+    },
+    {
+      "path": "tas/skill/env.py",
+      "status": "A",
+      "sha256": "2b84f34a820d10cda7e46a14f08a7ee10c8355c52567e4aa4777fcbc69999871"
+    },
+    {
+      "path": "tests/fixtures/cninfo_qa/baseline.json",
+      "status": "A",
+      "sha256": "8981e66371afde538140f5a151293062620242044145f0a29a737f7897bd4311"
+    },
+    {
+      "path": "tests/fixtures/cninfo_qa/qa.csv",
+      "status": "A",
+      "sha256": "7f0eb73ed0b0777156954c91d73dfd6104ead6ea2ece872aaca1bbd8509fcddd"
+    },
+    {
+      "path": "tests/fixtures/cninfo_qa/qa.json",
+      "status": "A",
+      "sha256": "21b470ea15f8cd98578f198fad7c2b74ce4b9deb5394451140936c16567952f1"
+    },
+    {
+      "path": "tests/test_check_secrets.py",
+      "status": "A",
+      "sha256": "86f7a1f94c5c9408e4edfd30326616d653332edd08d3ffc9a2f698fc5c4f7652"
+    },
+    {
+      "path": "tests/test_cninfo_qa.py",
+      "status": "M",
+      "sha256": "61d0c5eb997a5674673af71013b907d4622292057487574947f0927a6435b733"
+    },
+    {
+      "path": "tests/test_env.py",
+      "status": "A",
+      "sha256": "52a83538598853266d275bf983a86e151cb1dc5ac422198c929296659ecdfe64"
+    },
+    {
+      "path": "tests/test_output_contract.py",
+      "status": "A",
+      "sha256": "d652e65cfd0432a9eae86f7365dbd835eb568ceaf5e51a764d765d2b3b7291ef"
+    },
+    {
+      "path": "tests/test_ta_skill.py",
+      "status": "A",
+      "sha256": "acf725ddd98cf994a903e33418eaeb2e11f107cabeef4bfa94cc6b76d28ef89b"
+    },
+    {
+      "path": "versioning.json",
+      "status": "M",
+      "sha256": "c29fb9fd6a63f829a2752c1469a1ed3771d1160b11a44d2f0fed69b35456c61a"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "5575744f3cd229b52007c19af4d6daf1a2ca132681ad3e8330a1ebfa854e87f9"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 204,
+    "hash": "ea3bd2c53ef38db6d83b1ced7bb7844119f2a01602cbc50d5021b92e6aa5311d"
+  }
+}

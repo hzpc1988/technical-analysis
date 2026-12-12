@@ -1,62 +1,22 @@
 {
-  "_purpose": "给任何 AI agent 的极简入口说明。不要假设它会先读 AGENTS.md——把必须知道的放在这里，一屏读完。",
   "name": "技术面分析技能",
-  "one_liner": "用户报一个股票/ETF/指数代码或名称（如「600519」「茅台」「沪深300」），就在这里跑技术面分析并出报告。只做三个技术条件：均线组方向及力度、背离、均线多头及空头；不做评分/选股。",
+  "one_liner": "技术面分析 + 财务约束选股；本地有 TDX 用本地，无 TDX 用云端外部源。",
   "entry": {
     "analyze": "python analyze.py <标的...>",
-    "analyze_html": "python analyze.py <标的> --html reports/<名字>.html",
-    "unified": "python -m tas <analyze|dimensions|providers|selftest|version>",
-    "offline": "--offline（只用缓存）",
-    "synthetic": "--synthetic（合成数据，报告强制标注）",
-    "scan_condition": "python scripts/scan_condition.py --symbols <代码...> 或 --universe <股票池文件>",
-    "scan_all_a": "python scripts/scan_condition.py --all-a --limit <N> --source eastmoney --workers 4"
+    "screen": "直接说“选股”；本地走 realtime_scan，云端走 cloud_select",
+    "cloud": "python scripts/cloud_select.py --out-dir reports/cloud_real --workers 4",
+    "help": "python -m tas --help"
   },
   "environment": {
-    "python": "Python >= 3.10 + numpy + pandas；pip install -e . 后可用",
-    "data": "默认腾讯；长历史/全A用东方财富（--source eastmoney，无需 token）；网络不可用时 --offline/--synthetic",
-    "cache": "~/.cache/tas（TAS_CACHE 或 --cache-dir 可改）"
+    "local_tdx": "TAS_TDX_ROOT 或 D:\\app\\new_tdx64，需 vipdoc/sh/lday 与 vipdoc/sz/lday",
+    "cloud_external": "无本地 TDX：东财 DMSK 财务 + 腾讯长历史，Baostock 回退",
+    "dependencies": "pip install -e \".[cloud]\""
   },
-  "triggers": {
-    "analyze": [
-      "分析",
-      "技术面分析",
-      "看一下",
-      "看下",
-      "跑一下",
-      "跑",
-      "或直接是标的代码/名称"
-    ],
-    "help": [
-      "帮助",
-      "help",
-      "--help",
-      "-h",
-      "用法",
-      "怎么用"
-    ]
-  },
-  "report_back": [
-    "四层方向（势/段/笔/分型）与共振（四项同向/分歧/含无方向）",
-    "段/势 的力度状态与同向力度比",
-    "背离：底背离（参考原式）+ 顶背离（镜像扩展）五档",
-    "均线多头：JX_32N/64N/128N/256N 哪些成立",
-    "数据截止日与降级项（样本不足/数据降级必须说）",
-    "报告路径（单文件 HTML 可直接打开）"
-  ],
-  "do_not": [
-    "不要反问「你要用哪个命令/怎么获取数据」——先跑默认入口",
-    "不要猜标的：认不出/多义时报错并给出正确写法",
-    "不要加评分/排名/选股/回测（未要求，已清理）",
-    "不要把技术读数说成买卖建议或收益预测",
-    "不要声称基本面/资金面/基金维度已实现（当前是 planned 占位）"
-  ],
   "documents": {
-    "架构": "架构论证方案.md",
-    "开工须知": "AGENTS.md",
-    "基础口径": "定义/分型笔段势-均线组-方向-力度.md",
-    "力度口径": "定义/力度口径-v1.md",
-    "背离口径": "定义/背离口径-v2.md",
-    "均线多头口径": "定义/均线多头口径-v1.md",
-    "验证方案": "定义/背离验证方案-v1.md"
-  }
+    "skill": "SKILL.md",
+    "agents": "AGENTS.md",
+    "canonical": "定义/三个技术条件口径.md"
+  },
+  "triggers_source": "tas/skill/triggers.py",
+  "version_source": "VERSION"
 }

@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 ROOT = Path(__file__).resolve().parents[1]
+from scripts._atomic import write_json_atomic  # noqa: E402
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
@@ -195,7 +196,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "elapsed_s": round(time.time() - started, 1),
         "note": "财务数据为通达信专业财务数据；负基数按 |前值| 计算变化倍数；N1/N2/N3 按存在满足约束的阈值判定；不构成投资建议。",
     }
-    (out / "scan_condition.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    write_json_atomic(out / "scan_condition.json", result)
     with (out / "scan_condition.csv").open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
         w.writerow(["代码", "名称", "命中组", "CWTJ", "g1", "g2", "g3", "g4_1", "g4_2", "g4_3", "g_ttm_1", "g_ttm_2", "g_ttm_3", "标签"])
