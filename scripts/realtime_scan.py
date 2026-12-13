@@ -236,7 +236,7 @@ def scan_once(tdx_root: Path, symbols: List[str]) -> Dict[str, Any]:
     as_of = max((str(r["data_last_date"]) for r in rows), default="")
     return {
         "generated_at": datetime.now(CN).isoformat(timespec="seconds"),
-        "meta": {**__import__("tas.build_info", fromlist=["output_meta"]).output_meta(mode="local_realtime", as_of=as_of, data_sources=["tdx", "tencent"]), "status": __import__("tas.build_info", fromlist=["data_status"]).data_status(errors=len(errors), empty=not hits)},
+        "meta": {**__import__("tas.build_info", fromlist=["output_meta"]).output_meta(mode="local_realtime", as_of=as_of, data_sources=["tdx", "tencent"]), "status": __import__("tas.build_info", fromlist=["data_status"]).data_status(errors=len(errors), empty=not hits, rows=len(hits))},
         "as_of": as_of,
         "mode": "realtime",
         "source": "local qfq daily + Tencent quote",

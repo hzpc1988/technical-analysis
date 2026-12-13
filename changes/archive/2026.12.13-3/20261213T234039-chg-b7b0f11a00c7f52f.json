@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "id": "chg-b7b0f11a00c7f52f",
+  "ts": "2026-12-13T23:40:39",
+  "kind": "fix",
+  "scope": "cloud",
+  "note": "部分错误状态从 failed 改 unknown，避免 19 命中被标 failed",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/cloud_select.py",
+      "status": "M",
+      "sha256": "4065ced7b6f5bc8801a15630d84ac24dc5924d64206454bff56f59c9130e41a1"
+    },
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "M",
+      "sha256": "baec817034acda3ad640563fd0df104854e1b8233a8320c541836543a57e3e05"
+    },
+    {
+      "path": "scripts/scan_condition.py",
+      "status": "M",
+      "sha256": "4aed58dfce40663fae1c202d385661c8b0afca1d516973329f97e908fff07af2"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 222,
+    "hash": "b711c684f5bd90edd209f1cd883df021f767917c928561210b7e4a351e36450f"
+  }
+}
