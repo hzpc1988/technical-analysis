@@ -161,4 +161,4 @@ python scripts/cloud_select.py --out-dir reports/cloud_real
 
 ## 报告交付
 
-HTML 报告文件名必须为 ASCII，例如 `selection_19_20261211.html`；给用户时用文件卡片（present），不要只贴中文路径链接。
+HTML 报告保留中文描述文件名，例如 `基础财务条件与技术条件选股_19只_2026-12-11.html`；给用户时用文件卡片（present），不要只贴路径链接。
