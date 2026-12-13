@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "id": "chg-6004ceed47afa22d",
+  "ts": "2026-12-13T11:32:27",
+  "kind": "fix",
+  "scope": "delivery",
+  "note": "HTML报告改用ASCII文件名并强制present交付",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "8dd68a90cd2597dfc2485957d45c9e2968e5ba7b416efa2e4818983660f2a91f"
+    },
+    {
+      "path": "scripts/build_selection_cards.py",
+      "status": "M",
+      "sha256": "26acfdc2d917db9731b19cbac9fde7b4b9ad313a818a2e6dd18c6fc2eff2248f"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "301ee772fdbb48f53c311a701b750a1860fd2c478ec6ef18082ab97706c3dddc"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 218,
+    "hash": "63dffe4b442353a741d05b54795087035cc3792345e606d416b5440d1d181f9d"
+  }
+}

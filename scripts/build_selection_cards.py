@@ -245,7 +245,7 @@ apply();
 </body>
 </html>
 """
-    out = Path(args.out_dir) / f"基础财务条件与技术条件选股_{count}只_{as_of_text}.html"
+    out = Path(args.out_dir) / f"selection_{count}_{as_of_text.replace('-', '')}.html"
     write_text_atomic(out, html)
     print("written", out, "count", count)
 

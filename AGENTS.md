@@ -158,3 +158,7 @@ python scripts/cloud_select.py --out-dir reports/cloud_real
 
 数据：东财 DMSK 财务 + 腾讯长历史 K 线（失败回退 Baostock）。
 不读取、不修改 D:\app\new_tdx64；结果写独立 reports/cloud_* 与缓存。
+
+## 报告交付
+
+HTML 报告文件名必须为 ASCII，例如 `selection_19_20261211.html`；给用户时用文件卡片（present），不要只贴中文路径链接。
