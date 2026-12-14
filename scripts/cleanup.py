@@ -190,6 +190,22 @@ def _rel(path: Path, root: Path) -> str:
         return path.as_posix()
 
 
+def _realtime_keep_for_current_scan(realtime: Path, base: Iterable[str]) -> set[str]:
+    """固定结果文件 + 与当前 realtime_scan.json 的 as_of 日期匹配的 HTML 是当前结果。"""
+    keep = set(base)
+    try:
+        payload = json.loads((realtime / "realtime_scan.json").read_text(encoding="utf-8"))
+        as_of = str(payload.get("as_of") or "").strip()
+    except (OSError, json.JSONDecodeError, TypeError):
+        as_of = ""
+    if len(as_of) == 8 and as_of.isdigit():
+        iso = f"{as_of[:4]}-{as_of[4:6]}-{as_of[6:8]}"
+        for item in realtime.glob(f"*{iso}*.html"):
+            if item.is_file():
+                keep.add(item.name)
+    return keep
+
+
 def _tracked_conflict(path: Path, root: Path, tracked: set[str]) -> bool:
     try:
         rel = path.relative_to(root).as_posix().casefold()
@@ -282,8 +298,9 @@ def _collect_plan(
             if _is_link(child):
                 continue
             if child.name == "realtime" and child.is_dir():
+                keep_for_realtime = _realtime_keep_for_current_scan(child, realtime_keep)
                 for entry in sorted(child.iterdir(), key=lambda p: p.name.casefold()):
-                    if entry.name in realtime_keep or _is_link(entry):
+                    if entry.name in keep_for_realtime or _is_link(entry):
                         continue
                     info = _old_tree_info(entry, cutoff)
                     if info is not None and info[1]:

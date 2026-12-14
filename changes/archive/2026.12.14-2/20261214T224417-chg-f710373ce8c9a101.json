@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "id": "chg-f710373ce8c9a101",
+  "ts": "2026-12-14T22:44:17",
+  "kind": "fix",
+  "scope": "cleanup",
+  "note": "修复当前实时 HTML 报告的动态保护：按 realtime_scan.json 的 as_of 日期保留，避免超过保留期后被误清",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "docs/本地清理规则.md",
+      "status": "M",
+      "sha256": "36fed44ea581e059a7782e89f2eb16aed5fb26808799b653cca810ba256b2214"
+    },
+    {
+      "path": "scripts/cleanup.py",
+      "status": "M",
+      "sha256": "f5abbd3d72251234bcc9912c8555a8a8a33cf521b6bc75a207c16ae76d90e74a"
+    },
+    {
+      "path": "tests/test_cleanup.py",
+      "status": "M",
+      "sha256": "703f624bd6031ffa8b7b38bbd054e215f15c89d3dceafcaa59ead67e87a28b04"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 226,
+    "hash": "68ca4f56a220e38afefa2ff0452770f21860a147d1b6843b14744eb9c7ef6f8c"
+  }
+}

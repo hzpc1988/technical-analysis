@@ -31,9 +31,11 @@ def _make_repo(tmp_path: Path) -> tuple[Path, float]:
     old = now - 48 * 3600
 
     # reports：当前结果 + 白名单保护 + 已过保留期可清 + 新鲜文件不能清
-    for name in ("realtime_scan.json", "realtime_scan.csv", "realtime_scan.md", "meta.json", "current_full.json"):
+    for name in ("realtime_scan.csv", "realtime_scan.md", "meta.json", "current_full.json"):
         _write(root / "reports" / "realtime" / name, "{}")
+    _write(root / "reports" / "realtime" / "realtime_scan.json", '{"as_of":"20261214"}')
     _write(root / "reports" / "realtime" / "2026-12-14.html", "current")
+    _old(root / "reports" / "realtime" / "2026-12-14.html", old)
     _write(root / "reports" / "realtime" / "old_2026-12-01.html", "old")
     _old(root / "reports" / "realtime" / "old_2026-12-01.html", old)
     _write(root / "reports" / "realtime" / "_edge_profile" / "old.bin", "old")
@@ -124,6 +126,15 @@ def test_no_workspace_scan(tmp_path: Path) -> None:
         root, cleanup.load_policy(), {"tracked_old.log"}, now=now, include_workspace=False
     )
     assert not any("tas-report-test-old" in cleanup._rel(i.path, root) for i in items)
+
+
+def test_current_realtime_html_is_protected_even_when_old(tmp_path: Path) -> None:
+    root, now = _make_repo(tmp_path)
+    future = now + 10 * 24 * 3600
+    items = cleanup._collect_plan(root, cleanup.load_policy(), {"tracked_old.log"}, now=future)
+    rels = _rels(items, root)
+    assert "reports/realtime/2026-12-14.html" not in rels
+    assert "reports/realtime/old_2026-12-01.html" in rels
 
 
 def test_apply_removes_only_plan_and_keeps_current_results(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
