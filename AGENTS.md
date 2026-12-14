@@ -159,6 +159,21 @@ python scripts/cloud_select.py --out-dir reports/cloud_real
 数据：东财 DMSK 财务 + 腾讯长历史 K 线（失败回退 Baostock）。
 不读取、不修改 D:\app\new_tdx64；结果写独立 reports/cloud_* 与缓存。
 
+## 本地残留清理（随代码发布，自动收尾）
+
+Gitee 只收 Git 跟踪内容；`reports/` 旧运行产物、`__pycache__`、pytest 临时目录与工作区父目录的 TAS 测试遗留会随使用重新产生。规则由仓库内 `scripts/cleanup.py` + `scripts/cleanup_policy.json` 定义并随版本发布，优先级高于任何工作区外的手写清理脚本。
+
+```bash
+python scripts/cleanup.py            # 只读计划（默认，不删）
+python scripts/cleanup.py --apply    # 真正清理
+python scripts/cleanup.py --json     # 机器可读清单
+```
+
+- **自动收尾**：`analyze.py` 结束（成功或异常）自动调用清理；`realtime_scan.py`、`cloud_select.py`、`tdx_local_scan.py`、`tdx_financial_screen_all.py` 以及实际执行的 `auto_release.py` / `publish_gitee.py` CLI 成功结束后也会调用。清理 best-effort，失败只提示、绝不改变主任务退出码。代理在每次 TAS 任务收尾仍应手动跑一次，覆盖其他入口。
+- **保护边界**：Git HEAD/索引跟踪文件、`.git`、符号链接目标永不删；`cleanup_policy.json` 的 `protected_reports`（财务缓存、财务候选、巨潮证据、双源验证、对账、长历史）与最新 `reports/realtime` 六件套永久保留；`versioning/` 的告警、自动化、发布状态、背离去重状态是活运行态，不按旧文件清。
+- **保留期**：普通 `reports/` 旧试验、根目录 `*.log`、历史发布 sidecar、工作区 `tas-report-test-*` / `tas-clean-*` 只有整项超过 24 小时才清；新生成结果先保留，避免误删正在使用或刚交付的报告。`__pycache__`、`*.pyc/*.pyo`、pytest 临时目录可再生，立即清。
+- **安全失败**：无法核验 Git 跟踪清单（dulwich 或 git ls-files 都不可用）时拒绝删除并退出 2；删除失败退出 1 并逐项报告。详细策略、参数和测试见 `docs/本地清理规则.md` 与 `tests/test_cleanup.py`。
+
 ## 报告交付
 
 HTML 报告保留中文描述文件名，例如 `基础财务条件与技术条件选股_19只_2026-12-11.html`；给用户时用文件卡片（present），不要只贴路径链接。

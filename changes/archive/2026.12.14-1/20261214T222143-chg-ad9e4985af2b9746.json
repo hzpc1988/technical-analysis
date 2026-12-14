@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "chg-ad9e4985af2b9746",
+  "ts": "2026-12-14T22:21:43",
+  "kind": "feat",
+  "scope": "cleanup",
+  "note": "新增本地残留清理：配置化白名单与保留期、Git 跟踪保护、常用 CLI 自动收尾，清理失败不影响主任务",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "3db96fd7b591d9c7a77b09378eabf3290d8d75f70ca1bb176909801fea387008"
+    },
+    {
+      "path": "analyze.py",
+      "status": "M",
+      "sha256": "a5b4c2760964ac8bcb48cf1845a4f6a121085ea98f6528c714984b3c8edde09d"
+    },
+    {
+      "path": "docs/本地清理规则.md",
+      "status": "A",
+      "sha256": "21136e2488691c247bb67b98215e7d8e661f56755785d85a122006d3d85392a2"
+    },
+    {
+      "path": "scripts/auto_release.py",
+      "status": "M",
+      "sha256": "dc8f2a818a735b01ec73c8f5a44021c7b117cc9bc12f252b02b023b0e32e0d45"
+    },
+    {
+      "path": "scripts/cleanup.py",
+      "status": "A",
+      "sha256": "c724b557e85f197b9b8b579f9ea16569288045432ec06920fd8d18d4a62951a4"
+    },
+    {
+      "path": "scripts/cleanup_policy.json",
+      "status": "A",
+      "sha256": "19912e0baa05d2a08e2000ccf9300c7f8bd13ae56ecfd8c9de09a37dfdbff29a"
+    },
+    {
+      "path": "scripts/cloud_select.py",
+      "status": "M",
+      "sha256": "e56b4c870f4c87d959841e442ba55b259da04fab43faff5545064ce7629fb187"
+    },
+    {
+      "path": "scripts/publish_gitee.py",
+      "status": "M",
+      "sha256": "f85bbfe4ce60d472bebf4e27547f01b2d0d37af5f5d4f7c22c56cd26b29d2782"
+    },
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "M",
+      "sha256": "0b347d2e7878777763576783f2dc2c7816b958be8454971407eb2f3109d8ec01"
+    },
+    {
+      "path": "scripts/tdx_financial_screen_all.py",
+      "status": "M",
+      "sha256": "83ab84f7191b56c116011c008a4249ecff62ffa42da2561ec6e2e35e69479551"
+    },
+    {
+      "path": "scripts/tdx_local_scan.py",
+      "status": "M",
+      "sha256": "33c730e7feeded8cafc93aab75ed4d5c972227b3d0a1506b1ecc0a0c2721b4c4"
+    },
+    {
+      "path": "tests/test_cleanup.py",
+      "status": "A",
+      "sha256": "de6b93af3027ca9ead76a41ec3ac39be5ce33dfc680d5d37b0a9368b742ae3bf"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "b7f1480bd5d3691ecaba650deadcee2280ab4587282e964fef2ec42071a3fccb"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 224,
+    "hash": "7a02f9aa88aa1f48169aa9ab2fbba05a2c663eac65e821c41679a0ed6e1c9b93"
+  }
+}

@@ -9,12 +9,28 @@ import sys
 
 from tas.cli import main
 
+
+def _post_task_cleanup() -> None:
+    """任务收尾清理；失败只提示，不改变分析/选股主流程的退出码。"""
+    try:
+        from scripts.cleanup import post_task_cleanup
+        post_task_cleanup()
+    except Exception as exc:  # noqa: BLE001
+        print(f"[清理警告] {type(exc).__name__}: {exc}", file=sys.stderr)
+
+
 if __name__ == "__main__":
     from tas.skill.triggers import SCREEN_TRIGGERS
     raw = sys.argv[1:]
-    if raw and raw[0] in SCREEN_TRIGGERS:
-        import subprocess
-        from tas.skill.env import screen_argv
-        script, *args = screen_argv(raw[1:])
-        sys.exit(subprocess.call([sys.executable, script, *args]))
-    sys.exit(main(["analyze", *raw]))
+    code = 0
+    try:
+        if raw and raw[0] in SCREEN_TRIGGERS:
+            import subprocess
+            from tas.skill.env import screen_argv
+            script, *args = screen_argv(raw[1:])
+            code = subprocess.call([sys.executable, script, *args])
+        else:
+            code = main(["analyze", *raw])
+    finally:
+        _post_task_cleanup()
+    sys.exit(code)

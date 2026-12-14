@@ -543,4 +543,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    _code = main()
+    _argv = set(sys.argv[1:])
+    _read_only = bool(_argv & {"--status", "--install-task", "--uninstall-task", "--dry-run"})
+    if _code == 0 and not _read_only:
+        try:
+            from scripts.cleanup import post_task_cleanup
+            post_task_cleanup()
+        except Exception as _exc:  # noqa: BLE001
+            print(f"[清理警告] {type(_exc).__name__}: {_exc}", file=sys.stderr)
+    raise SystemExit(_code)

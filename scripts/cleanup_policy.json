@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "description": "TAS 本地残留清理策略：只清未跟踪、可再生或已过保留期的运行产物；白名单是正常选股/审计所必需的本地运行基线。",
+  "grace_hours": 24,
+  "protected_reports": [
+    "tdx_financial_cache",
+    "fin_screen_all",
+    "scan_all_a_tdx_financial_v4",
+    "cninfo_parser_v2",
+    "cninfo_missing_reports",
+    "cninfo_period_anchor",
+    "cninfo_tables",
+    "cninfo_qa",
+    "fin_validation_expanded",
+    "fin_validation_tdx_east",
+    "reconcile_20261127_vs_20261201",
+    "long_history"
+  ],
+  "realtime_keep": [
+    "current_full.json",
+    "meta.json",
+    "realtime_scan.json",
+    "realtime_scan.csv",
+    "realtime_scan.md"
+  ],
+  "runtime_dir_names": [
+    "__pycache__",
+    ".pytest_tmp",
+    ".test_tmp",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".ruff_cache"
+  ],
+  "runtime_file_suffixes": [
+    ".pyc",
+    ".pyo"
+  ],
+  "root_old_file_globs": [
+    "*.log"
+  ],
+  "versioning_old_globs": [
+    "releases/*/git.json",
+    "**/.partial",
+    ".lock"
+  ],
+  "workspace_generated_prefixes": [
+    "tas-report-test-",
+    "tas-clean-"
+  ],
+  "workspace_generated_grace_hours": 24
+}
