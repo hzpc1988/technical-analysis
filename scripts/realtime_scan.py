@@ -26,7 +26,7 @@ if __name__ == "__main__":
     from scripts.bootstrap_env import activate_runtime_or_exit
     activate_runtime_or_exit(_repo_root)
 
-from scripts._atomic import write_csv_atomic, write_json_atomic, write_text_atomic  # noqa: E402
+from scripts._atomic import write_csv_atomic, write_json_atomic  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -36,7 +36,7 @@ import tdxdata  # noqa: E402
 
 from scripts.tdx_local_scan import build_events, parse_day, _stock_symbol  # noqa: E402
 from tas.engine.condition import evaluate_close  # noqa: E402
-from scripts.selection_report import CSV_HEADER, build_csv_rows, render_markdown  # noqa: E402
+from scripts.selection_report import CSV_HEADER, build_csv_rows  # noqa: E402
 
 CN = timezone(timedelta(hours=8))
 
@@ -291,9 +291,8 @@ def write_outputs(result: Dict[str, Any], out_dir: Path) -> bool:
             build_csv_rows(result, full),
             header=CSV_HEADER,
         )
-        write_text_atomic(out_dir / "realtime_scan.md", render_markdown(result, full))
     except Exception as exc:  # noqa: BLE001
-        print(f"[错误] Markdown/CSV 报告生成失败：{type(exc).__name__}: {exc}", file=sys.stderr)
+        print(f"[错误] CSV 报告生成失败：{type(exc).__name__}: {exc}", file=sys.stderr)
         return False
     return True
 

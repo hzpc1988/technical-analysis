@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 2.30.5（2026-12-15）· 列车 2026.12.15-11
+
+按用户要求移除 realtime_scan.md，交付聚焦 HTML 与 CSV。
+
+### 修复
+- [selection-report] realtime_scan 不再生成或展示 Markdown 摘要，仅保留 HTML 主报告与 CSV 明细；删除 Markdown 渲染代码。
+
 ## 2.30.4（2026-12-15）· 列车 2026.12.15-10
 
 修正 realtime_scan 选股摘要：与 HTML 卡片统一分组、技术条件和财务字段。

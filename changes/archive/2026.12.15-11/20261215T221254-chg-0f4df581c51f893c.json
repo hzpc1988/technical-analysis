@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "chg-0f4df581c51f893c",
+  "ts": "2026-12-15T22:12:54",
+  "kind": "fix",
+  "scope": "selection-report",
+  "note": "realtime_scan 不再生成或展示 Markdown 摘要，仅保留 HTML 主报告与 CSV 明细；删除 Markdown 渲染代码。",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "M",
+      "sha256": "bbdf5517f337bb41184735191384aa73989a2fe674f508b4e6af132293547f76"
+    },
+    {
+      "path": "scripts/selection_report.py",
+      "status": "M",
+      "sha256": "4bf29117430e3c184669dcb59a11e198847ffe2b0d49301de3d81fb7fbced16f"
+    },
+    {
+      "path": "tests/test_selection_report.py",
+      "status": "M",
+      "sha256": "3970f779ceabcc3af55087e0ad9a7193f352c179e02d8b7702067aee0df6c529"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "4fd1a39e67a18de3ef738cdde61b404a5d5d112507a06a9b6d17f321eacb1ce1"
+    }
+  ],
+  "agent": "DSH Agent",
+  "gates": {},
+  "ledger": {
+    "seq": 249,
+    "hash": "f68d6303cf3e115b280984dd3caec4f470867488592a999ed72bdaa87cfebb5a"
+  }
+}

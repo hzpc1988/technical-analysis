@@ -1,15 +1,10 @@
-"""realtime_scan 的 Markdown / CSV 必须复用 HTML 卡片的分组与口径。"""
+"""realtime_scan 的 CSV 必须复用 HTML 卡片的分组与口径，且不再生成 Markdown。"""
 from __future__ import annotations
 
 import copy
 
-from scripts.selection_report import (
-    CSV_HEADER,
-    build_csv_rows,
-    build_report_records,
-    group_counts,
-    render_markdown,
-)
+import scripts.selection_report as selection_report
+from scripts.selection_report import CSV_HEADER, build_csv_rows, build_report_records
 
 
 GROUP_LABELS = {
@@ -49,7 +44,7 @@ def _sample():
         "group_order": GROUP_ORDER,
         "group_labels": GROUP_LABELS,
         "meta": {
-            "build_id": "2026.12.15-9:test",
+            "build_id": "2026.12.15-10:test",
             "mode": "local_tdx",
             "status": "ok",
             "financial_period": "unknown",
@@ -87,38 +82,11 @@ def _sample():
     return scan, current
 
 
-def test_markdown_uses_html_groups_rich_fields_and_no_quote_time():
-    scan, current = _sample()
-    text = render_markdown(scan, current)
-
-    assert text.startswith("# 基础财务条件与技术条件选股\n")
-    assert "技术截止：2026-12-15" in text
-    assert "| 势上段下·1组 | 0 |" in text
-    assert "| 势上段下·2组 | 1 |" in text
-    assert "| 势上段上·2组 | 1 |" in text
-    assert "新第2组" not in text
-    assert "报价时间" not in text
-    assert scan["hits"][0]["quote_time"] not in text
-
-    down_heading = "## 势上段下·2组（1 只）"
-    up_heading = "## 势上段上·2组（1 只）"
-    assert down_heading in text and up_heading in text
-    assert text.index(down_heading) < text.index(up_heading)
-    down_section = text.split(down_heading, 1)[1].split("## ", 1)[0]
-    assert "中国巨石" in down_section
-    assert "招商轮船" not in down_section
-
-    assert "128N↑ + JX_128N + 64N↑ + JX_64N + 32N↑ + 8N↓①/DBL_2N" in text
-    assert "60.00 / 70.00 / 80.00" in text
-    assert "10.0% / 20.0% / 30.0%" in text
-    assert "100.0% / 200.0% / 300.0%" in text
-    assert "| 14.53 | -4.2% |" in text
-
-
 def test_csv_matches_html_order_groups_and_financial_columns():
     scan, current = _sample()
     rows = build_csv_rows(scan, current)
     assert len(rows) == 2
+    assert len(CSV_HEADER) == 17
     assert "报价时间" not in CSV_HEADER
     assert "技术条件" in CSV_HEADER
     assert "TTM环比_本季(%)" in CSV_HEADER
@@ -128,6 +96,7 @@ def test_csv_matches_html_order_groups_and_financial_columns():
     assert first["代码"] == "sh601872"
     assert first["名称"] == "招商轮船"
     assert first["命中组"] == "势上段上·2组"
+    assert "新第2组" not in "".join(str(value) for value in rows[0])
     assert first["技术条件"] == "128N↑ + JX_128N + 64N↑ + JX_64N + 32N↑ + 8N↓①/DBL_2N"
     assert first["TTM_Q-2(亿元)"] == "60.00"
     assert first["TTM_Q-1(亿元)"] == "70.00"
@@ -142,25 +111,23 @@ def test_csv_matches_html_order_groups_and_financial_columns():
     assert second["名称"] == "中国巨石"
     assert second["命中组"] == "势上段下·2组"
     assert second["TTM_本季(亿元)"] == "60.00"
+    assert "2026-12-15T16:14:57+08:00" not in "".join(str(value) for row in rows for value in row)
 
 
-def test_multi_group_hit_is_counted_and_rendered_in_every_matched_group():
+def test_multi_group_hit_is_written_once_per_group():
     scan, current = _sample()
     row = current["rows"][0]
     row["groups"] = ["第1组", "新第2组"]
-    row["group_rows"][0]["group"] = "新第2组"
-    row["group_rows"].append({"group": "第1组", "tech": "64N↑ + JX_64N + 32N↑ + JX_32N + 16N↓ + 4N↓/1N↓/DBL_4N/DBL_1N"})
+    row["group_rows"].append({
+        "group": "第1组",
+        "tech": "64N↑ + JX_64N + 32N↑ + JX_32N + 16N↓ + 4N↓/1N↓/DBL_4N/DBL_1N",
+    })
 
     records = build_report_records(scan, current)
-    counts = group_counts(records, GROUP_ORDER)
+    rows = build_csv_rows(scan, current)
     assert len(records) == 3
-    assert counts["第1组"] == 1
-    assert counts["新第2组"] == 1
-
-    text = render_markdown(scan, current)
-    assert "## 势上段下·1组（1 只）" in text
-    assert "## 势上段上·2组（1 只）" in text
-    assert "共 **2** 只；同一标的命中多组时，在各组分别展示。" in text
+    assert [item["group_label"] for item in records] == ["势上段下·1组", "势上段上·2组", "势上段下·2组"]
+    assert [row[3] for row in rows] == ["势上段下·1组", "势上段上·2组", "势上段下·2组"]
 
 
 def test_missing_financial_values_are_blank_not_fabricated():
@@ -170,9 +137,11 @@ def test_missing_financial_values_are_blank_not_fabricated():
     minimal["rows"][0]["ttm"] = []
     minimal["rows"][0]["g"] = []
     minimal["rows"][0]["g4"] = []
-    text = render_markdown(scan, minimal)
-    assert "— / — / —" in text
     row = dict(zip(CSV_HEADER, build_csv_rows(scan, minimal)[0]))
     assert row["TTM_本季(亿元)"] == ""
     assert row["TTM环比_本季(%)"] == ""
     assert row["单季同比_本季(%)"] == ""
+
+
+def test_markdown_renderer_removed():
+    assert not hasattr(selection_report, "render_markdown")
