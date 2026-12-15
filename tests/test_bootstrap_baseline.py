@@ -8,6 +8,7 @@ import shutil
 import pytest
 
 from scripts import bootstrap_baseline as bb
+from scripts import bootstrap_env as be
 
 SOURCE_ROOT = bb.ROOT
 
@@ -125,3 +126,54 @@ def test_committed_cloud_baseline_archive_is_valid():
     assert any(n.startswith("reports/tdx_financial_cache/gpcw") for n in names)
     assert any(n.startswith("reports/cninfo_parser_v2/") for n in names)
     assert any(n.startswith("reports/realtime/") and n.endswith(".html") for n in names)
+
+
+def test_auto_rebuild_only_on_new_environment_then_manual_restore(tmp_path, monkeypatch):
+    root, _originals = _tiny_repo(tmp_path / "case")
+    runtime = tmp_path / "runtime"
+    monkeypatch.setenv("TAS_RUNTIME_DIR", str(runtime))
+    bb.snapshot_baseline(root, baseline_id="tiny-baseline")
+    shutil.rmtree(root / "reports")
+
+    first = bb.initialize_environment_baseline(root, quiet=True)
+    assert first["skipped"] is False and first["restored"] == 8
+    assert bb.verify_baseline(root)["ok"] is True
+    state_path = be.Path(first["state_path"])
+    assert state_path.is_file()
+    assert be.Path(first["state_path"]).is_relative_to(runtime)
+    # 同一环境后续运行：只读跳过，不再扫描/恢复（即使某文件被手工删掉）
+    target = root / "reports" / "realtime" / "realtime_scan.md"
+    target.unlink()
+    second = bb.initialize_environment_baseline(root, quiet=True)
+    assert second["skipped"] is True and second["restored"] == 0
+    assert not target.exists()
+    # 手工 restore/ensure 随时可用
+    assert bb.ensure_baseline(root) == 1 and target.is_file()
+    # 换环境指纹（相当于换机/换 Python/换仓库路径）→ 首次运行重新触发
+    target.unlink()
+    monkeypatch.setattr(be, "environment_fingerprint", lambda _repo=None: "new-terminal-fingerprint")
+    third = bb.initialize_environment_baseline(root, quiet=True)
+    assert third["skipped"] is False and third["restored"] == 1
+    assert target.is_file()
+    assert bb.verify_baseline(root)["ok"] is True
+
+
+def test_git_clone_identity_invalidates_state_for_fresh_reclone_same_path(tmp_path, monkeypatch):
+    root, _originals = _tiny_repo(tmp_path / "clonecase")
+    (root / ".git").mkdir()  # 模拟正常 git clone 的本地克隆实例目录
+    monkeypatch.setenv("TAS_RUNTIME_DIR", str(tmp_path / "runtime"))
+    bb.snapshot_baseline(root, baseline_id="tiny-baseline")
+    shutil.rmtree(root / "reports")
+    first = bb.initialize_environment_baseline(root, quiet=True)
+    assert first["skipped"] is False and first["restored"] == 8
+    assert be.Path(first["state_path"]).is_relative_to(root / ".git" / "tas_runtime")
+    # 同一克隆实例只跳过，即便文件被删
+    shutil.rmtree(root / "reports")
+    second = bb.initialize_environment_baseline(root, quiet=True)
+    assert second["skipped"] is True and not (root / "reports").exists()
+    # 删除后重新 clone 到完全相同路径：新 .git 没有旧状态，必须自动重建
+    shutil.rmtree(root / ".git")
+    (root / ".git").mkdir()
+    third = bb.initialize_environment_baseline(root, quiet=True)
+    assert third["skipped"] is False and third["restored"] == 8
+    assert bb.verify_baseline(root)["ok"] is True

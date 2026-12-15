@@ -318,13 +318,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--interval", type=int, default=0, help="循环间隔秒；0 只跑一次")
     args = parser.parse_args(argv)
     root = Path(__file__).resolve().parents[1]
-    # 新终端/空 reports：从仓库内封存的云端基线归档补齐缺失的候选与证据文件；
-    # 已存在的文件（尤其更新的实时结果）绝不覆盖。失败只告警，不改变主流程约定。
+    # 仅新终端/新环境首次运行：从仓库内封存的云端基线归档重建缺失候选与证据；
+    # 同一环境已初始化后只读跳过；已有文件（尤其更新的实时结果）绝不覆盖。
     try:
-        from scripts.bootstrap_baseline import ensure_baseline
-        restored = ensure_baseline(root)
-        if restored:
-            print(f"[基线] 已从云端封存基线补齐 {restored} 个本地文件", flush=True)
+        from scripts.bootstrap_baseline import initialize_environment_baseline
+        result = initialize_environment_baseline(root, quiet=True)
+        if result.get("restored"):
+            print(f"[基线] 新环境首次运行：已从云端封存基线重建 {result['restored']} 个本地文件", flush=True)
     except Exception as exc:  # noqa: BLE001
         print(f"[基线警告] {type(exc).__name__}: {exc}", file=sys.stderr)
     symbols_path = Path(args.symbols_file)

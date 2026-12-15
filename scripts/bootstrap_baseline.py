@@ -7,11 +7,13 @@
 确定性 ZIP，跟仓库一起在 Gitee 上版本化：
 
   python scripts/bootstrap_baseline.py verify    # 校验归档及本地基线 SHA-256
-  python scripts/bootstrap_baseline.py restore   # 从归档重建缺失基线（逐文件哈希）
+  python scripts/bootstrap_baseline.py init-environment  # 仅新环境首次自动重建（同环境后续跳过）
+  python scripts/bootstrap_baseline.py restore   # 手工从归档重建缺失基线（逐文件哈希）
   python scripts/bootstrap_baseline.py snapshot --id tas-baseline-YYYYMMDD
 
-restore 默认只补缺失文件；已有文件内容不同会拒绝，必须显式 --force。
-ensure_baseline() 供常用入口自动调用：只补缺失，不覆盖现有/正在更新的结果。
+restore/ensure 手工调用：只补缺失，已有内容不同不覆盖。
+initialize_environment_baseline() 供开场/选股入口在新机器/新终端首次运行时自动调用，
+按环境指纹写初始化状态，同环境后续零扫描跳过；不覆盖现有/正在更新的结果。
 全部仅标准库，不联网、不打印凭据。
 """
 from __future__ import annotations
@@ -302,6 +304,103 @@ def ensure_baseline(
     return _restore_members(root, manifest, missing, force_existing_mismatch=False)
 
 
+def _environment_state_path(root: Path) -> tuple[Path, str]:
+    from scripts import bootstrap_env
+
+    fingerprint = bootstrap_env.environment_fingerprint(root)
+    git_dir = root / ".git"
+    if git_dir.is_dir():
+        # 存在克隆实例的本地 .git：状态放在这里，不进受跟踪树、不随 push；
+        # 重新 clone 到同一路径会得到新 .git，旧状态自然不存在，首次自动重建仍会触发。
+        return git_dir / "tas_runtime" / f"baseline-env-{fingerprint}.json", fingerprint
+    base = bootstrap_env.runtime_state_dir(root, create=False)
+    return base / f"baseline-env-{fingerprint}.json", fingerprint
+
+
+def initialize_environment_baseline(
+    root: Path | str | None = None,
+    manifest_path: Path | str | None = None,
+    *,
+    force: bool = False,
+    quiet: bool = False,
+) -> dict[str, Any]:
+    """新机器/新终端首次运行才自动从封存归档重建；同一环境已初始化后只读跳过。
+
+    换机/换 Python/换仓库路径 → 环境指纹变化 → 新状态文件不存在 → 自动重建缺失基线。
+    同一环境下后续运行不再扫描/恢复；确实删了基线请显式运行 `restore`（或 `ensure`）。
+    状态登记在仓库外可写 `.tas_runtime`；不覆盖任何内容不同的已有文件。
+    """
+    root = Path(root).resolve() if root is not None else ROOT
+    manifest = load_manifest(root, manifest_path)
+    state_path, fingerprint = _environment_state_path(root)
+    expected = {
+        "schema": 1,
+        "fingerprint": fingerprint,
+        "baseline_id": str(manifest.get("baseline_id") or ""),
+        "archive_sha256": manifest["archive"]["sha256"],
+    }
+    if not force and state_path.is_file():
+        try:
+            saved = json.loads(state_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            saved = {}
+        if all(saved.get(k) == v for k, v in expected.items()):
+            return {
+                "skipped": True,
+                "reason": "environment_already_initialized",
+                "fingerprint": fingerprint,
+                "state_path": str(state_path),
+                "restored": 0,
+            }
+    archive_result = _verify_archive_with_manifest(root, manifest)
+    missing = [name for name, meta in manifest["files"].items() if not (root / name).is_file()]
+    restored = _restore_members(root, manifest, missing, force_existing_mismatch=False) if missing else 0
+    missing_after: list[str] = []
+    mismatched_after: list[str] = []
+    for name, meta in manifest["files"].items():
+        path = root / name
+        if not path.is_file() or _is_link(path):
+            missing_after.append(name)
+        elif path.stat().st_size != meta["size"] or sha256_file(path) != meta["sha256"]:
+            mismatched_after.append(name)
+    if missing_after:
+        raise BaselineError(f"新环境基线初始化后仍缺失 {len(missing_after)} 个文件")
+    from scripts import bootstrap_env
+
+    state_path, fingerprint = _environment_state_path(root)
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        **expected,
+        "repo": str(root),
+        "host": bootstrap_env.platform.node(),
+        "python": str(Path(sys.executable).resolve()),
+        "python_version": sys.version.split()[0],
+        "restored": restored,
+        "file_count": len(manifest["files"]),
+        "preexisting_mismatch_count": len(mismatched_after),
+        "initialized_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+    }
+    tmp = state_path.with_name(state_path.name + f".{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, state_path)
+    if not quiet:
+        if restored:
+            print(f"[基线] 新环境首次运行：已从云端封存基线重建 {restored} 个文件")
+        elif mismatched_after:
+            print(f"[基线] 新环境首次运行：已有 {len(mismatched_after)} 个文件与封存基线不同，保留不覆盖")
+        else:
+            print("[基线] 新环境首次运行：本地基线已完整，校验通过")
+    return {
+        "skipped": False,
+        "restored": restored,
+        "file_count": len(manifest["files"]),
+        "mismatched": len(mismatched_after),
+        "fingerprint": fingerprint,
+        "state_path": str(state_path),
+        "archive_sha256": archive_result["archive_sha256"],
+    }
+
+
 def baseline_files(root: Path | str | None = None) -> list[Path]:
     """返回应封存/保护的基线文件：策略白名单目录 + 当前 realtime 结果。"""
     root = Path(root).resolve() if root is not None else ROOT
@@ -399,6 +498,8 @@ def main(argv: Iterable[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="action", required=True)
     sub.add_parser("verify", help="校验归档与本地基线 SHA-256")
     sub.add_parser("ensure", help="只补缺失基线文件")
+    p_init = sub.add_parser("init-environment", help="新环境首次运行：自动从云端封存基线初始化（同环境后续跳过）")
+    p_init.add_argument("--force", action="store_true", help="忽略本环境已初始化标记，重新校验/补齐")
     p_restore = sub.add_parser("restore", help="从云端封存归档恢复基线")
     p_restore.add_argument("--force", action="store_true", help="覆盖内容不同的已有基线文件")
     p_snapshot = sub.add_parser("snapshot", help="把当前受保护基线封存为 ZIP 并写清单")
@@ -422,6 +523,11 @@ def main(argv: Iterable[str] | None = None) -> int:
         if args.action == "ensure":
             restored = ensure_baseline(root, args.manifest)
             print(f"[OK] 基线缺失文件已补齐 {restored} 个" if restored else "[OK] 本地基线文件齐全，无需补齐")
+            return 0
+        if args.action == "init-environment":
+            result = initialize_environment_baseline(root, args.manifest, force=args.force)
+            if result.get("skipped"):
+                print("[OK] 当前环境已完成基线初始化，自动重建跳过")
             return 0
         if args.action == "restore":
             result = restore_baseline(root, args.manifest, force=args.force)

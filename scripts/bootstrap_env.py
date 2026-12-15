@@ -160,12 +160,34 @@ def _runtime_base(repo: Path, override: str | None = None) -> Path:
     raise BootstrapError("找不到可写的运行时目录；请设置 TAS_RUNTIME_DIR 到可写位置")
 
 
-def _deps_dir(repo: Path, base: Path) -> Path:
+def environment_fingerprint(repo: Path | str | None = None) -> str:
+    """当前机器 + Python 解释器 + 仓库路径的环境指纹（换机/换解释器/换路径会变化）。"""
+    repo = Path(repo).resolve() if repo is not None else ROOT
     cache_tag = getattr(sys.implementation, "cache_tag", None) or f"py{sys.version_info.major}{sys.version_info.minor}"
     identity = "|".join(
         [str(repo), platform.node() or "", str(Path(sys.executable).resolve()), sys.version, cache_tag]
     )
-    fingerprint = hashlib.sha256(identity.encode("utf-8")).hexdigest()[:12]
+    return hashlib.sha256(identity.encode("utf-8")).hexdigest()[:12]
+
+
+def runtime_state_dir(repo: Path | str | None = None, *, create: bool = False) -> Path:
+    """环境状态目录：优先已存在的可写候选；create=True 时必要时创建。只读调用不写盘。"""
+    repo = Path(repo).resolve() if repo is not None else ROOT
+    candidates = _runtime_base_candidates(repo)
+    for candidate in candidates:
+        try:
+            if candidate.is_dir():
+                return candidate.resolve()
+        except OSError:
+            continue
+    if create:
+        return _runtime_base(repo)
+    return candidates[0]
+
+
+def _deps_dir(repo: Path, base: Path) -> Path:
+    cache_tag = getattr(sys.implementation, "cache_tag", None) or f"py{sys.version_info.major}{sys.version_info.minor}"
+    fingerprint = environment_fingerprint(repo)
     return base / f"deps-{cache_tag}-{fingerprint}"
 
 

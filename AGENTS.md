@@ -164,7 +164,7 @@ python scripts/bootstrap_baseline.py restore --force  # 明确要求覆盖为封
 python scripts/bootstrap_baseline.py snapshot --id tas-baseline-YYYYMMDD  # 有意更新基线后重新封存
 ```
 
-`session_start.py` 开场自动补齐缺失基线文件；`realtime_scan.py` 在空 reports 环境也会先自动补缺失（不覆盖已有结果）。`ensure_baseline()` 只补缺失，不覆盖正在使用的实时结果。详细来源/重算能力清单与换机步骤见 `docs/基线重建.md`。
+`session_start.py` 与 `realtime_scan.py` 仅在**新机器/新终端/新 Python/新仓库路径的首次运行**（环境指纹首次）自动从封存归档重建缺失基线，并把初始化状态写到克隆本地 `.git/tas_runtime/baseline-env-<指纹>.json`（不进受跟踪树；重新 clone 同路径的新 `.git` 无旧状态，仍会自动重建）；无 `.git` 时落仓库外可写运行时目录（默认 `<仓库父目录>/.tas_runtime/...`，或 `TAS_RUNTIME_DIR` 指定）。同一环境后续运行只读跳过，不重复扫描/恢复。已有文件内容不同绝不覆盖。同一环境需要重新恢复时显式运行 `bootstrap_baseline.py restore`；`ensure_baseline()` 仅补缺失，不覆盖正在使用的实时结果。详细来源/重算能力清单与换机步骤见 `docs/基线重建.md`。
 
 ## Python 环境自动安装（仅新机/新终端首次）
 

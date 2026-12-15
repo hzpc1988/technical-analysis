@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "chg-ec6eaf86125c7a22",
+  "ts": "2026-12-15T11:02:12",
+  "kind": "feat",
+  "scope": "baseline-env",
+  "note": "云端封存基线自动重建改为仅换机/新终端/新解释器首次触发：环境指纹状态存克隆本地 .git/tas_runtime，同环境后续只读跳过；re-clone 同路径自动失效；手工 restore/ensure 保留，不覆盖已有不同文件",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "4662b7e774f4c15ca91afd0b1a96090d940db04205612d972fa77f2bb65ffec9"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "4f2ac7faac8341c88518164e589361b8ad1db3fe5558aeaa101749590396e962"
+    },
+    {
+      "path": "docs/Python环境自动安装.md",
+      "status": "M",
+      "sha256": "7aab2dbc4b88b52e4a354a100668b1880977d3be98445165c7b5dc936d942764"
+    },
+    {
+      "path": "docs/基线重建.md",
+      "status": "M",
+      "sha256": "36835eef474d03736d7218d31155210a913f9af567f30bffad920451e970a4e8"
+    },
+    {
+      "path": "scripts/bootstrap_baseline.py",
+      "status": "M",
+      "sha256": "eaa76bd4e1cfc359400712f12e0f886e9a7a06ef0912bea0fad219fd2f497321"
+    },
+    {
+      "path": "scripts/bootstrap_env.py",
+      "status": "M",
+      "sha256": "46f558c1dc4903638ecf93e347976bc223cad657268ada6c6ca4509a398d0217"
+    },
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "M",
+      "sha256": "7f58394c22cdd95342fab97b78573d1abb969c5fe6be5f703487664d09f8514f"
+    },
+    {
+      "path": "scripts/session_start.py",
+      "status": "M",
+      "sha256": "f3bf7f9c24e48444ce70b63150f0fe29a1fdd9d64ee8fb862f2633239902001a"
+    },
+    {
+      "path": "tests/test_bootstrap_baseline.py",
+      "status": "M",
+      "sha256": "5b16a54051c1068fb0247e91066e0011123a4a54b79bfd3a72f6aada56c2ab9c"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 236,
+    "hash": "b9d69df41e49ab97f7f134958b48201b65e591fb99b4853c571a754d2d654d69"
+  }
+}

@@ -23,17 +23,21 @@ def run(script: str, *args: str) -> int:
 
 
 def ensure_local_baseline() -> int:
-    """开场补齐缺失的本地基线；不覆盖较新的实时结果，不联网。"""
+    """仅在新环境首次运行自动重建基线；同一环境后续只读跳过，不覆盖已有文件。"""
     try:
-        from scripts.bootstrap_baseline import ensure_baseline
-        restored = ensure_baseline(ROOT)
+        from scripts.bootstrap_baseline import initialize_environment_baseline
+        result = initialize_environment_baseline(ROOT, quiet=True)
     except Exception as exc:  # noqa: BLE001
         print(f"[失败] 本地基线校验/恢复失败：{type(exc).__name__}: {exc}", file=sys.stderr)
         return 2
-    if restored:
-        print(f"已从云端封存基线补齐 {restored} 个本地文件")
+    if result.get("skipped"):
+        print("当前环境已初始化过基线，自动重建跳过（需要手工恢复请运行 bootstrap_baseline.py restore）")
+    elif result.get("restored"):
+        print(f"新环境首次运行：已从云端封存基线重建 {result['restored']} 个本地文件")
+    elif result.get("mismatched"):
+        print(f"新环境首次运行：已有 {result['mismatched']} 个基线文件与封存不同，保留不覆盖")
     else:
-        print("本地基线文件齐全")
+        print("新环境首次运行：本地基线已完整，校验通过")
     return 0
 
 

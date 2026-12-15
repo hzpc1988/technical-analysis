@@ -237,7 +237,7 @@ python scripts/session_start.py        # 补齐缺失本地基线 + 远端检查
 python scripts/session_start.py --auto # 仅在远端是本地后代、工作区干净时 fast-forward
 ```
 
-`safe_apply` 应用后跑完整门禁；失败自动回滚到旧 HEAD。不自动合并分叉，不自动 force。删了本地 `reports/` 也可从云端封存归档逐字节恢复：`python scripts/bootstrap_baseline.py restore`，详见 `docs/基线重建.md`。
+`safe_apply` 应用后跑完整门禁；失败自动回滚到旧 HEAD。不自动合并分叉，不自动 force。新终端首次会自动从云端封存归档重建基线；同环境手工恢复用 `python scripts/bootstrap_baseline.py restore`，详见 `docs/基线重建.md`。
 ## 云端外部源选股
 
 本地默认不变；仅无本地 TDX 时用：
