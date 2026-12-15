@@ -8,7 +8,6 @@
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import ssl
 import subprocess
@@ -37,6 +36,7 @@ import tdxdata  # noqa: E402
 
 from scripts.tdx_local_scan import build_events, parse_day, _stock_symbol  # noqa: E402
 from tas.engine.condition import evaluate_close  # noqa: E402
+from scripts.selection_report import CSV_HEADER, build_csv_rows, render_markdown  # noqa: E402
 
 CN = timezone(timedelta(hours=8))
 
@@ -262,33 +262,8 @@ def write_outputs(result: Dict[str, Any], out_dir: Path) -> bool:
     out_dir.mkdir(parents=True, exist_ok=True)
     write_json_atomic(out_dir / "realtime_scan.json", result)
     write_json_atomic(out_dir / "meta.json", result["meta"])
-    csv_rows = [[
-        row["symbol"], row["name"], "、".join(row["condition"]["matched_groups"]),
-        row["quote_time"], row["price"], row["data_last_date"], row["bars"],
-    ] for row in result["hits"]]
-    write_csv_atomic(out_dir / "realtime_scan.csv", csv_rows, header=["代码", "名称", "命中组", "报价时间", "最新价", "数据截止", "K线数"])
-    lines = [
-        "# 盘中实时选股",
-        "",
-        f"- 生成：{result['generated_at']}",
-        f"- 请求：{result['requested']} · 有报价：{result['quoted']} · 分析：{result['analyzed']} · 命中：**{result['hit_count']}**",
-        "",
-        "| 代码 | 名称 | 命中组 | 报价时间 | 最新价 | 数据截止 |",
-        "|---|---|---|---|---:|---|",
-    ]
-    for row in result["hits"]:
-        lines.append(
-            f"| {row['symbol']} | {row['name']} | {'、'.join(row['condition']['matched_groups'])} | "
-            f"{row['quote_time']} | {row['price']:.2f} | {row['data_last_date']} |"
-        )
-    if result.get("data_insufficient"):
-        lines += ["", "### 数据不足（未通过）", ""]
-        for item in result["data_insufficient"]:
-            lines.append(f"- {item['symbol']} {item['name']} · {item['group']} · {item['reason']}")
-    lines += ["", "口径：本地前复权日线 + 腾讯当前报价，盘中为暂定信号；收盘后以完整日线重算为准。"]
-    write_text_atomic(out_dir / "realtime_scan.md", "\n".join(lines) + "\n")
-    # 同步生成 HTML 卡片：复用现有 record/card 生成器，避免两套口径。
     try:
+        # 先生成 HTML 共用的展示数据，再让 Markdown / CSV 复用它的分组、技术条件和财务口径。
         root = Path(__file__).resolve().parents[1]
         current = out_dir / "current_full.json"
         subprocess.run([
@@ -305,7 +280,20 @@ def write_outputs(result: Dict[str, Any], out_dir: Path) -> bool:
             "--out-dir", str(out_dir),
         ], check=True, cwd=str(root))
     except Exception as exc:  # noqa: BLE001
-        print(f"[错误] HTML 生成失败：{type(exc).__name__}: {exc}", file=sys.stderr)
+        print(f"[错误] HTML/展示数据生成失败：{type(exc).__name__}: {exc}", file=sys.stderr)
+        return False
+    try:
+        full = json.loads(current.read_text(encoding="utf-8"))
+        if len(full.get("rows") or []) != int(result.get("hit_count") or 0):
+            raise ValueError("HTML 展示数据条数与扫描命中数不一致，拒绝生成不同口径的摘要")
+        write_csv_atomic(
+            out_dir / "realtime_scan.csv",
+            build_csv_rows(result, full),
+            header=CSV_HEADER,
+        )
+        write_text_atomic(out_dir / "realtime_scan.md", render_markdown(result, full))
+    except Exception as exc:  # noqa: BLE001
+        print(f"[错误] Markdown/CSV 报告生成失败：{type(exc).__name__}: {exc}", file=sys.stderr)
         return False
     return True
 

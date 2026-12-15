@@ -108,6 +108,7 @@ def _minimal_repo(tmp_path: Path) -> Path:
     _write(root / "tests" / "test_dummy.py", "def test_dummy():\n    assert True\n")
     (root / "scripts").mkdir()
     shutil.copyfile(REPO / "scripts" / "build_manifest.py", root / "scripts" / "build_manifest.py")
+    shutil.copyfile(REPO / "scripts" / "_atomic.py", root / "scripts" / "_atomic.py")
     _write(root / "versioning.json", json.dumps(POLICY, ensure_ascii=False, indent=2) + "\n")
     return root
 

@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## 2.30.4（2026-12-15）· 列车 2026.12.15-10
+
+修正 realtime_scan 选股摘要：与 HTML 卡片统一分组、技术条件和财务字段。
+
+### 修复
+- [selection-report] realtime_scan 的 Markdown/CSV 改由 HTML 展示数据装配：使用展示分组、完整技术条件与 TTM/环比/单季同比，移除人工表的报价时间。
+
+### 测试
+- [versioning-tests] 修复版本管理测试夹具未复制 scripts/_atomic.py 导致的 23 项离线测试失败。
+
 ## 2.30.3（2026-12-15）· 列车 2026.12.15-9
 
 记录零 Python 新机安装与匿名只读副本最终验收数据
