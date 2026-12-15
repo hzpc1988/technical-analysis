@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "chg-54b79ded07803b27",
+  "ts": "2026-12-15T09:44:39",
+  "kind": "fix",
+  "scope": "gitee-auth",
+  "note": "认证防线加固：凭据路径缺失/格式错时失败关闭不再静默匿名，sync_apply 统一走 gitee_auth，新增 Gitee 调用结构守卫测试",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "d955d6530a20c8a646f08c4c28bfd43ea85f1b55f96ebe54d640733c34aeb813"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "9ff47476482d7d046198ab537985ddcc7f9f79da01b64e57542b9e7d85298fab"
+    },
+    {
+      "path": "scripts/gitee_auth.py",
+      "status": "M",
+      "sha256": "87010885a95457c72184c53f64e25bf53a26327a5f7e836f5c87c7a7d54a7a1f"
+    },
+    {
+      "path": "scripts/sync_apply.py",
+      "status": "M",
+      "sha256": "cfb8063a0c1e95743eafcf65cc6c9d56a645ba5efe53164a5bb0724e82c9c2c1"
+    },
+    {
+      "path": "tests/test_gitee_auth.py",
+      "status": "M",
+      "sha256": "cd60aab76f9a2f398fd830f876acc9987bc41a46d72c3c0c971565e50974d20d"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 230,
+    "hash": "1ac80fd61b7de6a0adbe8659e90f3129e22ef1671a38fbe5c5535b9e46929768"
+  }
+}

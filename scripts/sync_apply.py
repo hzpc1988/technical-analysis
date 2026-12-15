@@ -10,7 +10,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
 import subprocess
 import sys
 from pathlib import Path
@@ -21,23 +20,15 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.remote_status import _cfg, local_snapshot, remote_snapshot
+from scripts.gitee_auth import GiteeAuthError, load_credentials
 
 
 def _credentials() -> tuple[str, str, str]:
     cfg = json.loads((ROOT / "versioning.json").read_text(encoding="utf-8"))
-    remote_cfg = ((cfg.get("publish") or {}).get("gitee") or {})
-    user = (os.environ.get("GITEE_USER") or "").strip()
-    token = (os.environ.get("GITEE_TOKEN") or "").strip()
-    if token:
-        return user, token, "env"
-    path = Path(str(remote_cfg.get("credential_file") or ""))
-    if not path.is_absolute():
-        path = (ROOT / path).resolve()
-    text = path.read_text(encoding="utf-8").strip()
-    match = re.search(r"https://([^:]+):([^@]+)@gitee\.com", text)
-    if not match:
-        raise RuntimeError("无法解析 Gitee 凭据")
-    return match.group(1), match.group(2), f"file:{path.name}"
+    try:
+        return load_credentials(cfg, ROOT)
+    except GiteeAuthError as exc:
+        raise RuntimeError(str(exc)) from exc
 
 
 def _fetch(remote_sha: str) -> None:

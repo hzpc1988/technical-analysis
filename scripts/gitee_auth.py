@@ -6,8 +6,10 @@
   2. ``versioning.json.publish.gitee.credential_file`` 指向的本地文件；
      文件格式为一行 ``https://user:token@gitee.com`` 或 ``user:token``。
 
-只读调用方（remote_status / remote_pull）传 ``allow_missing=True``：没有配置或文件
-不存在时可以退回匿名公共额度；格式错误或明确提供但不可读时仍报错，避免静默降级。
+只读调用方（remote_status / remote_pull）传 ``allow_missing=True``：只有“根本没有配置
+凭据（环境变量或 credential_file 都为空）”才退回匿名公共额度。一旦配置了凭据路径
+但文件不存在/不可读/格式错误就明确报错，绝不静默退回匿名，避免凭据路径失联后再次
+悄悄耗尽公共额度。
 """
 from __future__ import annotations
 
@@ -69,9 +71,8 @@ def load_credentials(
     if not path.is_absolute():
         path = (Path(root) / path).resolve()
     if not path.exists():
-        if allow_missing:
-            return "", "", "anonymous"
-        raise GiteeAuthError(f"凭据文件不存在：{path}")
+        hint = "；若确实要使用匿名公共低额度，请显式清空 credential_file（不推荐）" if allow_missing else ""
+        raise GiteeAuthError(f"已配置凭据文件但不存在：{path}{hint}")
     try:
         text = path.read_text(encoding="utf-8")
     except OSError as exc:

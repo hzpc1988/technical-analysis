@@ -49,14 +49,18 @@ def test_load_credentials_env_priority(tmp_path, monkeypatch):
     assert gitee_auth.load_credentials(config, tmp_path) == ("env-user", "env-token", "env")
 
 
-def test_load_credentials_file_and_optional_missing(tmp_path, monkeypatch):
+def test_load_credentials_file_and_explicit_anonymous_only_when_unconfigured(tmp_path, monkeypatch):
     monkeypatch.delenv("GITEE_TOKEN", raising=False)
     cred = tmp_path / "credential.txt"
     cred.write_text("https://u:tok@gitee.com\n", encoding="utf-8")
     config = {"publish": {"gitee": {"credential_file": "credential.txt"}}}
     assert gitee_auth.load_credentials(config, tmp_path) == ("u", "tok", "file:credential.txt")
+    assert gitee_auth.load_credentials({"publish": {"gitee": {}}}, tmp_path, allow_missing=True) == (
+        "", "", "anonymous",
+    )
     missing = {"publish": {"gitee": {"credential_file": "missing.txt"}}}
-    assert gitee_auth.load_credentials(missing, tmp_path, allow_missing=True) == ("", "", "anonymous")
+    with pytest.raises(gitee_auth.GiteeAuthError):
+        gitee_auth.load_credentials(missing, tmp_path, allow_missing=True)
     with pytest.raises(gitee_auth.GiteeAuthError):
         gitee_auth.load_credentials(missing, tmp_path)
 
@@ -183,3 +187,34 @@ def test_remote_pull_download_uses_auth_header(monkeypatch):
     assert got == data
     assert seen[0].get_header("Authorization") == "Bearer unit-test-token"
     assert "unit-test-token" not in seen[0].full_url
+
+
+def test_all_gitee_http_callers_use_single_auth_layer():
+    """结构性守卫：任何新增 Gitee HTTP 调用必须走 gitee_auth，禁止重新裸奔匿名。"""
+    scripts_dir = remote_status.ROOT / "scripts"
+    callers = {
+        "remote_status.py": ("from scripts.gitee_auth import", "authorization_headers"),
+        "remote_pull.py": ("_auth_headers",),
+        "publish_gitee.py": ("from scripts.gitee_auth import", "authorization_headers"),
+        "sync_apply.py": ("from scripts.gitee_auth import", "load_credentials"),
+    }
+    for name, required in callers.items():
+        text = (scripts_dir / name).read_text(encoding="utf-8")
+        assert all(token in text for token in required), f"{name} 必须统一用 gitee_auth 认证"
+    for path in scripts_dir.glob("*.py"):
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        if "gitee.com" in text and ("urlopen" in text or "urllib.request" in text):
+            assert "gitee_auth" in text or "_auth_headers" in text, f"{path.name} 直接访问 Gitee 但未走统一认证"
+        assert "access_token=" not in text, f"{path.name} 不得把令牌放进 URL"
+
+
+def test_sync_apply_credentials_uses_shared_loader(tmp_path, monkeypatch):
+    from scripts import sync_apply
+    monkeypatch.delenv("GITEE_TOKEN", raising=False)
+    monkeypatch.setattr(sync_apply, "ROOT", tmp_path)
+    cred = tmp_path / "credential.txt"
+    cred.write_text("sync-user:sync-token\n", encoding="utf-8")
+    (tmp_path / "versioning.json").write_text(
+        json.dumps({"publish": {"gitee": {"credential_file": str(cred)}}}), encoding="utf-8"
+    )
+    assert sync_apply._credentials() == ("sync-user", "sync-token", "file:credential.txt")
