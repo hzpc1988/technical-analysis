@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "chg-123dbb65ae0cc7f1",
+  "ts": "2026-12-15T10:10:57",
+  "kind": "feat",
+  "scope": "baseline",
+  "note": "新增云端封存基线与从零恢复：58 个受保护基线文件逐文件 SHA-256，bootstrap_baseline 支持 verify/restore/ensure/snapshot；缺 reports 自动补齐，session_start 与 realtime_scan 接入，依赖声明补全",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "965e0a1f8d6bd42d2d8b9a58294b15cd05336e9fa021a8b89667063287631c71"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "54220f2bdf47ccfbc49f885faa2fcd1fea4814639e557a9d96345bb46e6ddd46"
+    },
+    {
+      "path": "baseline/README.md",
+      "status": "A",
+      "sha256": "feee883349c6476b21e0f9dbca01a45c753bec77984bf2d1f9efcfb132bfcf83"
+    },
+    {
+      "path": "baseline/manifest.json",
+      "status": "A",
+      "sha256": "1ea20a2b231fc6c8be555101749857af284602a680e1750f226a231656ca906e"
+    },
+    {
+      "path": "baseline/tas-baseline-20261214.zip",
+      "status": "A",
+      "sha256": "3aa2568c7d6fe9d5e85033dd3cdd43edc3847778b99136a6e67dc191860abb6d"
+    },
+    {
+      "path": "docs/基线重建.md",
+      "status": "A",
+      "sha256": "71f068b79fa17af7dacce52caece58e92069f06917b4be694d1f31a2def1be8a"
+    },
+    {
+      "path": "pyproject.toml",
+      "status": "M",
+      "sha256": "23281a4566a17fce9e718e68bffbccef1d39cc1685fabd5c2687053653e6143c"
+    },
+    {
+      "path": "scripts/bootstrap_baseline.py",
+      "status": "A",
+      "sha256": "374e7ec7b69896fedc79fe55b2480b968ac65da8f5a84bc3b12c4f7f71befca7"
+    },
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "M",
+      "sha256": "5f542c58824ead0189d9b21da155de8c621a708db441e01c6b0294c642a3ccd2"
+    },
+    {
+      "path": "scripts/session_start.py",
+      "status": "M",
+      "sha256": "2283a8881901ab952812ca40160823c6ed1e12f5d246bb15f390c62b162c6f07"
+    },
+    {
+      "path": "tests/test_bootstrap_baseline.py",
+      "status": "A",
+      "sha256": "49d7f59d80210205581681bd7a2a81d9182e6437e71c9a1d854e1b0e8720bd53"
+    },
+    {
+      "path": "versioning.json",
+      "status": "M",
+      "sha256": "15d072ce0624de89a7d6a90a56966b335db7d14ceaf87851c98500d4483919fb"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "e61b75c6e4f8f465bba733b96c4a6a94c9961a6f3f13c9ed489befddbe6adc5a"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 232,
+    "hash": "5972da8e2e926d3fe64acd5109110eda9595299d946c5cefb1b447f0ac7fcfbd"
+  }
+}

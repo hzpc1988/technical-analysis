@@ -15,10 +15,29 @@ def run(script: str, *args: str) -> int:
     return subprocess.call([PY, str(ROOT / "scripts" / script), *args], cwd=str(ROOT))
 
 
+def ensure_local_baseline() -> int:
+    """开场补齐缺失的本地基线；不覆盖较新的实时结果，不联网。"""
+    try:
+        from scripts.bootstrap_baseline import ensure_baseline
+        restored = ensure_baseline(ROOT)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[失败] 本地基线校验/恢复失败：{type(exc).__name__}: {exc}", file=sys.stderr)
+        return 2
+    if restored:
+        print(f"已从云端封存基线补齐 {restored} 个本地文件")
+    else:
+        print("本地基线文件齐全")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(prog="session_start")
     ap.add_argument("--auto", action="store_true", help="远端可安全 fast-forward 时自动应用；默认只检查")
     args = ap.parse_args()
+    print("== 本地基线 ==")
+    baseline = ensure_local_baseline()
+    if baseline != 0:
+        return baseline
     print("== 远端状态 ==")
     status = run("remote_status.py")
     if status == 0:

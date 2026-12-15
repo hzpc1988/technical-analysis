@@ -150,6 +150,22 @@ python scripts/session_start.py --auto # 仅在远端是本地后代、工作区
 
 `safe_apply` 应用后跑完整门禁；失败自动回滚到旧 HEAD。不自动合并分叉，不自动 force。
 
+## 本地基线（云端封存、逐文件校验、从零恢复）
+
+`reports/` 中受 `cleanup_policy.json` 保护的 58 个基线文件不在普通 Git 跟踪范围，但已按字节封存到仓库的 `baseline/`（`manifest.json` + `tas-baseline-20261214.zip`），随版本发布到 Gitee。这里明确区分：
+
+- **封存还原**：删光本地 `reports/` 后 `python scripts/bootstrap_baseline.py restore` 可逐字节恢复 58 个基线文件并校验大小/SHA-256；这是 100% 可验证的恢复，不夸大成“重新联网算出来”。
+- **重算**：`tdx_financial_cache`/`fin_screen_all` 等有仓内生成器，但外部数据可能修订；`cninfo_*` 证据、旧验证汇总、对账/人工证据没有完整原始输入与仓内 writer。当前不宣称能从外部源重算出旧基线。
+
+```bash
+python scripts/bootstrap_baseline.py verify    # 只读：校验归档 + 本地基线
+python scripts/bootstrap_baseline.py restore   # 从封存归档恢复；默认拒绝覆盖不同的已有文件
+python scripts/bootstrap_baseline.py restore --force  # 明确要求覆盖为封存基线
+python scripts/bootstrap_baseline.py snapshot --id tas-baseline-YYYYMMDD  # 有意更新基线后重新封存
+```
+
+`session_start.py` 开场自动补齐缺失基线文件；`realtime_scan.py` 在空 reports 环境也会先自动补缺失（不覆盖已有结果）。`ensure_baseline()` 只补缺失，不覆盖正在使用的实时结果。详细来源/重算能力清单与换机步骤见 `docs/基线重建.md`。
+
 ## 云端外部源选股
 
 本地默认选股不变；仅在没有本地 TDX 时用：

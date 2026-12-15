@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 2.27.0（2026-12-15）· 列车 2026.12.15-3
+
+云端封存基线可从零逐字节恢复；bootstrap/自动补齐/依赖声明/回归测试
+
+### 新功能
+- [baseline] 新增云端封存基线与从零恢复：58 个受保护基线文件逐文件 SHA-256，bootstrap_baseline 支持 verify/restore/ensure/snapshot；缺 reports 自动补齐，session_start 与 realtime_scan 接入，依赖声明补全
+
 ## 2.26.3（2026-12-15）· 列车 2026.12.15-2
 
 Gitee 认证守卫加固：不静默匿名、调用点统一、结构测试

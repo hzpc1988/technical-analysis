@@ -233,11 +233,11 @@ python scripts/remote_pull.py          # 只拉变化到 reports/sync_staging，
 ## 自动安全对齐
 
 ```bash
-python scripts/session_start.py        # 只检查
+python scripts/session_start.py        # 补齐缺失本地基线 + 远端检查 + 版本校验
 python scripts/session_start.py --auto # 仅在远端是本地后代、工作区干净时 fast-forward
 ```
 
-`safe_apply` 应用后跑完整门禁；失败自动回滚到旧 HEAD。不自动合并分叉，不自动 force。
+`safe_apply` 应用后跑完整门禁；失败自动回滚到旧 HEAD。不自动合并分叉，不自动 force。删了本地 `reports/` 也可从云端封存归档逐字节恢复：`python scripts/bootstrap_baseline.py restore`，详见 `docs/基线重建.md`。
 ## 云端外部源选股
 
 本地默认不变；仅无本地 TDX 时用：

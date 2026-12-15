@@ -10,7 +10,7 @@ build-backend = "setuptools.build_meta"
 
 name = "tas-skill"
 
-version = "2.26.3"
+version = "2.27.0"
 
 description = "技术面分析技能：分型/笔/段/势 · 均线组 · 方向 · 力度 · 背离 · 均线多头"
 
@@ -23,6 +23,12 @@ dependencies = [
     "numpy>=1.24",
 
     "pandas>=2.0",
+
+    "dulwich>=0.22",
+
+    "pytdx>=1.72",
+
+    "tdxdata>=0.2.13",
 
 ]
 
@@ -37,7 +43,7 @@ dev = ["pytest>=8", "pyflakes>=3"]
 yaml = ["PyYAML>=6"]
 
 # 云端模式：Baostock 长历史兜底 + pytdx 通达信财务包解析
-cloud = ["baostock>=0.8.8", "pytdx>=1.72"]
+cloud = ["baostock>=0.8.8", "pymupdf>=1.24", "pdfplumber>=0.11"]
 
 
 
@@ -60,4 +66,3 @@ include = ["tas*"]
 testpaths = ["tests"]
 
 addopts = "-q -p no:cacheprovider"
-
