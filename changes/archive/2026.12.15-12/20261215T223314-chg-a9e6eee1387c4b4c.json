@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "chg-a9e6eee1387c4b4c",
+  "ts": "2026-12-15T22:33:14",
+  "kind": "fix",
+  "scope": "task-end",
+  "note": "补齐任务收尾自动化：一条命令自动清理、刷新文件索引、登记改动、发版提交并推送 Gitee。",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "d6f6dc58414d01f78b6b963e92695ab5ff59da875d442f9d9f5224c9dbb05bb4"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "2a636cb701c656c53de2967eb2df9fad78e54aa4b3aff239b010a27dff7bb8d3"
+    },
+    {
+      "path": "scripts/finalize_task.py",
+      "status": "M",
+      "sha256": "27a7bc8c2d4b99f61b9832967a87d79ed7e45c407d171853b0e31f830cf34d22"
+    },
+    {
+      "path": "tests/test_finalize_task.py",
+      "status": "M",
+      "sha256": "5a14d741b4c726f65bcd263153f733c7b0573a7bed1fb628dab203e3ae448b1c"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "fe0f524988018a07382ae31d08e1aded8cc242e81fc8c6c9da50871e2daec261"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 251,
+    "hash": "c4896adefb2e711a70a6848671100b6fa99c373e2ac81e846c5fb75dbb44d85b"
+  }
+}
