@@ -228,7 +228,7 @@ python scripts/remote_status.py        # 本地 HEAD/工作区 vs Gitee 发布�
 python scripts/remote_pull.py          # 只拉变化到 reports/sync_staging，不改工作树
 ```
 
-不自动覆盖本地；远端更新先到 staging，审查后再人工同步。发布仍走 `scripts/publish_gitee.py`。
+不自动覆盖本地；远端更新先到 staging，审查后再人工同步。发布仍走 `scripts/publish_gitee.py`。只读状态/拉取与发布均优先用 `GITEE_TOKEN` 或本地 `credential_file` 的私人令牌认证（`Authorization: Bearer`，不打印、不写入 URL），未配置时才匿名；401/403/429 会按认证方式给出可操作错误。
 
 ## 自动安全对齐
 

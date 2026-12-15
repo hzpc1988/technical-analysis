@@ -35,7 +35,6 @@ import re
 import subprocess
 import sys
 import urllib.error
-import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
@@ -45,6 +44,12 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.auto_release import build_event, notify, prepare_env  # noqa: E402
+from scripts.gitee_auth import (  # noqa: E402
+    GiteeAuthError,
+    authorization_headers,
+    load_credentials as _load_gitee_credentials,
+    parse_credential_text as _parse_credential_text,
+)
 from scripts.versionctl import Versioning, VersioningError, now_iso, read_json, write_json_atomic  # noqa: E402
 
 STATE_DIR = "versioning"
@@ -61,34 +66,18 @@ class PublishError(Exception):
 # ---------------------------------------------------------------------------
 def parse_credential_text(text: str) -> Tuple[str, str]:
     """解析 `https://user:token@gitee.com`（或 `user:token`）为 (user, token)。"""
-    text = (text or "").strip()
-    match = re.search(r"https://([^:]+):([^@]+)@gitee\.com", text)
-    if match:
-        return match.group(1), match.group(2)
-    match = re.match(r"^([^:\s]+):(\S+)$", text)
-    if match:
-        return match.group(1), match.group(2)
-    raise PublishError("凭据格式无法识别：期望 `https://user:token@gitee.com` 或 `user:token`（不打印内容）")
+    try:
+        return _parse_credential_text(text)
+    except GiteeAuthError as exc:
+        raise PublishError(str(exc)) from exc
 
 
 def load_credentials(config: Dict[str, Any], root: Path) -> Tuple[str, str, str]:
     """返回 (username, token, source)。环境变量优先；不打印任何秘密。"""
-    user = (os.environ.get("GITEE_USER") or "").strip()
-    token = (os.environ.get("GITEE_TOKEN") or "").strip()
-    if token:
-        if not user:
-            raise PublishError("已设置 GITEE_TOKEN，但缺少 GITEE_USER（Gitee 推送需要用户名）")
-        return user, token, "env"
-    credential_file = (config.get("credential_file") or "").strip()
-    if not credential_file:
-        raise PublishError("没有凭据：请设置 GITEE_TOKEN/GITEE_USER，或在 versioning.json.publish.gitee.credential_file 指定")
-    path = Path(credential_file)
-    if not path.is_absolute():
-        path = (root / path).resolve()
-    if not path.exists():
-        raise PublishError(f"凭据文件不存在：{path}")
-    user, token = parse_credential_text(path.read_text(encoding="utf-8"))
-    return user, token, f"file:{path.name}"
+    try:
+        return _load_gitee_credentials(config, root)
+    except GiteeAuthError as exc:
+        raise PublishError(str(exc)) from exc
 
 
 def gitee_config(v: Versioning) -> Dict[str, Any]:
@@ -110,9 +99,8 @@ class GiteeApi:
 
     def _get(self, path: str) -> Any:
         url = f"{self.api_base}/repos/{self.owner}/{self.repo}/{path}"
-        sep = "&" if "?" in url else "?"
-        url = f"{url}{sep}access_token={urllib.parse.quote(self.token)}"
-        request = urllib.request.Request(url, headers={"User-Agent": "TAS-Publish/1.0"})
+        headers = {"User-Agent": "TAS-Publish/1.0", **authorization_headers(self.token)}
+        request = urllib.request.Request(url, headers=headers)
         try:
             with urllib.request.urlopen(request, timeout=25) as response:
                 return json.loads(response.read())

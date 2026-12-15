@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.remote_status import _cfg, _get, _blob_sha, compare, local_snapshot, remote_snapshot
+from scripts.remote_status import _auth_headers, _cfg, _get, _blob_sha, compare, local_snapshot, remote_snapshot
 
 
 def _raw_url(sha: str, rel: str) -> str:
@@ -35,7 +35,8 @@ def _raw_url(sha: str, rel: str) -> str:
 
 
 def _download(sha: str, rel: str, expected: str, timeout: float = 30.0) -> bytes:
-    req = urllib.request.Request(_raw_url(sha, rel), headers={"User-Agent": "TAS-RemotePull/1.0", "Cache-Control": "no-cache"})
+    headers = {"User-Agent": "TAS-RemotePull/1.0", "Cache-Control": "no-cache", **_auth_headers()}
+    req = urllib.request.Request(_raw_url(sha, rel), headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as response:
         data = response.read()
     if _blob_sha(data) != expected:

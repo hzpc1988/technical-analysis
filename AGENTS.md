@@ -139,6 +139,8 @@ python scripts/remote_pull.py          # 只拉变化到 reports/sync_staging，
 
 不自动覆盖本地；远端更新先到 staging，审查后再人工同步。发布仍走 `scripts/publish_gitee.py`。
 
+只读状态、远端拉取与发布都会优先使用 `scripts/gitee_auth.py` 读取的私人令牌（`GITEE_TOKEN`/`GITEE_USER` 或 `versioning.json.publish.gitee.credential_file`），通过 `Authorization: Bearer` 请求头发送；令牌不进 URL、不打印、不入库。未配置令牌时才退回匿名公共额度；401（凭据无效）、403（匿名额度/WAF/权限）、429（限流）会分开提示，403/401 不盲目重试。
+
 ## 自动安全对齐
 
 ```bash
