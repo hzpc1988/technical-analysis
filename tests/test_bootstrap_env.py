@@ -27,6 +27,13 @@ def test_version_comparison():
     assert not be._version_ok("0.10.9", (0, 11))
 
 
+def test_unreadable_metadata_version_is_missing_not_typeerror(monkeypatch):
+    req = be.Requirement("fake", "math", "fake>=1", (1,))
+    monkeypatch.setattr(be.importlib.util, "find_spec", lambda _name: object())
+    monkeypatch.setattr(be.importlib.metadata, "version", lambda _name: None)
+    assert be.missing_requirements(None, (req,)) == ["fake>=1（版本元数据不可读）"]
+
+
 def test_existing_writable_deps_used_without_install(monkeypatch):
     deps = SOURCE_ROOT.parent / "_deps"
     if not deps.is_dir():

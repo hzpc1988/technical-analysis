@@ -125,6 +125,9 @@ def missing_requirements(path: Path | None, requirements: Iterable[Requirement])
             except importlib.metadata.PackageNotFoundError:
                 missing.append(req.spec + "（缺少版本元数据）")
                 continue
+            if not isinstance(actual, str) or not actual.strip():
+                missing.append(req.spec + "（版本元数据不可读）")
+                continue
             if not _version_ok(actual, req.minimum):
                 missing.append(f"{req.spec}（当前 {actual}）")
         return missing

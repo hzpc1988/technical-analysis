@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "chg-0da21cf7c18261e4",
+  "ts": "2026-12-15T13:15:44",
+  "kind": "fix",
+  "scope": "zero-python-setup",
+  "note": "修复便携运行时依赖元数据版本为空时的 TypeError：缺版本元数据按未就绪处理而非崩溃，保证便携 Python 复用已安装依赖",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/bootstrap_env.py",
+      "status": "M",
+      "sha256": "6f446960245da1e41ab51eb5e01ed8663cf437ab507825c37163bd0651b073a7"
+    },
+    {
+      "path": "tests/test_bootstrap_env.py",
+      "status": "M",
+      "sha256": "7eb30345dfb7761920c21d49ce3ad44b4211bb6daafff88026603aef715c496a"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 242,
+    "hash": "df3c0d7f39363c1f557d560c251f0bf9103006fb1f9f912e1e86dfc733c73c14"
+  }
+}
