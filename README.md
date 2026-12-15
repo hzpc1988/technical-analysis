@@ -243,7 +243,7 @@ python scripts/session_start.py --auto # 仅在远端是本地后代、工作区
 本地默认不变；仅无本地 TDX 时用：
 
 ```bash
-pip install -e ".[cloud]"
+pip install -e ".[cloud]"   # 可选：手工安装；常用入口在新终端首次会自动装到可写目录
 python scripts/cloud_select.py --out-dir reports/cloud_real
 ```
 东财 DMSK 财务 + 腾讯长历史（失败回退 Baostock）；不碰本地 TDX。

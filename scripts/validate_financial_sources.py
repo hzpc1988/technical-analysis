@@ -21,6 +21,12 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
 ROOT = Path(__file__).resolve().parents[1]
+if __name__ == "__main__":
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from scripts.bootstrap_env import activate_runtime_or_exit
+    activate_runtime_or_exit(ROOT)
+
 ENGINE = Path(r"C:\Users\投资部\Documents\deepseek-harness\default-workspace\_eng2\build\repo")
 for p in (str(ROOT), str(ENGINE)):
     if p not in sys.path:

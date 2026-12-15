@@ -11,6 +11,13 @@ ROOT = Path(__file__).resolve().parents[1]
 PY = sys.executable
 
 
+if __name__ == "__main__":
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from scripts.bootstrap_env import activate_runtime_or_exit
+    activate_runtime_or_exit(ROOT)
+
+
 def run(script: str, *args: str) -> int:
     return subprocess.call([PY, str(ROOT / "scripts" / script), *args], cwd=str(ROOT))
 

@@ -166,6 +166,16 @@ python scripts/bootstrap_baseline.py snapshot --id tas-baseline-YYYYMMDD  # 有�
 
 `session_start.py` 开场自动补齐缺失基线文件；`realtime_scan.py` 在空 reports 环境也会先自动补缺失（不覆盖已有结果）。`ensure_baseline()` 只补缺失，不覆盖正在使用的实时结果。详细来源/重算能力清单与换机步骤见 `docs/基线重建.md`。
 
+## Python 环境自动安装（仅新机/新终端首次）
+
+`scripts/bootstrap_env.py` 负责在新机器、新 Python 解释器或新仓库路径**首次运行时**自动安装 Python 依赖；已就绪后每次只做轻量导入/版本探测，**不再 pip、不重复写环境**。
+
+- 顺序：当前解释器已就绪 → 用 `TAS_DEPS_DIR` 指定目录 → 仓库父目录共享 `_deps`（本工作区已有）→ 项目专属可写运行时目录自动安装。
+- 默认安装到 `<仓库父目录>/.tas_runtime/<repo>-<hash>/deps-<python指纹>`；父目录不可写则回退 `~/.tas_runtime/...`；可用 `TAS_RUNTIME_DIR` 指定可写根。**不写系统 Python、不写 Program Files、不需要管理员权限、不写仓库跟踪树**。
+- 自动安装 `core` + `cloud` 运行依赖（numpy/pandas/dulwich/pytdx/tdxdata/baostock/pymupdf/pdfplumber）；`dev`（pytest/pyflakes）与 `all` 可手工 `python scripts/bootstrap_env.py ensure --groups dev`。
+- `analyze.py`、`session_start.py`、`realtime_scan.py`、`cloud_select.py`、`tdx_local_scan.py`、`tdx_financial_screen_all.py`、`validate_financial_sources.py`、`prefetch_long_history.py`、`auto_release.py`、`publish_gitee.py`、`remote_status.py`、`versionctl.py`、`cleanup.py` 作为 CLI 启动时接入守卫；pip 仅首次缺失时调用，失败明确退出 2 并保留日志，不把 ImportError 留到后面。
+- 手工探测/安装：`python scripts/bootstrap_env.py check`（只读） / `ensure`（缺失才安装）。自动化测试见 `tests/test_bootstrap_env.py`，详细说明见 `docs/Python环境自动安装.md`。
+
 ## 云端外部源选股
 
 本地默认选股不变；仅在没有本地 TDX 时用：

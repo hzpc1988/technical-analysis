@@ -43,6 +43,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+if __name__ == "__main__":
+    from scripts.bootstrap_env import activate_runtime_or_exit
+    activate_runtime_or_exit(ROOT)
+
 from scripts.auto_release import build_event, notify, prepare_env  # noqa: E402
 from scripts.gitee_auth import (  # noqa: E402
     GiteeAuthError,

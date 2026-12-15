@@ -6,8 +6,16 @@
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 
-from tas.cli import main
+if __name__ == "__main__":
+    _repo_root = Path(__file__).resolve().parent
+    if str(_repo_root) not in sys.path:
+        sys.path.insert(0, str(_repo_root))
+    from scripts.bootstrap_env import activate_runtime_or_exit
+    activate_runtime_or_exit(_repo_root)
+
+from tas.cli import main  # noqa: E402
 
 
 def _post_task_cleanup() -> None:

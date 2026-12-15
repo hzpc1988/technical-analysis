@@ -21,6 +21,13 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
+if __name__ == "__main__":
+    _repo_root = Path(__file__).resolve().parents[1]
+    if str(_repo_root) not in sys.path:
+        sys.path.insert(0, str(_repo_root))
+    from scripts.bootstrap_env import activate_runtime_or_exit
+    activate_runtime_or_exit(_repo_root)
+
 import numpy as np
 
 from scripts._atomic import write_json_atomic, write_text_atomic  # noqa: E402

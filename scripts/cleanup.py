@@ -45,6 +45,12 @@ except Exception:  # noqa: BLE001
 ROOT = Path(__file__).resolve().parents[1]
 POLICY_PATH = Path(__file__).resolve().parent / "cleanup_policy.json"
 
+if __name__ == "__main__":
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from scripts.bootstrap_env import activate_runtime_or_exit
+    activate_runtime_or_exit(ROOT)
+
 
 class CleanupError(RuntimeError):
     """清理策略/安全校验失败（失败关闭，不做删除）。"""
