@@ -86,9 +86,15 @@ python remote_sync.py install --dest "<已安装目录>" --workers 12
 
 ## 实测验收
 
-- `remote_sync.py install` 真实联网安装当前 Gitee 提交：2255/2255 个跟踪文件逐文件校验、
-  209 个发布文件 SHA-256 逐个一致、2256 个物理文件（含 `.tas_install.json`）、114,596,537 字节。
+- `remote_sync.py install` 真实联网安装最终发布 v2.30.2：2315/2315 个跟踪文件逐文件校验、
+  215 个发布文件 SHA-256 逐个一致；`.tas_install.json` 记录安装身份，基线 58 文件由
+  `bootstrap_baseline.py init-environment` 从封存归档恢复。
 - `tests/test_zero_python_setup.py` 覆盖：安装逐文件校验/篡改失败、非空陌生目录拒绝、本地修改保护与 `--force`、
   令牌私密导入/不打印/拒绝写入仓库、每环境只提醒一次、安装副本匿名只读规则、setup 固定 SHA 与入口守卫。
-- 便携 Python → pip → remote_sync install → bootstrap_env → baseline init → selftest 的隔离全链路演练记录在
-  交付说明与测试报告；真实下载 Python/pip 均固定 SHA-256。
+- 隔离全链路真实验收（Windows PowerShell 5.1，`-IgnoreSystemPython`）：系统 Python 被忽略 →
+  下载并校验 python.org embeddable 3.13.1 → 下载并校验 pip 25.3/setuptools 80.9.0/wheel 0.45.1 →
+  `remote_sync.py install` 逐文件校验安装 → `bootstrap_env` 在可写运行时装好全部 core+cloud 依赖 →
+  恢复 58 个基线 → `tas selftest` 合成链路通过 → 输出换机提醒 → `BOOTSTRAP_OK`。
+  演练目录随后全部删除；未修改系统 Python/PATH/注册表。
+- 只读安装副本匿名验收：临时移走演练凭据、不设 GITEE 环境变量，`session_start.py` 退出 0 并显示
+  `anonymous:installed-copy`、远端/本地 0 差异、`versionctl verify --full` 通过；同环境提醒不重复。
