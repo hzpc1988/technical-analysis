@@ -149,6 +149,9 @@ def test_setup_script_and_versioning_guards():
         "IgnoreSystemPython", "DiscoverOnly", "GiteeTokenFile", "RuntimeDir",
         "7b7923ff0183a8b8fca90f6047184b419b108cb437f75fc1c002f9d2f8bcec16",
         "9655943313a94722b7774661c21049070f6bbb0a1516bf02f7c8d5d9201514cd",
+        "062d34222ad13e0cc312a4c02d73f059e86a4acbfbdea8f8f76b28c99f306922",
+        "708e7481cc80179af0e556bbf0cc00b8444c7321e2700b8d8580231d13017248",
+        "TAS_PIP_NO_BUILD_ISOLATION",
         "remote_sync.py", "bootstrap_env.py", "bootstrap_baseline.py",
         "setup_reminder.py", "configure_gitee_token.py", "BOOTSTRAP_OK",
     ):

@@ -278,6 +278,10 @@ def _install_with_pip(repo: Path, base: Path, deps: Path, requirements: tuple[Re
             sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "--no-input",
             "--prefer-binary", "--upgrade", "--target", str(deps), "--cache-dir", str(cache), *specs,
         ]
+        if os.environ.get("TAS_PIP_NO_BUILD_ISOLATION") == "1":
+            # Windows embeddable Python 的 ._pth 隔离模式忽略 pip build-isolation 的临时 PYTHONPATH；
+            # setup.ps1 已把固定 SHA 的 setuptools/wheel 装进同一个私有解释器，这里直接使用它们构建 pytdx。
+            cmd.append("--no-build-isolation")
         if index:
             cmd += ["--index-url", index, "--trusted-host", re.sub(r"^https?://([^/]+).*$", r"\1", index)]
         proc = subprocess.run(cmd, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")

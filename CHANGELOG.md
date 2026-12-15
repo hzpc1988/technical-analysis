@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 2.30.1（2026-12-15）· 列车 2026.12.15-7
+
+修复便携 Python 依赖构建后端；curl 优先下载；继续隔离验收
+
+### 修复
+- [zero-python-setup] 修复便携 embeddable Python 构建 pytdx：setup 固定 SHA 安装 setuptools/wheel 到私有 site-packages，仅对便携解释器启用 --no-build-isolation；curl.exe 优先下载避免 PowerShell IWR 卡住
+
 ## 2.30.0（2026-12-15）· 列车 2026.12.15-6
 
 零 Python 新机安装、逐文件校验、便携 Python/pip、令牌私密导入、换机提醒

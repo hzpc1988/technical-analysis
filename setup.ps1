@@ -43,6 +43,17 @@ $PySha256 = "7b7923ff0183a8b8fca90f6047184b419b108cb437f75fc1c002f9d2f8bcec16"
 $PipVersion = "25.3"
 $PipUrl = "https://files.pythonhosted.org/packages/44/3c/d717024885424591d5376220b5e836c2d5293ce2011523c9de23ff7bf068/pip-$PipVersion-py3-none-any.whl"
 $PipSha256 = "9655943313a94722b7774661c21049070f6bbb0a1516bf02f7c8d5d9201514cd"
+# pytdx 只有 sdist（官方无 Windows wheel）；embeddable Python 是隔离 ._pth，pip 的 build isolation
+# 临时目录不会进入它的 sys.path。把固定 SHA 的 setuptools/wheel 一并放进私有解释器，并用
+# --no-build-isolation 构建，就能在完全便携环境装好 pytdx，而不依赖系统 Python。
+$BuildWheels = @(
+    @{ Name = "setuptools"; Version = "80.9.0"; File = "setuptools-80.9.0-py3-none-any.whl";
+       Url = "https://files.pythonhosted.org/packages/a3/dc/17031897dae0efacfea57dfd3a82fdd2a2aeb58e0ff71b77b87e44edc772/setuptools-80.9.0-py3-none-any.whl";
+       Sha256 = "062d34222ad13e0cc312a4c02d73f059e86a4acbfbdea8f8f76b28c99f306922" },
+    @{ Name = "wheel"; Version = "0.45.1"; File = "wheel-0.45.1-py3-none-any.whl";
+       Url = "https://files.pythonhosted.org/packages/0b/2c/87f3254fd8ffd29e4c02732eee68a83a1d3c346ae39bc6822dcbcb697f2b/wheel-0.45.1-py3-none-any.whl";
+       Sha256 = "708e7481cc80179af0e556bbf0cc00b8444c7321e2700b8d8580231d13017248" }
+)
 
 function Write-Step([string]$m) { Write-Host "==> $m" }
 function Write-Err([string]$m) { Write-Host "ERROR: $m" -ForegroundColor Red }
@@ -123,16 +134,18 @@ function Find-Python {
 
 function Save-Download([string]$Uri, [string]$OutFile) {
     try { Remove-Item -LiteralPath $OutFile -Force -ErrorAction SilentlyContinue } catch { }
-    try {
-        Invoke-WebRequest -UseBasicParsing -Uri $Uri -OutFile $OutFile -TimeoutSec 240 -Headers @{ "User-Agent" = "tas-bootstrap/1.0" }
-        if ((Test-Path -LiteralPath $OutFile) -and ((Get-Item -LiteralPath $OutFile).Length -gt 0)) { return }
-    } catch { Write-Host "  Invoke-WebRequest failed: $($_.Exception.Message)" }
     $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
     if ($curl) {
         try {
-            & $curl.Source -fsSL --retry 3 --connect-timeout 25 -o $OutFile $Uri
+            & $curl.Source -fsSL --retry 3 --connect-timeout 25 --max-time 600 -A "tas-bootstrap/1.0" -o $OutFile $Uri
             if ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $OutFile) -and ((Get-Item -LiteralPath $OutFile).Length -gt 0)) { return }
-        } catch { }
+        } catch { Write-Host "  curl.exe failed: $($_.Exception.Message)" }
+    }
+    try {
+        Invoke-WebRequest -UseBasicParsing -Uri $Uri -OutFile $OutFile -TimeoutSec 240 -Headers @{ "User-Agent" = "tas-bootstrap/1.0" }
+        if ((Test-Path -LiteralPath $OutFile) -and ((Get-Item -LiteralPath $OutFile).Length -gt 0)) { return }
+    } catch {
+        Write-Host "  Invoke-WebRequest failed: $($_.Exception.Message)"
     }
     throw "Download failed: $Uri"
 }
@@ -151,8 +164,9 @@ function Install-PortablePython {
         $zip = $PythonZipPath
         Write-Step "Using pre-downloaded official Python package: $zip"
     } else {
-        Write-Step "Downloading $PyUrl"
-        Save-Download $PyUrl $zip
+        $existingZipOk = (Test-Path -LiteralPath $zip -PathType Leaf) -and ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant() -eq $PySha256)
+        if ($existingZipOk) { Write-Step "Reusing SHA-256 verified official Python package: $zip" }
+        else { Write-Step "Downloading $PyUrl"; Save-Download $PyUrl $zip }
     }
     $actual = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
     if ($actual -ne $PySha256) { throw "Python package SHA-256 mismatch. Expected $PySha256 but got $actual. Refusing to execute." }
@@ -164,12 +178,24 @@ function Install-PortablePython {
         $whl = $PipWheelPath
         Write-Step "Using pre-downloaded official pyPI pip wheel: $whl"
     } else {
-        Write-Step "Downloading $PipUrl"
-        Save-Download $PipUrl $whl
+        $existingPipOk = (Test-Path -LiteralPath $whl -PathType Leaf) -and ((Get-FileHash -LiteralPath $whl -Algorithm SHA256).Hash.ToLowerInvariant() -eq $PipSha256)
+        if ($existingPipOk) { Write-Step "Reusing SHA-256 verified official pip wheel: $whl" }
+        else { Write-Step "Downloading $PipUrl"; Save-Download $PipUrl $whl }
     }
     $pipActual = (Get-FileHash -LiteralPath $whl -Algorithm SHA256).Hash.ToLowerInvariant()
     if ($pipActual -ne $PipSha256) { throw "pip wheel SHA-256 mismatch. Expected $PipSha256 but got $pipActual. Refusing to execute." }
     Write-Host "  pip wheel SHA-256 verified: $pipActual"
+    foreach ($extra in $BuildWheels) {
+        $extraPath = Join-Path $parent $extra.File
+        $existingExtraOk = (Test-Path -LiteralPath $extraPath -PathType Leaf) -and ((Get-FileHash -LiteralPath $extraPath -Algorithm SHA256).Hash.ToLowerInvariant() -eq $extra.Sha256)
+        if (-not $existingExtraOk) {
+            Write-Step "Downloading pinned $($extra.Name) $($extra.Version) build wheel"
+            Save-Download $extra.Url $extraPath
+        }
+        $extraActual = (Get-FileHash -LiteralPath $extraPath -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ($extraActual -ne $extra.Sha256) { throw "$($extra.Name) wheel SHA-256 mismatch. Expected $($extra.Sha256) but got $extraActual. Refusing to execute." }
+        Write-Host "  $($extra.Name) wheel SHA-256 verified: $extraActual"
+    }
 
     $stage = "$RuntimeDir.staging-$PID"
     if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
@@ -182,6 +208,9 @@ function Install-PortablePython {
     $siteDir = Join-Path $stage "Lib\site-packages"
     New-Item -ItemType Directory -Path $siteDir -Force | Out-Null
     [IO.Compression.ZipFile]::ExtractToDirectory($whl, $siteDir)
+    foreach ($extra in $BuildWheels) {
+        [IO.Compression.ZipFile]::ExtractToDirectory((Join-Path $parent $extra.File), $siteDir)
+    }
     $pth = Get-ChildItem -LiteralPath $stage -Filter "python*._pth" | Select-Object -First 1
     if ($pth) {
         $lines = New-Object System.Collections.Generic.List[string]
@@ -203,7 +232,7 @@ function Install-PortablePython {
 }
 
 $savedEnv = @{}
-foreach ($name in @("PYTHONUTF8", "PYTHONIOENCODING", "PYTHONPATH", "TAS_BOOTSTRAP_GITEE_TOKEN_FILE", "TAS_PIP_INDEX_URL", "TAS_SETUP_ORCHESTRATED")) {
+foreach ($name in @("PYTHONUTF8", "PYTHONIOENCODING", "PYTHONPATH", "TAS_BOOTSTRAP_GITEE_TOKEN_FILE", "TAS_PIP_INDEX_URL", "TAS_PIP_NO_BUILD_ISOLATION", "TAS_SETUP_ORCHESTRATED")) {
     $savedEnv[$name] = [Environment]::GetEnvironmentVariable($name, "Process")
 }
 $tmpRemote = $null
@@ -226,6 +255,7 @@ try {
     $env:PYTHONUTF8 = "1"
     $env:PYTHONIOENCODING = "utf-8"
     if ($PipIndexUrl) { $env:TAS_PIP_INDEX_URL = $PipIndexUrl }
+    if ($py.Source -match 'portable|private-runtime') { $env:TAS_PIP_NO_BUILD_ISOLATION = "1" }
 
     Write-Step "Installing repository from Gitee via remote_sync.py (per-file Git blob + release SHA-256 verification) to $Dest"
     $env:TAS_SETUP_ORCHESTRATED = "1"

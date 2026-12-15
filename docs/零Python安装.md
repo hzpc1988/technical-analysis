@@ -39,8 +39,12 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 2. 找不到时下载 python.org 官方 embeddable ZIP 3.13.1 amd64，固定 SHA-256：
    `7b7923ff0183a8b8fca90f6047184b419b108cb437f75fc1c002f9d2f8bcec16`。
 3. 再下载官方 PyPI 的 pip 25.3 wheel，固定 SHA-256：
-   `9655943313a94722b7774661c21049070f6bbb0a1516bf02f7c8d5d9201514cd`；
-   解压到私有 Python 的 `Lib/site-packages`，启用 embeddable 的 `import site`。
+    `9655943313a94722b7774661c21049070f6bbb0a1516bf02f7c8d5d9201514cd`；
+    同时下载固定 SHA 的 setuptools 80.9.0（`062d3422...f306922`）与 wheel 0.45.1
+    （`708e7481...17248`）到同一个私有 `Lib/site-packages`，启用 embeddable 的 `import site`。
+    pytdx 官方只有 sdist，embeddable `._pth` 隔离模式不会让 pip 的 build-isolation 临时
+    `PYTHONPATH` 生效；setup 只对便携解释器设 `TAS_PIP_NO_BUILD_ISOLATION=1`，用上述私有
+    setuptools/wheel 构建 pytdx，不依赖系统 Python、不改系统 site-packages。
 4. 用该 Python 执行 Gitee 上的官方 `remote_sync.py install`：下载该 commit 的整棵跟踪树，
    逐文件核对 Git blob SHA/大小，再按发布 manifest 核对 SHA-256/大小。
 5. 调 `scripts/bootstrap_env.py ensure`：将 core+cloud 运行依赖装到项目专属可写运行时目录

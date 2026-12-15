@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "chg-1f2bc41b0c213f1f",
+  "ts": "2026-12-15T12:54:26",
+  "kind": "fix",
+  "scope": "zero-python-setup",
+  "note": "修复便携 embeddable Python 构建 pytdx：setup 固定 SHA 安装 setuptools/wheel 到私有 site-packages，仅对便携解释器启用 --no-build-isolation；curl.exe 优先下载避免 PowerShell IWR 卡住",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "docs/零Python安装.md",
+      "status": "M",
+      "sha256": "74c9161248df4219258a20293b83f3366def96e80ec8c954e0d3837d5d5b7b2b"
+    },
+    {
+      "path": "scripts/bootstrap_env.py",
+      "status": "M",
+      "sha256": "57f2e0d321d2859cf586f65b49466397a4e9628225a9c13fc3bcabe61c77543c"
+    },
+    {
+      "path": "setup.ps1",
+      "status": "M",
+      "sha256": "d4d301b1051699c55671453a94c89df7da8ba015e99887d1fbd0302eb1d2a92a"
+    },
+    {
+      "path": "tests/test_zero_python_setup.py",
+      "status": "M",
+      "sha256": "a8ebba40f859161c542697f51fdba49dde05b814fc22fb920ce3272670efc59d"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 240,
+    "hash": "ea523059564a7fa87b25724ba2bd16b02b6a8085833322818a3ce93f646b9610"
+  }
+}
