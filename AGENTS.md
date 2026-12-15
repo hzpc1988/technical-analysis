@@ -112,7 +112,7 @@ python scripts/prefetch_long_history.py --from-scan
 
 1. 口径以 `定义/` 下的文档为准；
 2. 改完跑离线测试：`python -m pytest tests -q`（或项目现有测试命令）；
-3. 代码改动准备交付前走自动收尾：`python scripts/finalize_task.py --kind fix --scope <范围> --note "<说明>"`；它会自动清理、刷新 `文件索引.md`、登记未记账改动、调用 `auto_release.py --task-end` 发版提交，再调用 `publish_gitee.py` 推送并回读校验，最后再次清理。不要只手工跑 `versionctl release` 就结束；
+3. 代码改动准备交付前走自动收尾：`python scripts/finalize_task.py --kind fix --scope <范围> --note "<说明>"`；它会自动清理、刷新 `文件索引.md`、登记未记账改动、调用 `auto_release.py --task-end` 发版提交，再调用 `publish_gitee.py` 推送并回读校验、同步本地 `origin/master` 跟踪引用，最后再次清理。不要只手工跑 `versionctl release` 就结束；
 4. 不编造数据；缺失就标缺失，不用别的源硬填。
 
 ## 输出

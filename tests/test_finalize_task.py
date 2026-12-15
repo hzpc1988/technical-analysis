@@ -6,7 +6,12 @@ from pathlib import Path
 from dulwich import porcelain
 from dulwich.repo import Repo
 
-from scripts.finalize_task import _extract_json, commit_release_metadata, record_uncovered_changes
+from scripts.finalize_task import (
+    _extract_json,
+    commit_release_metadata,
+    record_uncovered_changes,
+    update_remote_tracking_ref,
+)
 from scripts.versionctl import Versioning
 
 from test_versionctl import _minimal_repo
@@ -76,3 +81,31 @@ def test_commit_release_metadata_is_idempotent(tmp_path: Path):
 
     second = commit_release_metadata(root, "T1", "Test <t@local>")
     assert second["ok"] is True and second["skipped"] is True
+
+
+def test_update_remote_tracking_ref_keeps_git_status_clean(tmp_path: Path):
+    root = tmp_path / "gitrepo"
+    root.mkdir()
+    porcelain.init(str(root))
+    (root / "base.txt").write_text("base\n", encoding="utf-8")
+    porcelain.add(str(root), paths=["base.txt"])
+    commit = porcelain.commit(
+        str(root), message=b"baseline",
+        author=b"Test <t@local>", committer=b"Test <t@local>",
+    ).decode("ascii")
+
+    first = update_remote_tracking_ref(root, commit, branch="master")
+    assert first["ok"] is True and first["updated"] is True
+    assert first["ref"] == "refs/remotes/origin/master"
+    second = update_remote_tracking_ref(root, commit, branch="master")
+    assert second["ok"] is True and second["updated"] is False
+
+    repo = Repo(str(root))
+    try:
+        assert repo.refs[b"refs/remotes/origin/master"] == commit.encode("ascii")
+        assert not porcelain.status(repo).unstaged
+    finally:
+        repo.close()
+
+    bad = update_remote_tracking_ref(root, "", branch="master")
+    assert bad["ok"] is False

@@ -110,6 +110,31 @@ def commit_release_metadata(root: Path, train_id: str, author: str) -> Dict[str,
         repo.close()
 
 
+def update_remote_tracking_ref(
+    root: Path,
+    remote_head: str,
+    *,
+    branch: str = "master",
+    remote_name: str = "origin",
+) -> Dict[str, Any]:
+    """Dulwich 推送不会刷新 refs/remotes，收尾时同步以免 git status 误报领先。"""
+    from dulwich.repo import Repo
+
+    if not remote_head or not branch:
+        return {"ok": False, "error": "缺少远端分支或提交哈希"}
+    ref_name = f"refs/remotes/{remote_name}/{branch}"
+    repo = Repo(str(root))
+    try:
+        key = ref_name.encode("utf-8")
+        previous = repo.refs[key].decode("ascii") if key in repo.refs else ""
+        if previous == remote_head:
+            return {"ok": True, "updated": False, "ref": ref_name, "head": remote_head}
+        repo.refs[key] = remote_head.encode("ascii")
+        return {"ok": True, "updated": True, "ref": ref_name, "head": remote_head, "previous": previous}
+    finally:
+        repo.close()
+
+
 def finalize_task(
     root: Path | str | None = None,
     *,
@@ -182,6 +207,17 @@ def finalize_task(
             }
             if publish_proc.returncode != 0:
                 result["error"] = "Gitee 推送或校验失败：" + _tail(publish_proc)
+                return 1, result
+            remote_head = str((publish_json or {}).get("remote_head") or "")
+            branch = str((publish_json or {}).get("branch") or "master")
+            try:
+                tracking = update_remote_tracking_ref(repo_root, remote_head, branch=branch)
+            except Exception as exc:  # noqa: BLE001
+                result["error"] = f"刷新 Git 远端跟踪引用失败：{type(exc).__name__}: {exc}"
+                return 1, result
+            result["remote_tracking"] = tracking
+            if not tracking.get("ok"):
+                result["error"] = str(tracking.get("error") or "刷新 Git 远端跟踪引用失败")
                 return 1, result
 
         result["ok"] = True
