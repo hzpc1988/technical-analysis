@@ -325,6 +325,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         result = initialize_environment_baseline(root, quiet=True)
         if result.get("restored"):
             print(f"[基线] 新环境首次运行：已从云端封存基线重建 {result['restored']} 个本地文件", flush=True)
+        from scripts.setup_reminder import maybe_remind
+        maybe_remind(root)
     except Exception as exc:  # noqa: BLE001
         print(f"[基线警告] {type(exc).__name__}: {exc}", file=sys.stderr)
     symbols_path = Path(args.symbols_file)

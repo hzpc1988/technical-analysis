@@ -176,6 +176,12 @@ python scripts/bootstrap_baseline.py snapshot --id tas-baseline-YYYYMMDD  # 有�
 - `analyze.py`、`session_start.py`、`realtime_scan.py`、`cloud_select.py`、`tdx_local_scan.py`、`tdx_financial_screen_all.py`、`validate_financial_sources.py`、`prefetch_long_history.py`、`auto_release.py`、`publish_gitee.py`、`remote_status.py`、`versionctl.py`、`cleanup.py` 作为 CLI 启动时接入守卫；pip 仅首次缺失时调用，失败明确退出 2 并保留日志，不把 ImportError 留到后面。
 - 手工探测/安装：`python scripts/bootstrap_env.py check`（只读） / `ensure`（缺失才安装）。自动化测试见 `tests/test_bootstrap_env.py`，详细说明见 `docs/Python环境自动安装.md`。
 
+## 零 Python 新机安装（Windows x64 + PowerShell）
+
+新机完全没有 Python/Git 时，用仓库根 [setup.ps1](setup.ps1) 一条命令：自动发现 Python，找不到才下载官方 embeddable Python 3.13.1（固定 SHA-256）并装私有 pip，全部写入可写运行时；不改 PATH/注册表/系统 Python。随后由便携 Python 调 `remote_sync.py install` 从 Gitee 逐文件校验安装，再 `bootstrap_env.py` 装依赖到可写运行时、`bootstrap_baseline.py init-environment` 恢复基线、跑 `tas selftest`。可选 `-GiteeTokenFile` 私密导入令牌到仓库外；不打印令牌。只读安装副本可匿名读取 Gitee，普通开发 clone 仍失败关闭。`remote_sync.py` 安装副本写 `.tas_install.json`，只允许覆盖未修改文件；本地修改需 `--force`。详细用法/实测见 `docs/零Python安装.md`，测试见 `tests/test_zero_python_setup.py`。
+
+`setup.ps1` 结尾和换机首次 `session_start.py`/`realtime_scan.py` 会提醒：安装通达信并下载更新数据（默认 `D:\app\new_tdx64`，其他路径用 `--tdx-root`）、配置确认 Gitee 令牌（只读使用无需写令牌）；每环境只提醒一次，不阻断主流程。
+
 ## 云端外部源选股
 
 本地默认选股不变；仅在没有本地 TDX 时用：

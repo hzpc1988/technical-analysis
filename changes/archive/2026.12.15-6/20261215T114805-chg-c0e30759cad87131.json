@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "id": "chg-c0e30759cad87131",
+  "ts": "2026-12-15T11:48:05",
+  "kind": "feat",
+  "scope": "zero-python-setup",
+  "note": "新增 Windows x64 零 Python 安装：setup.ps1 发现/下载固定 SHA 便携 Python+pip，只写私有可写目录；remote_sync.py 从 Gitee 逐文件校验安装；私密导入 Gitee 令牌；只读副本无需写令牌；新环境首次提醒安装通达信/更新数据与配置令牌",
+  "axes": {
+    "skill": "minor"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "3d1d54ee19c34bf97974b400c7b6c9faf1160cdd959a1476023f36ddf79d5b86"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "572057ad714f2a6ecba2dcbd14b3f2fe0b2577f481ae1d90bf70df9819d08686"
+    },
+    {
+      "path": "docs/零Python安装.md",
+      "status": "A",
+      "sha256": "9af5020aea061ec0e917099a817a29f829d2a185c193c7e86dbbac4f1b6ad152"
+    },
+    {
+      "path": "remote_sync.py",
+      "status": "A",
+      "sha256": "7ba6972e21fbae884a3fe7768e0b7f1eb7a76467d5c7a6404c8311b8a4fcae90"
+    },
+    {
+      "path": "scripts/bootstrap_env.py",
+      "status": "M",
+      "sha256": "9e7b0319083e64b904456b832ba609f8e965daf48fc15d9be80e15b1803d7798"
+    },
+    {
+      "path": "scripts/cleanup.py",
+      "status": "M",
+      "sha256": "5615bbfcf5478745089dcc11fb809c367e198ef5bf43a3828fef686ad892985b"
+    },
+    {
+      "path": "scripts/configure_gitee_token.py",
+      "status": "A",
+      "sha256": "9f661ef26a77f7b9272724a19fa32524d0d27fd8e8abf7e3750fa49cd6fb8a4f"
+    },
+    {
+      "path": "scripts/gitee_auth.py",
+      "status": "M",
+      "sha256": "b91f153ac08deb3f16f7354a15468651bea16036825b2fb88630b746b11f98ec"
+    },
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "M",
+      "sha256": "5c82b9fa66a05798216c16907e70bbf7f811231c16f33263c28a5e13e044652f"
+    },
+    {
+      "path": "scripts/remote_status.py",
+      "status": "M",
+      "sha256": "356a3c1dcafaabc1edda2d6a0a3bbd45fe6093f85335351d30100c19b287d768"
+    },
+    {
+      "path": "scripts/session_start.py",
+      "status": "M",
+      "sha256": "7179506c7cbfe61a770c440aabef14f7db32a4416186f4338e7e7910847d7648"
+    },
+    {
+      "path": "scripts/setup_reminder.py",
+      "status": "A",
+      "sha256": "f4f62cfba636819bea36f0c56d5978dbbeab4f4424092d12f42a90e1392e8440"
+    },
+    {
+      "path": "setup.ps1",
+      "status": "A",
+      "sha256": "6d8038a0ae18435c5d74e828e7680ccc16468ed11a9e1ccdefa4c6bd67a7dfe4"
+    },
+    {
+      "path": "tests/test_zero_python_setup.py",
+      "status": "A",
+      "sha256": "e1be4634412f5bdf5195029ddc08021f2241e10698ae759585821566ddae1759"
+    },
+    {
+      "path": "versioning.json",
+      "status": "M",
+      "sha256": "d5e4b1bf91d2f84003c7ba92da93f05d762a69c61ea17ffc235aee5515137cc2"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "a3972b0406a978d85a9d4b33e9914e59ee0352876757242d24a078378b0f6121"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 238,
+    "hash": "6a38cc115268cca315cdbba1578008a8d3beac1965212b9a47c90d01a88965a3"
+  }
+}

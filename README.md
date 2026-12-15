@@ -237,7 +237,7 @@ python scripts/session_start.py        # 补齐缺失本地基线 + 远端检查
 python scripts/session_start.py --auto # 仅在远端是本地后代、工作区干净时 fast-forward
 ```
 
-`safe_apply` 应用后跑完整门禁；失败自动回滚到旧 HEAD。不自动合并分叉，不自动 force。新终端首次会自动从云端封存归档重建基线；同环境手工恢复用 `python scripts/bootstrap_baseline.py restore`，详见 `docs/基线重建.md`。
+`safe_apply` 应用后跑完整门禁；失败自动回滚到旧 HEAD。不自动合并分叉，不自动 force。新终端首次会自动从云端封存归档重建基线；同环境手工恢复用 `python scripts/bootstrap_baseline.py restore`，详见 `docs/基线重建.md`。零 Python 新机（Windows x64 + PowerShell）：`powershell -ExecutionPolicy Bypass -File setup.ps1` 会自动准备私有便携 Python/pip、从 Gitee 逐文件校验安装、装依赖到可写运行时、恢复云端基线并跑离线自检；详细参数和新机提醒见 `docs/零Python安装.md`。
 ## 云端外部源选股
 
 本地默认不变；仅无本地 TDX 时用：

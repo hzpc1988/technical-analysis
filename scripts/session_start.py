@@ -49,6 +49,11 @@ def main() -> int:
     baseline = ensure_local_baseline()
     if baseline != 0:
         return baseline
+    try:
+        from scripts.setup_reminder import maybe_remind
+        maybe_remind(ROOT)
+    except Exception as exc:  # noqa: BLE001 - 提醒是旁路，不阻断主流程
+        print(f"[提醒警告] {type(exc).__name__}: {exc}", file=sys.stderr)
     print("== 远端状态 ==")
     status = run("remote_status.py")
     if status == 0:

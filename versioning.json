@@ -60,6 +60,8 @@
       ".ta-skill.json",
       "versioning.json",
       "analyze.py",
+      "setup.ps1",
+      "remote_sync.py",
       "文件索引.md"
     ],
     "dirs": [

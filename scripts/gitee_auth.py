@@ -50,6 +50,7 @@ def load_credentials(
     root: Path,
     *,
     allow_missing: bool = False,
+    allow_missing_file: bool = False,
 ) -> Tuple[str, str, str]:
     """返回 (username, token, source)。source 为 env / file:<name> / anonymous。
 
@@ -71,6 +72,10 @@ def load_credentials(
     if not path.is_absolute():
         path = (Path(root) / path).resolve()
     if not path.exists():
+        if allow_missing and allow_missing_file:
+            # 只读的 remote_sync 安装副本没有写用途，也没有 _secrets：允许匿名公共额度。
+            # 普通 Git clone/推送仍保持“配置了路径却缺失就失败关闭”。
+            return "", "", "anonymous:installed-copy"
         hint = "；若确实要使用匿名公共低额度，请显式清空 credential_file（不推荐）" if allow_missing else ""
         raise GiteeAuthError(f"已配置凭据文件但不存在：{path}{hint}")
     try:

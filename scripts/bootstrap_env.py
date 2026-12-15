@@ -401,7 +401,7 @@ def main(argv: Iterable[str] | None = None) -> int:
             else:
                 print("[缺依赖] 当前环境未就绪；首次运行 python scripts/bootstrap_env.py ensure 将自动安装到可写目录")
             return 0 if ready else 1
-        info = ensure_runtime(args.repo, groups=groups)
+        info = ensure_runtime(args.repo, groups=groups, quiet=bool(args.json))
         if args.json:
             print(json.dumps(info, ensure_ascii=False, indent=2))
         elif not info.get("installed"):

@@ -136,6 +136,17 @@ def tracked_paths(root: Path) -> set[str]:
     """返回 HEAD 树 + 索引中的跟踪路径（小写、/ 分隔）。无法核验则抛 CleanupError。"""
     tracked: set[str] = set()
     errors: list[str] = []
+    state_file = root / ".tas_install.json"
+    if state_file.is_file():
+        try:
+            state = json.loads(state_file.read_text(encoding="utf-8"))
+            installed_files = state.get("files") if isinstance(state, dict) else None
+            if isinstance(installed_files, dict) and installed_files:
+                tracked.update(Path(str(p)).as_posix().casefold() for p in installed_files)
+                tracked.add(".tas_install.json")
+                return tracked
+        except (OSError, json.JSONDecodeError):
+            errors.append("install state unreadable")
     try:
         _import_workspace_deps()
         from dulwich.repo import Repo as DulwichRepo

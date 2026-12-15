@@ -71,7 +71,10 @@ def _auth() -> Dict[str, str]:
     if _AUTH_CACHE is None:
         payload = json.loads((ROOT / "versioning.json").read_text(encoding="utf-8"))
         try:
-            user, token, source = load_credentials(payload, ROOT, allow_missing=True)
+            installed_copy = (ROOT / ".tas_install.json").is_file()
+            user, token, source = load_credentials(
+                payload, ROOT, allow_missing=True, allow_missing_file=installed_copy
+            )
         except GiteeAuthError as exc:
             raise GiteeReadError(None, "auth_config", f"Gitee 凭据配置错误：{exc}") from exc
         _AUTH_CACHE = {"user": user, "token": token, "source": source}
@@ -114,7 +117,7 @@ def _get(path: str, *, raw: bool = False, base: str = "https://gitee.com/api/v5"
     headers.update(authorization_headers(auth["token"]))
     req = urllib.request.Request(url, headers=headers)
     source = auth["source"]
-    authenticated = source != "anonymous"
+    authenticated = not source.startswith("anonymous")
     for attempt in range(3):
         try:
             with urllib.request.urlopen(req, timeout=timeout) as response:
@@ -205,14 +208,24 @@ def remote_snapshot(branch: str | None = None) -> Dict[str, Any]:
         "tree": tree,
         "version": version,
         "auth_source": auth["source"],
-        "authenticated": auth["source"] != "anonymous",
+        "authenticated": not auth["source"].startswith("anonymous"),
     }
 
 
 def local_snapshot() -> Dict[str, Any]:
     from scripts.publish_gitee import local_head_info
 
-    head = local_head_info(ROOT)
+    state_path = ROOT / ".tas_install.json"
+    try:
+        head = local_head_info(ROOT)
+    except Exception:
+        if not state_path.is_file():
+            raise
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        head = {"head": str(state.get("sha") or ""), "branch": str(state.get("branch") or "")}
+    if not head.get("head") and state_path.is_file():
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        head = {"head": str(state.get("sha") or ""), "branch": str(state.get("branch") or "")}
     files: Dict[str, str] = {}
     scope = release_paths()
     for path in ROOT.rglob("*"):
