@@ -334,7 +334,7 @@ def write_outputs(result: Dict[str, Any], out_dir: Path) -> bool:
         stage_dir.mkdir(parents=False, exist_ok=False)
         html_name = _build_staged_report(root, stage_dir, result)
         as_of = str(result.get("as_of") or "")
-        retire_names: List[str] = ["realtime_scan.md"]
+        retire_names: List[str] = []
         if len(as_of) == 8 and as_of.isdigit():
             iso = f"{as_of[:4]}-{as_of[4:6]}-{as_of[6:8]}"
             retire_names.extend(
@@ -348,6 +348,16 @@ def write_outputs(result: Dict[str, Any], out_dir: Path) -> bool:
         return False
     finally:
         shutil.rmtree(stage_dir, ignore_errors=True)
+    legacy_md = out_dir / "realtime_scan.md"
+    if legacy_md.exists():
+        try:
+            legacy_md.unlink()
+        except OSError as exc:
+            print(
+                f"[警告] 新报告已上线，但旧 realtime_scan.md 暂未删除（{type(exc).__name__}: {exc}）；"
+                "解锁后再次清理即可，不影响本次结果",
+                file=sys.stderr,
+            )
     return True
 
 
