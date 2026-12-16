@@ -170,6 +170,27 @@ def test_finalize_requires_git_commit_when_auto_commit_enabled(tmp_path: Path, m
     assert "Git 提交缺失" in str(result.get("error"))
 
 
+def test_finalize_does_not_trust_zero_exit_with_mismatch_publish(tmp_path: Path, monkeypatch):
+    root = _minimal_repo(tmp_path)
+    policy = json.loads((root / "versioning.json").read_text(encoding="utf-8"))
+    policy["git"].update({"mode": "auto", "auto_commit": True})
+    (root / "versioning.json").write_text(json.dumps(policy, ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setattr(finalize_mod.cleanup, "post_task_cleanup", lambda _root: None)
+    skip = {"ok": True, "action": "skip", "reason": "没有待发布变更片段"}
+    mismatch = {"status": "mismatch", "summary": "校验未通过"}
+    calls = {"n": 0}
+
+    def fake_run(*args, **kwargs):
+        calls["n"] += 1
+        return _fake_proc(skip if calls["n"] == 1 else mismatch)
+
+    monkeypatch.setattr(finalize_mod, "ensure_release_metadata", lambda *args, **kwargs: {"ok": True, "skipped": True})
+    monkeypatch.setattr(finalize_mod, "_run_script", fake_run)
+    code, result = finalize_mod.finalize_task(root, note="发布校验", no_push=False, skip_index=True)
+    assert code == 1
+    assert "status=mismatch" in str(result.get("error"))
+
+
 def test_finalize_repairs_untracked_release_metadata_on_rerun(tmp_path: Path, monkeypatch):
     root = _minimal_repo(tmp_path)
     policy = json.loads((root / "versioning.json").read_text(encoding="utf-8"))

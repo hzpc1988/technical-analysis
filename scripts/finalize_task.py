@@ -337,8 +337,12 @@ def finalize_task(
                 "result": publish_json,
                 "tail": _tail(publish_proc),
             }
-            if publish_proc.returncode != 0:
-                result["error"] = "Gitee 推送或校验失败：" + _tail(publish_proc)
+            publish_status = str((publish_json or {}).get("status") or "")
+            if publish_proc.returncode != 0 or publish_status != "verified":
+                detail = _tail(publish_proc)
+                if publish_status:
+                    detail = f"status={publish_status}；" + detail
+                result["error"] = "Gitee 推送或校验失败：" + detail
                 return 1, result
             remote_head = str((publish_json or {}).get("remote_head") or "")
             branch = str((publish_json or {}).get("branch") or "master")
