@@ -334,25 +334,20 @@ def write_outputs(result: Dict[str, Any], out_dir: Path) -> bool:
         stage_dir.mkdir(parents=False, exist_ok=False)
         html_name = _build_staged_report(root, stage_dir, result)
         as_of = str(result.get("as_of") or "")
-        retire_names: List[str] = []
+        retire_names: List[str] = ["realtime_scan.md"]
         if len(as_of) == 8 and as_of.isdigit():
             iso = f"{as_of[:4]}-{as_of[4:6]}-{as_of[6:8]}"
-            retire_names = [
+            retire_names.extend(
                 path.name
                 for path in out_dir.glob(f"*{iso}*.html")
                 if path.is_file() and path.name != html_name
-            ]
+            )
         _commit_staged(out_dir, stage_dir, html_name, retire_names=retire_names)
     except Exception as exc:  # noqa: BLE001
         print(f"[错误] 选股报告生成失败：{type(exc).__name__}: {exc}", file=sys.stderr)
         return False
     finally:
         shutil.rmtree(stage_dir, ignore_errors=True)
-    legacy_md = out_dir / "realtime_scan.md"
-    try:
-        legacy_md.unlink(missing_ok=True)
-    except OSError as exc:
-        print(f"[警告] 旧 realtime_scan.md 清理失败：{type(exc).__name__}: {exc}", file=sys.stderr)
     return True
 
 

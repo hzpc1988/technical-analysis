@@ -90,6 +90,34 @@ def test_write_outputs_success_removes_legacy_md(tmp_path: Path, monkeypatch):
     assert not list(tmp_path.glob(".realtime.backup-*"))
 
 
+def test_write_outputs_rolls_back_all_if_legacy_md_cannot_be_retired(tmp_path: Path, monkeypatch):
+    out_dir = tmp_path / "realtime"
+    _write_set(out_dir, "old")
+    (out_dir / "realtime_scan.md").write_text("legacy", encoding="utf-8")
+
+    def good_builder(root, stage_dir, result):
+        stage_dir.mkdir(parents=True, exist_ok=True)
+        for name in FILES:
+            (stage_dir / name).write_text("new", encoding="utf-8")
+        return "report.html"
+
+    original_replace = rs.os.replace
+
+    def locked_legacy(src, dst):
+        if Path(src).name == "realtime_scan.md":
+            raise PermissionError("legacy md is locked")
+        return original_replace(src, dst)
+
+    monkeypatch.setattr(rs, "_build_staged_report", good_builder)
+    monkeypatch.setattr(rs.os, "replace", locked_legacy)
+    assert rs.write_outputs({"hit_count": 0, "meta": {}, "as_of": "20261216"}, out_dir) is False
+    for name in FILES:
+        assert (out_dir / name).read_text(encoding="utf-8") == "old"
+    assert (out_dir / "realtime_scan.md").read_text(encoding="utf-8") == "legacy"
+    assert not list(tmp_path.glob(".realtime.staging-*"))
+    assert not list(tmp_path.glob(".realtime.backup-*"))
+
+
 def test_write_outputs_retires_stale_html_with_same_as_of(tmp_path: Path, monkeypatch):
     out_dir = tmp_path / "realtime"
     _write_set(out_dir, "old")

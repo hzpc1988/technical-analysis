@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "chg-6ed85d664088436f",
+  "ts": "2026-12-16T23:23:28",
+  "kind": "fix",
+  "scope": "realtime-report",
+  "note": "将旧 realtime_scan.md 的退役纳入报告原子提交：删除失败整套回滚并返回失败，不再仅告警。",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "M",
+      "sha256": "8abeadb62d15145b752ea20fb892023e8895bd33f9f6aad128abffff6699e57d"
+    },
+    {
+      "path": "tests/test_realtime_report_atomic.py",
+      "status": "M",
+      "sha256": "ff2e4c34f40fcf163ed95df09ccf94018ec91e7135c920e3ddef62c7cdbc70eb"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 259,
+    "hash": "7985cd16dd783a03d59cbdf025d1f7194b9b93b7f61f65e7b8d9132140cbb8a4"
+  }
+}
