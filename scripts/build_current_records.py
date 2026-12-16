@@ -35,6 +35,23 @@ GROUP_DISPLAY = {
 }
 
 
+def selection_sort_key(row: Dict[str, Any]):
+    """与 HTML 卡片的浏览器端排序保持一致，供展示数据与 CSV 共用。"""
+    ttm = row.get("ttm") or [None, None, None, None]
+    gains = row.get("g") or [None, None, None]
+    latest_ttm = ttm[3] if len(ttm) > 3 else None
+    latest_g = gains[0] if gains else None
+    return (
+        latest_ttm is None,
+        -(float(latest_ttm) if latest_ttm is not None else 0.0),
+        latest_g is None,
+        -(float(latest_g) if latest_g is not None else 0.0),
+        -(float(gains[1]) if len(gains) > 1 and gains[1] is not None else 0.0),
+        -(float(gains[2]) if len(gains) > 2 and gains[2] is not None else 0.0),
+        str(row.get("symbol", "")),
+    )
+
+
 def _branch_text(big: str, small: str, detail: dict) -> str:
     """按实际命中分支生成卡片显示，不把向上/向下混成同一个通用后缀。"""
     big_dir = detail.get("big_dir")
@@ -119,19 +136,7 @@ def main() -> None:
             "tags": [],
         })
 
-    def sort_key(r: Dict[str, Any]):
-        ttm = r.get("ttm") or [None, None, None, None]
-        g = r.get("g") or [None, None, None]
-        latest = ttm[3] if len(ttm) > 3 else None
-        return (
-            latest is None,
-            -(float(latest) if latest is not None else 0.0),
-            g[0] is None,
-            -(float(g[0]) if g[0] is not None else 0.0),
-            str(r.get("symbol", "")),
-        )
-
-    rows = sorted(rows, key=sort_key)
+    rows = sorted(rows, key=selection_sort_key)
     as_of = str(scan.get("as_of") or "")
     if not as_of and scan.get("hits"):
         as_of = max(str(h.get("data_last_date") or "") for h in scan["hits"])

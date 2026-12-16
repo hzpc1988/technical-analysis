@@ -12,7 +12,7 @@
 #   3. 由便携 Python 调云端 remote_sync.py install：从 Gitee 下载该 commit 的全部跟踪文件，
 #      逐文件校验 Git blob SHA、大小；再按发布清单逐文件校验 SHA-256。
 #   4. 调仓库 bootstrap_env.py：把运行依赖装到项目专属可写运行时目录（只装一次）。
-#   5. 调 bootstrap_baseline.py init-environment：从封存归档恢复 58 个基线文件。
+#   5. 调 bootstrap_baseline.py init-environment：从封存归档恢复 57 个基线文件。
 #   6. 可选 -GiteeTokenFile：私密导入令牌到仓库外凭据文件；令牌不作为命令行值、不打印、不入库。
 #   7. 提醒人工安装通达信并更新数据、确认 Gitee 令牌；跑离线合成自检。
 #

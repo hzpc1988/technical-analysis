@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import shutil
 import ssl
 import subprocess
 import sys
@@ -17,7 +19,7 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence
 
 if __name__ == "__main__":
     _repo_root = Path(__file__).resolve().parents[1]
@@ -258,42 +260,99 @@ def scan_once(tdx_root: Path, symbols: List[str]) -> Dict[str, Any]:
     }
 
 
+def _build_staged_report(root: Path, stage_dir: Path, result: Dict[str, Any]) -> str:
+    """在暂存目录生成完整报告，返回 HTML 文件名；任何错误都不触碰正式输出。"""
+    write_json_atomic(stage_dir / "realtime_scan.json", result)
+    write_json_atomic(stage_dir / "meta.json", result["meta"])
+    current = stage_dir / "current_full.json"
+    subprocess.run([
+        sys.executable, str(root / "scripts" / "build_current_records.py"),
+        "--scan", str(stage_dir / "realtime_scan.json"),
+        "--financial", str(root / "reports" / "fin_screen_all" / "financial_candidates.json"),
+        "--names", str(root / "reports" / "scan_all_a_tdx_financial_v4" / "scan_condition.json"),
+        "--cells", str(root / "reports" / "cninfo_parser_v2" / "cells.json"),
+        "--out", str(current),
+    ], check=True, cwd=str(root))
+    subprocess.run([
+        sys.executable, str(root / "scripts" / "build_selection_cards.py"),
+        "--data", str(current),
+        "--out-dir", str(stage_dir),
+    ], check=True, cwd=str(root))
+    full = json.loads(current.read_text(encoding="utf-8"))
+    if len(full.get("rows") or []) != int(result.get("hit_count") or 0):
+        raise ValueError("HTML 展示数据条数与扫描命中数不一致，拒绝生成不同口径的摘要")
+    write_csv_atomic(stage_dir / "realtime_scan.csv", build_csv_rows(result, full), header=CSV_HEADER)
+    html_files = list(stage_dir.glob("基础财务条件与技术条件选股_*.html"))
+    if len(html_files) != 1:
+        raise ValueError(f"暂存目录应恰有一个 HTML 报告，实际 {len(html_files)} 个")
+    return html_files[0].name
+
+
+def _commit_staged(
+    out_dir: Path,
+    stage_dir: Path,
+    html_name: str,
+    *,
+    retire_names: Sequence[str] = (),
+) -> None:
+    """全套文件校验完成后替换正式输出；替换失败则回滚到旧结果。"""
+    names = ["realtime_scan.json", "meta.json", "current_full.json", "realtime_scan.csv", html_name]
+    obsolete = sorted(set(retire_names) - set(names))
+    backup_dir = out_dir.parent / f".{out_dir.name}.backup-{os.getpid()}-{time.time_ns()}"
+    backup_dir.mkdir(parents=False, exist_ok=False)
+    moved_old: List[str] = []
+    moved_new: List[str] = []
+    try:
+        for name in names + obsolete:
+            target = out_dir / name
+            if target.exists():
+                os.replace(target, backup_dir / name)
+                moved_old.append(name)
+        for name in names:
+            os.replace(stage_dir / name, out_dir / name)
+            moved_new.append(name)
+    except BaseException:
+        for name in moved_new:
+            target = out_dir / name
+            if target.exists():
+                target.unlink()
+        for name in moved_old:
+            backup = backup_dir / name
+            if backup.exists():
+                os.replace(backup, out_dir / name)
+        raise
+    finally:
+        shutil.rmtree(backup_dir, ignore_errors=True)
+
+
 def write_outputs(result: Dict[str, Any], out_dir: Path) -> bool:
+    out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    write_json_atomic(out_dir / "realtime_scan.json", result)
-    write_json_atomic(out_dir / "meta.json", result["meta"])
+    root = Path(__file__).resolve().parents[1]
+    stage_dir = out_dir.parent / f".{out_dir.name}.staging-{os.getpid()}-{time.time_ns()}"
     try:
-        # 先生成 HTML 共用的展示数据，再让 Markdown / CSV 复用它的分组、技术条件和财务口径。
-        root = Path(__file__).resolve().parents[1]
-        current = out_dir / "current_full.json"
-        subprocess.run([
-            sys.executable, str(root / "scripts" / "build_current_records.py"),
-            "--scan", str(out_dir / "realtime_scan.json"),
-            "--financial", str(root / "reports" / "fin_screen_all" / "financial_candidates.json"),
-            "--names", str(root / "reports" / "scan_all_a_tdx_financial_v4" / "scan_condition.json"),
-            "--cells", str(root / "reports" / "cninfo_parser_v2" / "cells.json"),
-            "--out", str(current),
-        ], check=True, cwd=str(root))
-        subprocess.run([
-            sys.executable, str(root / "scripts" / "build_selection_cards.py"),
-            "--data", str(current),
-            "--out-dir", str(out_dir),
-        ], check=True, cwd=str(root))
+        stage_dir.mkdir(parents=False, exist_ok=False)
+        html_name = _build_staged_report(root, stage_dir, result)
+        as_of = str(result.get("as_of") or "")
+        retire_names: List[str] = []
+        if len(as_of) == 8 and as_of.isdigit():
+            iso = f"{as_of[:4]}-{as_of[4:6]}-{as_of[6:8]}"
+            retire_names = [
+                path.name
+                for path in out_dir.glob(f"*{iso}*.html")
+                if path.is_file() and path.name != html_name
+            ]
+        _commit_staged(out_dir, stage_dir, html_name, retire_names=retire_names)
     except Exception as exc:  # noqa: BLE001
-        print(f"[错误] HTML/展示数据生成失败：{type(exc).__name__}: {exc}", file=sys.stderr)
+        print(f"[错误] 选股报告生成失败：{type(exc).__name__}: {exc}", file=sys.stderr)
         return False
+    finally:
+        shutil.rmtree(stage_dir, ignore_errors=True)
+    legacy_md = out_dir / "realtime_scan.md"
     try:
-        full = json.loads(current.read_text(encoding="utf-8"))
-        if len(full.get("rows") or []) != int(result.get("hit_count") or 0):
-            raise ValueError("HTML 展示数据条数与扫描命中数不一致，拒绝生成不同口径的摘要")
-        write_csv_atomic(
-            out_dir / "realtime_scan.csv",
-            build_csv_rows(result, full),
-            header=CSV_HEADER,
-        )
-    except Exception as exc:  # noqa: BLE001
-        print(f"[错误] CSV 报告生成失败：{type(exc).__name__}: {exc}", file=sys.stderr)
-        return False
+        legacy_md.unlink(missing_ok=True)
+    except OSError as exc:
+        print(f"[警告] 旧 realtime_scan.md 清理失败：{type(exc).__name__}: {exc}", file=sys.stderr)
     return True
 
 

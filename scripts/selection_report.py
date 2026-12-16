@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, List
 
+from scripts.build_current_records import selection_sort_key
+
 
 CSV_HEADER = [
     "序号", "代码", "名称", "命中组", "技术条件",
@@ -46,7 +48,7 @@ def build_report_records(scan: Dict[str, Any], current: Dict[str, Any]) -> List[
     }
     labels = current.get("group_labels") or {}
     records: List[Dict[str, Any]] = []
-    for rank, row in enumerate(current.get("rows") or [], 1):
+    for rank, row in enumerate(sorted(current.get("rows") or [], key=selection_sort_key), 1):
         symbol = str(row.get("symbol") or "")
         hit = hits_by_symbol.get(symbol) or {}
         group_rows = {

@@ -4,6 +4,7 @@ from __future__ import annotations
 import copy
 
 import scripts.selection_report as selection_report
+from scripts.build_current_records import selection_sort_key
 from scripts.selection_report import CSV_HEADER, build_csv_rows, build_report_records
 
 
@@ -128,6 +129,20 @@ def test_multi_group_hit_is_written_once_per_group():
     assert len(records) == 3
     assert [item["group_label"] for item in records] == ["势上段下·1组", "势上段上·2组", "势上段下·2组"]
     assert [row[3] for row in rows] == ["势上段下·1组", "势上段上·2组", "势上段下·2组"]
+
+
+def test_csv_order_matches_html_key_when_latest_metrics_tie():
+    scan, current = _sample()
+    first, second = current["rows"]
+    first["ttm"][3] = second["ttm"][3] = 80.0
+    first["g"] = [30.0, 10.0, 9.0]
+    second["g"] = [30.0, 20.0, 5.0]
+
+    expected = sorted([first, second], key=selection_sort_key)
+    assert [row["symbol"] for row in expected] == ["sh600176", "sh601872"]
+    rows = build_csv_rows(scan, current)
+    assert [row[1] for row in rows] == ["sh600176", "sh601872"]
+    assert [row[0] for row in rows] == [1, 2]
 
 
 def test_missing_financial_values_are_blank_not_fabricated():

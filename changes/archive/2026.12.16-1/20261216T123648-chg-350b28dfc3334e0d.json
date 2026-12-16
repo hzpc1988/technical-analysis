@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "id": "chg-350b28dfc3334e0d",
+  "ts": "2026-12-16T12:36:48",
+  "kind": "fix",
+  "scope": "review-fixes",
+  "note": "修复 PR #1 审查发现的 4 项中等风险与 2 项低风险：元数据恢复/校验、Git 关闭兼容、CSV 与 HTML 同序、报告原子发布、旧 Markdown 残留与基线清理。",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "f8cf94ee28992f9ae00b288209737c3f8fd57a947e7259e6f11d9d7317513a22"
+    },
+    {
+      "path": "baseline/README.md",
+      "status": "M",
+      "sha256": "51e71dc2333190ab040494f33e3d55784576c1c916d63df5ccdbcd933beabda4"
+    },
+    {
+      "path": "baseline/manifest.json",
+      "status": "M",
+      "sha256": "417c366eef282bc6ed1b852ca55a0b3c48ef63c1f5ad274e85442a59b8270aad"
+    },
+    {
+      "path": "baseline/tas-baseline-20261214.zip",
+      "status": "D",
+      "sha256": ""
+    },
+    {
+      "path": "baseline/tas-baseline-20261216.zip",
+      "status": "M",
+      "sha256": "987bdcbd63083d5664187c78515fb2b859d4e1d2bbd19b93670ee1b3b9a926a7"
+    },
+    {
+      "path": "docs/基线重建.md",
+      "status": "M",
+      "sha256": "02bda53d6acf032d35b66aa8b31cf4f14a4283a7c330452eeaeca404733b7369"
+    },
+    {
+      "path": "docs/零Python安装.md",
+      "status": "M",
+      "sha256": "92b2a2bcde5a1b6779caed7e75f586f871440c8205e684ff54ca29421968b88c"
+    },
+    {
+      "path": "scripts/bootstrap_baseline.py",
+      "status": "M",
+      "sha256": "f2cb00c1936a3adbab546156c627743a6060224d2ab7e649aea8c99ba4eb990c"
+    },
+    {
+      "path": "scripts/build_current_records.py",
+      "status": "M",
+      "sha256": "ee7e492588af7ca6e54c7070e14fafd6c5a5aae37e6c956d33db77c6b34bed82"
+    },
+    {
+      "path": "scripts/cleanup_policy.json",
+      "status": "M",
+      "sha256": "54e56f7740c894ea59a1ae2da667f525868e3375bea6b668595563f4a7cb8d69"
+    },
+    {
+      "path": "scripts/finalize_task.py",
+      "status": "M",
+      "sha256": "6abbd9257b45d7872a0480a94e6ce2dd4e2d3b2b95cdaf9b06dc59f6144c7b67"
+    },
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "M",
+      "sha256": "ffea3cc39f9abe46e7af6b032a9ff27eda6a75c1e26c443cca2ae6e0b31f3921"
+    },
+    {
+      "path": "scripts/selection_report.py",
+      "status": "M",
+      "sha256": "63c17b2c6b2cd9bd61799bb5ae9df020a53a9186fb1be3e1141c7ccbbfe868c5"
+    },
+    {
+      "path": "setup.ps1",
+      "status": "M",
+      "sha256": "883af79c5f9ca1a847495319e359c0faaa6a11a117fc2f4976aaf677ad4f2991"
+    },
+    {
+      "path": "tests/test_bootstrap_baseline.py",
+      "status": "M",
+      "sha256": "0e0a0671be7e52248d476a6103441ea2adb60b45e66b53c891276d323b953c97"
+    },
+    {
+      "path": "tests/test_cleanup.py",
+      "status": "M",
+      "sha256": "520ba55ccbdf2fa513933985ad2f3bd621245eb2b9fe3a3608e432671f3cbb7d"
+    },
+    {
+      "path": "tests/test_finalize_task.py",
+      "status": "M",
+      "sha256": "781fd856a812e7762649bcbbb51159b7ebba8af0ac6216a2e6df79e21278b8fe"
+    },
+    {
+      "path": "tests/test_realtime_report_atomic.py",
+      "status": "M",
+      "sha256": "20d8ec0869bc7ef78e90ebce1e75520dde0e8af78ad9b50e08f23680e155bda7"
+    },
+    {
+      "path": "tests/test_selection_report.py",
+      "status": "M",
+      "sha256": "7d4fc7a956b3ddda22d50c82eec93c37893b2535978f5c93aae88ae26274a138"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "c78b397c408e58b6f91f27b38de4d868ef8375df2d270e57bc7c3b66a62316e1"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 255,
+    "hash": "a7bcfd529a7142c5f0b31af07a1be2d8d9882a1b02b3c75972b251a12ab4fa09"
+  }
+}

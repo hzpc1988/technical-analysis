@@ -31,8 +31,10 @@ def _make_repo(tmp_path: Path) -> tuple[Path, float]:
     old = now - 48 * 3600
 
     # reports：当前结果 + 白名单保护 + 已过保留期可清 + 新鲜文件不能清
-    for name in ("realtime_scan.csv", "realtime_scan.md", "meta.json", "current_full.json"):
+    for name in ("realtime_scan.csv", "meta.json", "current_full.json"):
         _write(root / "reports" / "realtime" / name, "{}")
+    legacy_md = _write(root / "reports" / "realtime" / "realtime_scan.md", "old markdown")
+    _old(legacy_md, old)
     _write(root / "reports" / "realtime" / "realtime_scan.json", '{"as_of":"20261214"}')
     _write(root / "reports" / "realtime" / "2026-12-14.html", "current")
     _old(root / "reports" / "realtime" / "2026-12-14.html", old)
@@ -90,6 +92,7 @@ def test_plan_protects_whitelist_tracked_and_fresh_files(tmp_path: Path) -> None
     rels = _rels(items, root)
     assert rels == {
         "reports/realtime/old_2026-12-01.html",
+        "reports/realtime/realtime_scan.md",
         "reports/realtime/_edge_profile",
         "reports/old_trial",
         "reports/old_todo.html",
@@ -144,6 +147,7 @@ def test_apply_removes_only_plan_and_keeps_current_results(tmp_path: Path, monke
     assert rc == 0
     for gone in (
         "reports/realtime/old_2026-12-01.html",
+        "reports/realtime/realtime_scan.md",
         "reports/realtime/_edge_profile",
         "reports/old_trial",
         "reports/old_todo.html",
@@ -228,6 +232,6 @@ def test_json_cli_is_machine_readable(
     assert rc == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["applied"] is False
-    assert payload["count"] == 10
+    assert payload["count"] == 11
     assert payload["failures"] == []
     assert any(item["path"] == "reports/old_todo.html" for item in payload["items"])

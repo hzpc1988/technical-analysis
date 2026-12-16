@@ -25,7 +25,8 @@ if __name__ == "__main__":
     activate_runtime_or_exit(ROOT)
 
 from scripts import cleanup  # noqa: E402
-from scripts.versionctl import Versioning, VersioningError, read_json  # noqa: E402
+from scripts._atomic import write_json_atomic  # noqa: E402
+from scripts.versionctl import Versioning, VersioningError, now_iso, read_json  # noqa: E402
 
 
 def _run_script(root: Path, script: str, *args: str) -> subprocess.CompletedProcess[str]:
@@ -88,7 +89,52 @@ def record_uncovered_changes(v: Versioning, *, kind: str, scope: str, note: str)
     }
 
 
-def commit_release_metadata(root: Path, train_id: str, author: str) -> Dict[str, Any]:
+def _head_contains_path(root: Path, rel_path: str) -> bool:
+    from dulwich.repo import Repo
+
+    repo = Repo(str(root))
+    try:
+        try:
+            head = repo.head()
+            tree = repo[repo[head].tree]
+            tree.lookup_path(repo.get_object, rel_path.encode("utf-8"))
+        except (KeyError, OSError):
+            return False
+        return True
+    finally:
+        repo.close()
+
+
+def _staged_paths(repo) -> list[str]:
+    from dulwich import porcelain
+
+    staged = porcelain.status(repo).staged
+    paths: list[str] = []
+    for kind in ("add", "modify", "delete"):
+        for raw in staged.get(kind) or []:
+            value = raw.decode("utf-8", "replace") if isinstance(raw, bytes) else str(raw)
+            paths.append(value.replace("\\", "/").rstrip("/"))
+    return sorted(set(paths))
+
+
+def _tag_commit(root: Path, tag: str) -> str:
+    if not tag:
+        return ""
+    try:
+        from scripts.publish_gitee import local_head_info
+
+        return str((local_head_info(root).get("tags") or {}).get(tag) or "")
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def commit_release_metadata(
+    root: Path,
+    train_id: str,
+    author: str,
+    *,
+    expected_commit: str = "",
+) -> Dict[str, Any]:
     """发布脚本在创建 commit 后才写 git.json，将其补成一个独立提交保持工作树干净。"""
     from dulwich import porcelain
     from dulwich.repo import Repo
@@ -96,18 +142,77 @@ def commit_release_metadata(root: Path, train_id: str, author: str) -> Dict[str,
     rel_path = f"versioning/releases/{train_id}/git.json"
     if not (root / rel_path).is_file():
         return {"ok": False, "error": f"发布元数据不存在：{rel_path}"}
+    try:
+        payload = json.loads((root / rel_path).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"ok": False, "error": f"发布元数据无法解析：{rel_path}: {exc}"}
+    recorded = str(payload.get("commit") or "")
+    if expected_commit and recorded != expected_commit:
+        return {"ok": False, "error": f"发布元数据 commit 与本次发布不一致：{recorded[:12]} != {expected_commit[:12]}"}
+    repo = Repo(str(root))
+    try:
+        unrelated_before = [path for path in _staged_paths(repo) if path != rel_path]
+    finally:
+        repo.close()
+    if unrelated_before:
+        return {"ok": False, "error": "索引中还有其他已暂存改动，拒绝夹带提交：" + ", ".join(unrelated_before[:5])}
     porcelain.add(str(root), paths=[rel_path])
     repo = Repo(str(root))
     try:
-        staged = porcelain.status(repo).staged
-        if not any(staged.get(key) for key in ("add", "modify", "delete")):
-            return {"ok": True, "skipped": True, "path": rel_path}
-        ident = author.encode("utf-8")
-        message = f"chore: record release {train_id} git metadata".encode("utf-8")
-        commit = porcelain.commit(str(root), message=message, author=ident, committer=ident)
-        return {"ok": True, "skipped": False, "commit": commit.decode(), "path": rel_path}
+        staged_paths = _staged_paths(repo)
+        unexpected = [path for path in staged_paths if path != rel_path]
+        if unexpected:
+            return {"ok": False, "error": "索引中还有其他已暂存改动，拒绝夹带提交：" + ", ".join(unexpected[:5])}
+        if rel_path not in staged_paths:
+            result: Dict[str, Any] = {"ok": True, "skipped": True, "path": rel_path}
+        else:
+            ident = author.encode("utf-8")
+            message = f"chore: record release {train_id} git metadata".encode("utf-8")
+            commit = porcelain.commit(str(root), message=message, author=ident, committer=ident)
+            result = {"ok": True, "skipped": False, "commit": commit.decode(), "path": rel_path}
     finally:
         repo.close()
+    if not _head_contains_path(root, rel_path):
+        return {"ok": False, "error": f"发布元数据未进入 HEAD：{rel_path}"}
+    result["verified_in_head"] = True
+    return result
+
+
+def ensure_release_metadata(
+    root: Path,
+    train_id: str,
+    skill_version: str,
+    author: str,
+    *,
+    expected_commit: str = "",
+) -> Dict[str, Any]:
+    """确保当前发布列车的 git.json 存在并已提交，可修复中断后的未提交元数据。"""
+    rel_path = f"versioning/releases/{train_id}/git.json"
+    path = root / rel_path
+    if not train_id:
+        if expected_commit:
+            return {"ok": False, "error": "当前发布缺少 train_id，无法校验 Git 元数据"}
+        return {"ok": True, "skipped": True, "reason": "尚无发布列车", "path": rel_path}
+    train_tag = f"train-{train_id}"
+    authoritative_commit = _tag_commit(root, train_tag)
+    if not authoritative_commit:
+        return {"ok": False, "error": f"缺少权威发布标签 {train_tag}，无法校验或恢复 Git 元数据"}
+    if expected_commit and expected_commit != authoritative_commit:
+        return {"ok": False, "error": f"发布 commit 与权威标签 {train_tag} 不一致"}
+    if not path.is_file():
+        # train-* 标签是这次发布的权威提交；同版本号不升版时 v* 标签可能仍指向旧提交。
+        matching_tags = [train_tag]
+        version_tag = f"v{skill_version}" if skill_version else ""
+        if version_tag and _tag_commit(root, version_tag) == authoritative_commit:
+            matching_tags.insert(0, version_tag)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        write_json_atomic(path, {"commit": authoritative_commit, "tags": matching_tags, "ts": now_iso()})
+    return commit_release_metadata(root, train_id, author, expected_commit=authoritative_commit)
+
+
+def _git_auto_commit_enabled(policy: Dict[str, Any]) -> bool:
+    git_cfg = policy.get("git") or {}
+    return str(git_cfg.get("mode") or "auto") != "off" and bool(git_cfg.get("auto_commit", True))
 
 
 def update_remote_tracking_ref(
@@ -180,20 +285,47 @@ def finalize_task(
             return 1, result
 
         action = str((release_json or {}).get("action") or "")
+        release_info = (release_json or {}).get("release") or {}
+        current_payload = read_json(v.current_path, {}) or {}
+        train = str(release_info.get("train_id") or current_payload.get("train_id") or "")
+        skill_version = str(current_payload.get("skill_version") or v.skill_version())
+        author = str((v.policy.get("git") or {}).get("author") or "TAS Agent <agent@local>")
+        auto_git = _git_auto_commit_enabled(v.policy)
+        release_commit = ""
         if action == "released":
-            train = str(((release_json or {}).get("release") or {}).get("train_id") or "")
-            if not train:
-                current = read_json(v.current_path, {}) or {}
-                train = str(current.get("train_id") or "")
-            author = str((v.policy.get("git") or {}).get("author") or "TAS Agent <agent@local>")
+            release_git = release_info.get("git") or {}
+            release_commit = str(release_git.get("commit") or "")
+            if not auto_git:
+                result["metadata_commit"] = {"ok": True, "skipped": True, "reason": "Git 自动提交已关闭"}
+                if not no_push:
+                    result["error"] = "Git 自动提交已关闭，无法推送；请使用 --no-push"
+                    return 1, result
+            elif not release_commit:
+                note = str(release_git.get("note") or "未产生 Git commit")
+                result["error"] = f"自动发版成功但 Git 提交缺失：{note}"
+                return 1, result
+        if auto_git and action == "released":
             try:
-                meta = commit_release_metadata(repo_root, train, author)
+                meta = ensure_release_metadata(
+                    repo_root, train, skill_version, author, expected_commit=release_commit,
+                )
             except Exception as exc:  # noqa: BLE001
                 result["error"] = f"提交发布元数据失败：{type(exc).__name__}: {exc}"
                 return 1, result
             result["metadata_commit"] = meta
             if not meta.get("ok"):
                 result["error"] = str(meta.get("error") or "提交发布元数据失败")
+                return 1, result
+        elif auto_git:
+            # 上次发布若在 auto_release 与元数据提交之间中断，重跑时必须幂等修复。
+            try:
+                meta = ensure_release_metadata(repo_root, train, skill_version, author)
+            except Exception as exc:  # noqa: BLE001
+                result["error"] = f"修复发布元数据失败：{type(exc).__name__}: {exc}"
+                return 1, result
+            result["metadata_commit"] = meta
+            if not meta.get("ok"):
+                result["error"] = str(meta.get("error") or "修复发布元数据失败")
                 return 1, result
 
         if not no_push:
