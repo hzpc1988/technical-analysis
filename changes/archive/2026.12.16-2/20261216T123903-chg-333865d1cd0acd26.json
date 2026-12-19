@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "chg-333865d1cd0acd26",
+  "ts": "2026-12-16T12:39:03",
+  "kind": "fix",
+  "scope": "publish-verify",
+  "note": "修复 Gitee 发布 JSON 模式校验失败仍返回 0，以及 finalizer 仅凭返回码误判发布成功；发布状态必须为 verified。",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/finalize_task.py",
+      "status": "M",
+      "sha256": "c0d4198b9633e522cb784d8b8475274a6b981ed2b7f0796ed856cd4f28e08cd7"
+    },
+    {
+      "path": "scripts/publish_gitee.py",
+      "status": "M",
+      "sha256": "c149facc019f167afe46cca53842853dc208537e5ecb5d38dab648e499630afd"
+    },
+    {
+      "path": "tests/test_finalize_task.py",
+      "status": "M",
+      "sha256": "461a7e45a882ef870daf56db45c0d0358cf64d6920dc937a74ddf1fbbd29c467"
+    },
+    {
+      "path": "tests/test_publish_gitee.py",
+      "status": "M",
+      "sha256": "af7d5592143af0e3b088f3d749abc1ec6abf34264369840a7fb0a0400116b228"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 257,
+    "hash": "3f28a5490642daf3fdc2c6ef40b6b637d54fe938e71384c9a62d4b832f0b2e08"
+  }
+}

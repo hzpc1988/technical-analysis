@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "chg-4890f060ef3833cf",
+  "ts": "2026-12-16T23:27:41",
+  "kind": "fix",
+  "scope": "realtime-report",
+  "note": "纠正遗留 Markdown 清理策略：旧 MD 删除失败不再阻断新报告上线，保留明确告警并在解锁后由清理重试。",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "M",
+      "sha256": "b9eff715e32914c380c79d7be6ca0ae4f3bcd26716c8d112eda2e1847de570bf"
+    },
+    {
+      "path": "tests/test_realtime_report_atomic.py",
+      "status": "M",
+      "sha256": "7173de7f4c89a737e5e1107923b98204aceca1ddd16bcba2b8d5ad3d6aca4e42"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 261,
+    "hash": "d88fd77723dca1b03c2114c938b73035a48f5a1e1eba73f37ff8047603445d19"
+  }
+}

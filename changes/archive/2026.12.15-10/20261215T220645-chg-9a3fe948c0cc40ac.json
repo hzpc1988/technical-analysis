@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "chg-9a3fe948c0cc40ac",
+  "ts": "2026-12-15T22:06:45",
+  "kind": "test",
+  "scope": "versioning-tests",
+  "note": "修复版本管理测试夹具未复制 scripts/_atomic.py 导致的 23 项离线测试失败。",
+  "axes": {
+    "skill": "none"
+  },
+  "files": [
+    {
+      "path": "tests/test_versionctl.py",
+      "status": "M",
+      "sha256": "b72292df923f574747d0e1cfbbcadf3ab252cce9d0635156de61f7b82f7b9480"
+    }
+  ],
+  "agent": "DSH Agent",
+  "gates": {},
+  "ledger": {
+    "seq": 247,
+    "hash": "7587df52cf5e199ac9061ebfe8950b9b100c8a8a0f4cf8cedeb01ebd91272d0b"
+  }
+}

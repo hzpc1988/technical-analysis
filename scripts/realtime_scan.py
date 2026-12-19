@@ -8,8 +8,9 @@
 from __future__ import annotations
 
 import argparse
-import csv
 import json
+import os
+import shutil
 import ssl
 import subprocess
 import sys
@@ -18,7 +19,7 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence
 
 if __name__ == "__main__":
     _repo_root = Path(__file__).resolve().parents[1]
@@ -27,7 +28,7 @@ if __name__ == "__main__":
     from scripts.bootstrap_env import activate_runtime_or_exit
     activate_runtime_or_exit(_repo_root)
 
-from scripts._atomic import write_csv_atomic, write_json_atomic, write_text_atomic  # noqa: E402
+from scripts._atomic import write_csv_atomic, write_json_atomic  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -37,6 +38,7 @@ import tdxdata  # noqa: E402
 
 from scripts.tdx_local_scan import build_events, parse_day, _stock_symbol  # noqa: E402
 from tas.engine.condition import evaluate_close  # noqa: E402
+from scripts.selection_report import CSV_HEADER, build_csv_rows  # noqa: E402
 
 CN = timezone(timedelta(hours=8))
 
@@ -258,55 +260,104 @@ def scan_once(tdx_root: Path, symbols: List[str]) -> Dict[str, Any]:
     }
 
 
-def write_outputs(result: Dict[str, Any], out_dir: Path) -> bool:
-    out_dir.mkdir(parents=True, exist_ok=True)
-    write_json_atomic(out_dir / "realtime_scan.json", result)
-    write_json_atomic(out_dir / "meta.json", result["meta"])
-    csv_rows = [[
-        row["symbol"], row["name"], "、".join(row["condition"]["matched_groups"]),
-        row["quote_time"], row["price"], row["data_last_date"], row["bars"],
-    ] for row in result["hits"]]
-    write_csv_atomic(out_dir / "realtime_scan.csv", csv_rows, header=["代码", "名称", "命中组", "报价时间", "最新价", "数据截止", "K线数"])
-    lines = [
-        "# 盘中实时选股",
-        "",
-        f"- 生成：{result['generated_at']}",
-        f"- 请求：{result['requested']} · 有报价：{result['quoted']} · 分析：{result['analyzed']} · 命中：**{result['hit_count']}**",
-        "",
-        "| 代码 | 名称 | 命中组 | 报价时间 | 最新价 | 数据截止 |",
-        "|---|---|---|---|---:|---|",
-    ]
-    for row in result["hits"]:
-        lines.append(
-            f"| {row['symbol']} | {row['name']} | {'、'.join(row['condition']['matched_groups'])} | "
-            f"{row['quote_time']} | {row['price']:.2f} | {row['data_last_date']} |"
-        )
-    if result.get("data_insufficient"):
-        lines += ["", "### 数据不足（未通过）", ""]
-        for item in result["data_insufficient"]:
-            lines.append(f"- {item['symbol']} {item['name']} · {item['group']} · {item['reason']}")
-    lines += ["", "口径：本地前复权日线 + 腾讯当前报价，盘中为暂定信号；收盘后以完整日线重算为准。"]
-    write_text_atomic(out_dir / "realtime_scan.md", "\n".join(lines) + "\n")
-    # 同步生成 HTML 卡片：复用现有 record/card 生成器，避免两套口径。
+def _build_staged_report(root: Path, stage_dir: Path, result: Dict[str, Any]) -> str:
+    """在暂存目录生成完整报告，返回 HTML 文件名；任何错误都不触碰正式输出。"""
+    write_json_atomic(stage_dir / "realtime_scan.json", result)
+    write_json_atomic(stage_dir / "meta.json", result["meta"])
+    current = stage_dir / "current_full.json"
+    subprocess.run([
+        sys.executable, str(root / "scripts" / "build_current_records.py"),
+        "--scan", str(stage_dir / "realtime_scan.json"),
+        "--financial", str(root / "reports" / "fin_screen_all" / "financial_candidates.json"),
+        "--names", str(root / "reports" / "scan_all_a_tdx_financial_v4" / "scan_condition.json"),
+        "--cells", str(root / "reports" / "cninfo_parser_v2" / "cells.json"),
+        "--out", str(current),
+    ], check=True, cwd=str(root))
+    subprocess.run([
+        sys.executable, str(root / "scripts" / "build_selection_cards.py"),
+        "--data", str(current),
+        "--out-dir", str(stage_dir),
+    ], check=True, cwd=str(root))
+    full = json.loads(current.read_text(encoding="utf-8"))
+    if len(full.get("rows") or []) != int(result.get("hit_count") or 0):
+        raise ValueError("HTML 展示数据条数与扫描命中数不一致，拒绝生成不同口径的摘要")
+    write_csv_atomic(stage_dir / "realtime_scan.csv", build_csv_rows(result, full), header=CSV_HEADER)
+    html_files = list(stage_dir.glob("基础财务条件与技术条件选股_*.html"))
+    if len(html_files) != 1:
+        raise ValueError(f"暂存目录应恰有一个 HTML 报告，实际 {len(html_files)} 个")
+    return html_files[0].name
+
+
+def _commit_staged(
+    out_dir: Path,
+    stage_dir: Path,
+    html_name: str,
+    *,
+    retire_names: Sequence[str] = (),
+) -> None:
+    """全套文件校验完成后替换正式输出；替换失败则回滚到旧结果。"""
+    names = ["realtime_scan.json", "meta.json", "current_full.json", "realtime_scan.csv", html_name]
+    obsolete = sorted(set(retire_names) - set(names))
+    backup_dir = out_dir.parent / f".{out_dir.name}.backup-{os.getpid()}-{time.time_ns()}"
+    backup_dir.mkdir(parents=False, exist_ok=False)
+    moved_old: List[str] = []
+    moved_new: List[str] = []
     try:
-        root = Path(__file__).resolve().parents[1]
-        current = out_dir / "current_full.json"
-        subprocess.run([
-            sys.executable, str(root / "scripts" / "build_current_records.py"),
-            "--scan", str(out_dir / "realtime_scan.json"),
-            "--financial", str(root / "reports" / "fin_screen_all" / "financial_candidates.json"),
-            "--names", str(root / "reports" / "scan_all_a_tdx_financial_v4" / "scan_condition.json"),
-            "--cells", str(root / "reports" / "cninfo_parser_v2" / "cells.json"),
-            "--out", str(current),
-        ], check=True, cwd=str(root))
-        subprocess.run([
-            sys.executable, str(root / "scripts" / "build_selection_cards.py"),
-            "--data", str(current),
-            "--out-dir", str(out_dir),
-        ], check=True, cwd=str(root))
+        for name in names + obsolete:
+            target = out_dir / name
+            if target.exists():
+                os.replace(target, backup_dir / name)
+                moved_old.append(name)
+        for name in names:
+            os.replace(stage_dir / name, out_dir / name)
+            moved_new.append(name)
+    except BaseException:
+        for name in moved_new:
+            target = out_dir / name
+            if target.exists():
+                target.unlink()
+        for name in moved_old:
+            backup = backup_dir / name
+            if backup.exists():
+                os.replace(backup, out_dir / name)
+        raise
+    finally:
+        shutil.rmtree(backup_dir, ignore_errors=True)
+
+
+def write_outputs(result: Dict[str, Any], out_dir: Path) -> bool:
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    root = Path(__file__).resolve().parents[1]
+    stage_dir = out_dir.parent / f".{out_dir.name}.staging-{os.getpid()}-{time.time_ns()}"
+    try:
+        stage_dir.mkdir(parents=False, exist_ok=False)
+        html_name = _build_staged_report(root, stage_dir, result)
+        as_of = str(result.get("as_of") or "")
+        retire_names: List[str] = []
+        if len(as_of) == 8 and as_of.isdigit():
+            iso = f"{as_of[:4]}-{as_of[4:6]}-{as_of[6:8]}"
+            retire_names.extend(
+                path.name
+                for path in out_dir.glob(f"*{iso}*.html")
+                if path.is_file() and path.name != html_name
+            )
+        _commit_staged(out_dir, stage_dir, html_name, retire_names=retire_names)
     except Exception as exc:  # noqa: BLE001
-        print(f"[错误] HTML 生成失败：{type(exc).__name__}: {exc}", file=sys.stderr)
+        print(f"[错误] 选股报告生成失败：{type(exc).__name__}: {exc}", file=sys.stderr)
         return False
+    finally:
+        shutil.rmtree(stage_dir, ignore_errors=True)
+    legacy_md = out_dir / "realtime_scan.md"
+    if legacy_md.exists():
+        try:
+            legacy_md.unlink()
+        except OSError as exc:
+            print(
+                f"[警告] 新报告已上线，但旧 realtime_scan.md 暂未删除（{type(exc).__name__}: {exc}）；"
+                "解锁后再次清理即可，不影响本次结果",
+                file=sys.stderr,
+            )
     return True
 
 

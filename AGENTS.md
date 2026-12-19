@@ -112,7 +112,7 @@ python scripts/prefetch_long_history.py --from-scan
 
 1. 口径以 `定义/` 下的文档为准；
 2. 改完跑离线测试：`python -m pytest tests -q`（或项目现有测试命令）；
-3. 代码改动要升版本，发布走 `scripts/versionctl.py` / `auto_release.py`；
+3. 代码改动准备交付前走自动收尾：`python scripts/finalize_task.py --kind fix --scope <范围> --note "<说明>"`；它会自动清理、刷新 `文件索引.md`、登记未记账改动、调用 `auto_release.py --task-end` 发版提交，再调用 `publish_gitee.py` 推送并回读校验、同步本地 `origin/master` 跟踪引用，最后再次清理。不要只手工跑 `versionctl release` 就结束；
 4. 不编造数据；缺失就标缺失，不用别的源硬填。
 
 ## 输出
@@ -152,9 +152,9 @@ python scripts/session_start.py --auto # 仅在远端是本地后代、工作区
 
 ## 本地基线（云端封存、逐文件校验、从零恢复）
 
-`reports/` 中受 `cleanup_policy.json` 保护的 58 个基线文件不在普通 Git 跟踪范围，但已按字节封存到仓库的 `baseline/`（`manifest.json` + `tas-baseline-20261214.zip`），随版本发布到 Gitee。这里明确区分：
+`reports/` 中受 `cleanup_policy.json` 保护的 57 个基线文件不在普通 Git 跟踪范围，但已按字节封存到仓库的 `baseline/`（`manifest.json` + `tas-baseline-20261216.zip`），随版本发布到 Gitee。这里明确区分：
 
-- **封存还原**：删光本地 `reports/` 后 `python scripts/bootstrap_baseline.py restore` 可逐字节恢复 58 个基线文件并校验大小/SHA-256；这是 100% 可验证的恢复，不夸大成“重新联网算出来”。
+- **封存还原**：删光本地 `reports/` 后 `python scripts/bootstrap_baseline.py restore` 可逐字节恢复 57 个基线文件并校验大小/SHA-256；这是 100% 可验证的恢复，不夸大成“重新联网算出来”。
 - **重算**：`tdx_financial_cache`/`fin_screen_all` 等有仓内生成器，但外部数据可能修订；`cninfo_*` 证据、旧验证汇总、对账/人工证据没有完整原始输入与仓内 writer。当前不宣称能从外部源重算出旧基线。
 
 ```bash
@@ -203,8 +203,8 @@ python scripts/cleanup.py --apply    # 真正清理
 python scripts/cleanup.py --json     # 机器可读清单
 ```
 
-- **自动收尾**：`analyze.py` 结束（成功或异常）自动调用清理；`realtime_scan.py`、`cloud_select.py`、`tdx_local_scan.py`、`tdx_financial_screen_all.py` 以及实际执行的 `auto_release.py` / `publish_gitee.py` CLI 成功结束后也会调用。清理 best-effort，失败只提示、绝不改变主任务退出码。代理在每次 TAS 任务收尾仍应手动跑一次，覆盖其他入口。
-- **保护边界**：Git HEAD/索引跟踪文件、`.git`、符号链接目标永不删；`cleanup_policy.json` 的 `protected_reports`（财务缓存、财务候选、巨潮证据、双源验证、对账、长历史）与最新 `reports/realtime` 六件套永久保留；`versioning/` 的告警、自动化、发布状态、背离去重状态是活运行态，不按旧文件清。
+- **自动收尾**：`analyze.py` 结束（成功或异常）自动调用清理；`realtime_scan.py`、`cloud_select.py`、`tdx_local_scan.py`、`tdx_financial_screen_all.py` 以及实际执行的 `auto_release.py` / `publish_gitee.py` CLI 成功结束后也会调用。清理 best-effort，失败只提示、绝不改变主任务退出码。代理完成代码/文档改动并准备交付前，必须跑一次 `scripts/finalize_task.py`（内部就是清理 + 登记 + `auto_release.py --task-end` + `publish_gitee.py` + 再清理），不要只手工 `versionctl release`，否则不会自动补元数据提交、推送和终态清理。
+- **保护边界**：Git HEAD/索引跟踪文件、`.git`、符号链接目标永不删；`cleanup_policy.json` 的 `protected_reports`（财务缓存、财务候选、巨潮证据、双源验证、对账、长历史）与最新 `reports/realtime` 结果永久保留；`versioning/` 的告警、自动化、发布状态、背离去重状态是活运行态，不按旧文件清。
 - **保留期**：普通 `reports/` 旧试验、根目录 `*.log`、历史发布 sidecar、工作区 `tas-report-test-*` / `tas-clean-*` 只有整项超过 24 小时才清；新生成结果先保留，避免误删正在使用或刚交付的报告。`__pycache__`、`*.pyc/*.pyo`、pytest 临时目录可再生，立即清。
 - **安全失败**：无法核验 Git 跟踪清单（dulwich 或 git ls-files 都不可用）时拒绝删除并退出 2；删除失败退出 1 并逐项报告。详细策略、参数和测试见 `docs/本地清理规则.md` 与 `tests/test_cleanup.py`。
 

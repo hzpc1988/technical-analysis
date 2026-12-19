@@ -228,7 +228,7 @@ python scripts/remote_status.py        # 本地 HEAD/工作区 vs Gitee 发布�
 python scripts/remote_pull.py          # 只拉变化到 reports/sync_staging，不改工作树
 ```
 
-不自动覆盖本地；远端更新先到 staging，审查后再人工同步。发布仍走 `scripts/publish_gitee.py`。只读状态/拉取与发布均优先用 `GITEE_TOKEN` 或本地 `credential_file` 的私人令牌认证（`Authorization: Bearer`，不打印、不写入 URL），仅凭据未配置时才匿名；凭据路径缺失/无效会明确报错而非静默匿名，401/403/429 按认证方式给出可操作错误。
+不自动覆盖本地；远端更新先到 staging，审查后再人工同步。发布仍走 `scripts/publish_gitee.py`。只读状态/拉取与发布均优先用 `GITEE_TOKEN` 或本地 `credential_file` 的私人令牌认证（`Authorization: Bearer`，不打印、不写入 URL），仅凭据未配置时才匿名；凭据路径缺失/无效会明确报错而非静默匿名，401/403/429 按认证方式给出可操作错误。自动收尾用 `python scripts/finalize_task.py --kind fix --scope <范围> --note "<改动说明>"`：依次清理、重写 `文件索引.md`、自动登记改动、发版提交、推送 Gitee 回读校验并再次清理；无凭据用 `--no-push`。`realtime_scan.md` 已停止生成；自动维护的 Markdown 只有 `文件索引.md`。
 
 ## 自动安全对齐
 

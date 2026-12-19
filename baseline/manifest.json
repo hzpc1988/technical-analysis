@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "baseline_id": "tas-baseline-20261214",
-  "created_at": "2026-12-15T02:05:08+00:00",
-  "description": "TAS 云端封存基线：受保护 reports 白名单 + 当前 realtime 六件套；用于逐文件 SHA-256 校验和从零恢复。",
+  "baseline_id": "tas-baseline-20261216",
+  "created_at": "2026-12-16T04:30:01+00:00",
+  "description": "TAS 云端封存基线：受保护 reports 白名单 + 当前 realtime 选股报告与结构化数据；用于逐文件 SHA-256 校验和从零恢复。",
   "archive": {
-    "path": "baseline/tas-baseline-20261214.zip",
-    "sha256": "3aa2568c7d6fe9d5e85033dd3cdd43edc3847778b99136a6e67dc191860abb6d",
-    "size": 52202181,
+    "path": "baseline/tas-baseline-20261216.zip",
+    "sha256": "987bdcbd63083d5664187c78515fb2b859d4e1d2bbd19b93670ee1b3b9a926a7",
+    "size": 52198213,
     "format": "zip-deflate",
     "entry_mtime": [
       2026,
@@ -17,8 +17,8 @@
       0
     ]
   },
-  "file_count": 58,
-  "total_bytes": 137510348,
+  "file_count": 57,
+  "total_bytes": 137448510,
   "files": {
     "reports/cninfo_missing_reports/README.md": {
       "sha256": "3173eb2459c8aa5f342f0d0dcfd9a528c68ca25dcea311db37a4ea10a2532eec",
@@ -165,28 +165,24 @@
       "size": 85907
     },
     "reports/realtime/current_full.json": {
-      "sha256": "3490a6c2309184c0cbe6b4f92de5922f74a2a98791df8db534b001d4d1d02d23",
-      "size": 18216
+      "sha256": "0410b3b8a34860bcb6fdb2cb28b908475f0062522f00fc1ba078d943a2559f5f",
+      "size": 13267
     },
     "reports/realtime/meta.json": {
-      "sha256": "3914266c5a70fbb8e75b8ba379695655951c67633a633b5c053dcdde3feeb6e6",
-      "size": 314
+      "sha256": "cd641f90cd4e336d118b311cfc3ea1556e1a9a88c4c5729d67f0d51149dc82e1",
+      "size": 316
     },
     "reports/realtime/realtime_scan.csv": {
-      "sha256": "4a61fbade8602b9378715317ae224dde9ceeb66afaf3d710530efa979db6afa0",
-      "size": 1372
+      "sha256": "32f5d06591cc662f580aee3fad06ea5b46053f3f51e31a3046e3f8ea26ea05f1",
+      "size": 2652
     },
     "reports/realtime/realtime_scan.json": {
-      "sha256": "1e5f7fce48fee3f6bbb4c0684c724dd818738dc1467985229e46d6b5cca1fd2b",
-      "size": 181229
+      "sha256": "53c099c8aba0b53ed2713e94bb24ea849cc25962189602d22edc192f24782ce7",
+      "size": 128130
     },
-    "reports/realtime/realtime_scan.md": {
-      "sha256": "59886d2e66008affd7a11847f116719898b245538749d89adc052fd2111c7f86",
-      "size": 1791
-    },
-    "reports/realtime/基础财务条件与技术条件选股_17只_2026-12-14.html": {
-      "sha256": "e6aed18f907db54f75a0154bf694da7a185fa8fd303c80ac14e87f825e5e2e8a",
-      "size": 23918
+    "reports/realtime/基础财务条件与技术条件选股_12只_2026-12-16.html": {
+      "sha256": "c53cd3be2dcb0b91bd12d09c09252ab30fc22b16816a375aa062d83033ae0203",
+      "size": 20637
     },
     "reports/reconcile_20261127_vs_20261201/README.md": {
       "sha256": "af729e205db2573eada57e2fd348bd72492999a64a96f3f9e0a61da8530c09ca",

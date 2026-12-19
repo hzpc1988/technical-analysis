@@ -20,8 +20,7 @@
     "current_full.json",
     "meta.json",
     "realtime_scan.json",
-    "realtime_scan.csv",
-    "realtime_scan.md"
+    "realtime_scan.csv"
   ],
   "runtime_dir_names": [
     "__pycache__",

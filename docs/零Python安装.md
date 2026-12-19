@@ -49,7 +49,7 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
    逐文件核对 Git blob SHA/大小，再按发布 manifest 核对 SHA-256/大小。
 5. 调 `scripts/bootstrap_env.py ensure`：将 core+cloud 运行依赖装到项目专属可写运行时目录
    （默认 `<仓库父目录>/.tas_runtime/<repo-hash>/deps-<python指纹>`）。
-6. 调 `scripts/bootstrap_baseline.py init-environment`：从云端封存归档恢复并校验 58 个基线文件。
+6. 调 `scripts/bootstrap_baseline.py init-environment`：从云端封存归档恢复并校验 57 个基线文件。
 7. 如给了 `-GiteeTokenFile`：调 `scripts/configure_gitee_token.py` 写入仓库外私有凭据。
 8. 跑离线合成自检 `python -m tas selftest`，并输出人工事项提醒（通达信/Gitee 令牌）。
 
@@ -94,7 +94,7 @@ python remote_sync.py install --dest "<已安装目录>" --workers 12
 - 隔离全链路真实验收（Windows PowerShell 5.1，`-IgnoreSystemPython`）：系统 Python 被忽略 →
   下载并校验 python.org embeddable 3.13.1 → 下载并校验 pip 25.3/setuptools 80.9.0/wheel 0.45.1 →
   `remote_sync.py install` 逐文件校验安装 → `bootstrap_env` 在可写运行时装好全部 core+cloud 依赖 →
-  恢复 58 个基线 → `tas selftest` 合成链路通过 → 输出换机提醒 → `BOOTSTRAP_OK`。
+  恢复 57 个基线 → `tas selftest` 合成链路通过 → 输出换机提醒 → `BOOTSTRAP_OK`。
   演练目录随后全部删除；未修改系统 Python/PATH/注册表。
 - 只读安装副本匿名验收：临时移走演练凭据、不设 GITEE 环境变量，`session_start.py` 退出 0 并显示
   `anonymous:installed-copy`、远端/本地 0 差异、`versionctl verify --full` 通过；同环境提醒不重复。

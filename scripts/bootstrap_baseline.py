@@ -3,7 +3,7 @@
 
 背景：本地 reports/ 基线来自历史 TDX 财务包、东财/巨潮公告解析与实时行情，
 部分证据没有仓内生成器，外部源也会修订，不能诚实承诺“重新联网算出旧基线”。
-因此把受保护基线（cleanup_policy 白名单 + 当前 realtime 六件套）封存为
+因此把受保护基线（cleanup_policy 白名单 + 当前 realtime 结果）封存为
 确定性 ZIP，跟仓库一起在 Gitee 上版本化：
 
   python scripts/bootstrap_baseline.py verify    # 校验归档及本地基线 SHA-256
@@ -472,7 +472,7 @@ def snapshot_baseline(
         "schema": 1,
         "baseline_id": baseline_id,
         "created_at": created_at or datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "description": "TAS 云端封存基线：受保护 reports 白名单 + 当前 realtime 六件套；用于逐文件 SHA-256 校验和从零恢复。",
+        "description": "TAS 云端封存基线：受保护 reports 白名单 + 当前 realtime 选股报告与结构化数据；用于逐文件 SHA-256 校验和从零恢复。",
         "archive": {
             "path": archive_rel,
             "sha256": sha256_file(archive_path),

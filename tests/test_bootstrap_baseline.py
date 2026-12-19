@@ -31,7 +31,6 @@ def _tiny_repo(tmp_path):
         "reports/fin_screen_all/financial_candidates.json": '{"total":10,"candidates":[]}\n',
         "reports/realtime/realtime_scan.json": '{"as_of":"20261214","hits":[]}\n',
         "reports/realtime/realtime_scan.csv": "a,b\n",
-        "reports/realtime/realtime_scan.md": "# md\n",
         "reports/realtime/meta.json": "{}\n",
         "reports/realtime/current_full.json": '{"count":0}\n',
         "reports/realtime/baseline_17_2026-12-14.html": "<html>baseline</html>",
@@ -48,14 +47,14 @@ def test_snapshot_verify_restore_from_empty_reports(tmp_path):
         root, baseline_id="tiny-baseline", created_at="2026-12-15T00:00:00+00:00"
     )
     # baseline_files 只封存白名单目录 + 当前 realtime（不含旧日期 HTML）
-    assert manifest["file_count"] == 8
+    assert manifest["file_count"] == 7
     assert "reports/realtime/old_2026-12-01.html" not in manifest["files"]
     assert bb.verify_baseline(root)["ok"] is True
     shutil.rmtree(root / "reports")
     missing = bb.verify_baseline(root)
-    assert missing["ok"] is False and len(missing["missing"]) == 8
+    assert missing["ok"] is False and len(missing["missing"]) == 7
     restored = bb.restore_baseline(root)
-    assert restored["ok"] is True and restored["restored"] == 8
+    assert restored["ok"] is True and restored["restored"] == 7
     assert bb.verify_baseline(root)["ok"] is True
     for rel, text in originals.items():
         target = root / rel
@@ -74,17 +73,17 @@ def test_restore_refuses_silent_overwrite_and_ensure_only_fills_missing(tmp_path
     bb.snapshot_baseline(root, baseline_id="tiny-baseline")
     candidates = root / "reports" / "fin_screen_all" / "candidates.txt"
     candidates.write_text("new-live-data\n", encoding="utf-8")
-    (root / "reports" / "realtime" / "realtime_scan.md").unlink()
+    (root / "reports" / "realtime" / "realtime_scan.csv").unlink()
     v = bb.verify_baseline(root)
     assert v["ok"] is False
     assert "reports/fin_screen_all/candidates.txt" in v["mismatched"]
-    assert "reports/realtime/realtime_scan.md" in v["missing"]
+    assert "reports/realtime/realtime_scan.csv" in v["missing"]
     with pytest.raises(bb.BaselineError):
         bb.restore_baseline(root)
     # ensure 只补缺失，不覆盖现有候选
     assert candidates.read_text(encoding="utf-8") == "new-live-data\n"
     assert bb.ensure_baseline(root) == 1
-    assert (root / "reports" / "realtime" / "realtime_scan.md").read_text(encoding="utf-8") == "# md\n"
+    assert (root / "reports" / "realtime" / "realtime_scan.csv").read_text(encoding="utf-8") == "a,b\n"
     assert candidates.read_text(encoding="utf-8") == "new-live-data\n"
     # 显式 --force 才恢复成封存基线
     out = bb.restore_baseline(root, force=True)
@@ -117,7 +116,7 @@ def test_committed_cloud_baseline_archive_is_valid():
     """真实仓库封存包的门禁：只校验归档与清单，不依赖会变化的 live reports。"""
     manifest = bb.load_manifest(SOURCE_ROOT)
     assert manifest["schema"] == 1
-    assert manifest["file_count"] >= 58
+    assert manifest["file_count"] >= 57
     result = bb.verify_archive(SOURCE_ROOT)
     assert result["ok"] is True
     assert result["file_count"] == manifest["file_count"]
@@ -136,13 +135,13 @@ def test_auto_rebuild_only_on_new_environment_then_manual_restore(tmp_path, monk
     shutil.rmtree(root / "reports")
 
     first = bb.initialize_environment_baseline(root, quiet=True)
-    assert first["skipped"] is False and first["restored"] == 8
+    assert first["skipped"] is False and first["restored"] == 7
     assert bb.verify_baseline(root)["ok"] is True
     state_path = be.Path(first["state_path"])
     assert state_path.is_file()
     assert be.Path(first["state_path"]).is_relative_to(runtime)
     # 同一环境后续运行：只读跳过，不再扫描/恢复（即使某文件被手工删掉）
-    target = root / "reports" / "realtime" / "realtime_scan.md"
+    target = root / "reports" / "realtime" / "realtime_scan.csv"
     target.unlink()
     second = bb.initialize_environment_baseline(root, quiet=True)
     assert second["skipped"] is True and second["restored"] == 0
@@ -165,7 +164,7 @@ def test_git_clone_identity_invalidates_state_for_fresh_reclone_same_path(tmp_pa
     bb.snapshot_baseline(root, baseline_id="tiny-baseline")
     shutil.rmtree(root / "reports")
     first = bb.initialize_environment_baseline(root, quiet=True)
-    assert first["skipped"] is False and first["restored"] == 8
+    assert first["skipped"] is False and first["restored"] == 7
     assert be.Path(first["state_path"]).is_relative_to(root / ".git" / "tas_runtime")
     # 同一克隆实例只跳过，即便文件被删
     shutil.rmtree(root / "reports")
@@ -175,5 +174,5 @@ def test_git_clone_identity_invalidates_state_for_fresh_reclone_same_path(tmp_pa
     shutil.rmtree(root / ".git")
     (root / ".git").mkdir()
     third = bb.initialize_environment_baseline(root, quiet=True)
-    assert third["skipped"] is False and third["restored"] == 8
+    assert third["skipped"] is False and third["restored"] == 7
     assert bb.verify_baseline(root)["ok"] is True

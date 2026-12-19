@@ -206,3 +206,17 @@ class TestVerifyOnly:
         assert code == 1
         state = json.loads((root / "versioning" / "publish_state.json").read_text(encoding="utf-8"))
         assert state["status"] == "mismatch"
+
+    def test_mismatch_fails_with_json_flag(self, tmp_path, monkeypatch):
+        root = _repo_with_git_and_release(tmp_path)
+        monkeypatch.setenv("PUBLISH_TEST_ROOT", str(root))
+        current = publish_gitee.read_json(Versioning(root).current_path) or {}
+        manifest = publish_gitee.read_json(Versioning(root).releases_dir / current["train_id"] / "manifest.json") or {}
+        drop = next(iter(manifest.get("files") or {}))
+        monkeypatch.setattr(
+            publish_gitee,
+            "GiteeApi",
+            lambda token, api_base, owner, repo: _FakeApi(token, api_base, owner, repo, drop_file=drop),
+        )
+        code = publish_gitee.main(["--root", str(root), "--verify-only", "--json"])
+        assert code == 1

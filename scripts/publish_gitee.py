@@ -412,6 +412,8 @@ def publish(args: argparse.Namespace) -> int:
 
     if args.json:
         print(json.dumps(payload, ensure_ascii=False, indent=2, default=str))
+        if not ok:
+            return 1
     elif ok:
         print(f"[完成] 已发布并校验一致：{remote}")
         print(f"       train={train} skill=v{manifest.get('skill_version')} remote_head={remote_head[:10]}")

@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "chg-82c3260e3601215a",
+  "ts": "2026-12-15T22:06:45",
+  "kind": "fix",
+  "scope": "selection-report",
+  "note": "realtime_scan 的 Markdown/CSV 改由 HTML 展示数据装配：使用展示分组、完整技术条件与 TTM/环比/单季同比，移除人工表的报价时间。",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "M",
+      "sha256": "7986636338b18aa14d9e15bce4af0a01a144b1a247ab431e3510089346755830"
+    },
+    {
+      "path": "scripts/selection_report.py",
+      "status": "M",
+      "sha256": "3a02113211b0b3c924bbbdf692f62943c64175782a42ba30a4869e67587376f2"
+    },
+    {
+      "path": "tests/test_selection_report.py",
+      "status": "M",
+      "sha256": "084ece3b1a6c8ce020963bb1d52ee51b65eafdedf160a112f0d6e20eeb4a6d31"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "f3d15b43f69c488984d53b0f1f16360cccf50e47685dcebf9e1b2e9416019d87"
+    }
+  ],
+  "agent": "DSH Agent",
+  "gates": {},
+  "ledger": {
+    "seq": 246,
+    "hash": "066589f0b269f03173aaf90572c6372a2c5d8c1aab9a7402bb25bb687199fbbe"
+  }
+}
