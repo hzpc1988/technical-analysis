@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "chg-3385a1837fa55a24",
+  "ts": "2026-12-30T23:59:10",
+  "kind": "docs",
+  "scope": "skill-plan",
+  "note": "统一用户文案：旧组改为势上段下组，新组改为势上段上组（全称势上段上向下笔组），补充报告标签说明。",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "财务和技术条件选股Skill方案.md",
+      "status": "M",
+      "sha256": "884e4fec4da997c3a449f15b82db74c84c9967740c134a454fc5ece37e53297d"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 265,
+    "hash": "6d6d64e67c0f049e2ecd67318a7832c14144d40e90b8b2b8e539884e6a5a6eee"
+  }
+}
