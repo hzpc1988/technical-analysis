@@ -101,7 +101,7 @@ def check_required_docs(problems: list[str]) -> None:
         "README.md",
         "文件索引.md",
         "CHANGELOG.md",
-        "架构论证方案.md",
+        "财务和技术条件选股Skill方案.md",
         "论证过程记录.md",
         "定义/分型笔段势-均线组-方向-力度.md",
         "定义/三个技术条件口径.md",

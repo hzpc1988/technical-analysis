@@ -30,7 +30,7 @@ DOC_FILES = [
     "README.md",
     "文件索引.md",
     "CHANGELOG.md",
-    "架构论证方案.md",
+    "财务和技术条件选股Skill方案.md",
     "论证过程记录.md",
     "交付说明.md",
     "版本管理方案.md",

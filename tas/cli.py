@@ -390,7 +390,7 @@ def _cmd_providers(args: argparse.Namespace) -> int:
             print(f"  - {item.get('provider_id', '?'):<10} 优先级 {item.get('priority', '?')}  {available}  {reason}")
     print()
     print("预留能力（基本面/资金面/基金档案/指数成分/宏观/一致预期/新闻）当前无供应方；")
-    print("接入方式见 tas/contracts/capabilities.py 与 架构论证方案.md §十。")
+    print("接入方式见 tas/contracts/capabilities.py 与 财务和技术条件选股Skill方案.md 附录 A。")
     return 0
 
 

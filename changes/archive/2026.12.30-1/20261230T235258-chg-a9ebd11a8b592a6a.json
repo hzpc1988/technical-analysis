@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "chg-a9ebd11a8b592a6a",
+  "ts": "2026-12-30T23:52:58",
+  "kind": "docs",
+  "scope": "skill-plan",
+  "note": "将架构论证方案更名为财务和技术条件选股Skill方案，并按白话通用版与v4模板完成重写，同步全部生效引用。",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "13f0aaa56f47f3bc302acccb4a6c9b81e59aef3ea33b7a8f78747e7cc8afd93d"
+    },
+    {
+      "path": "scripts/build_file_index.py",
+      "status": "M",
+      "sha256": "d3dea8b50850ef92817d27644a32b4dd907645482c66e84f2ed2f02902333cf6"
+    },
+    {
+      "path": "scripts/build_manifest.py",
+      "status": "M",
+      "sha256": "739ff804ff46ce54d831b191e97ce4c7154ed24f585f1d26c090f60bbd1779bd"
+    },
+    {
+      "path": "scripts/check_integrity.py",
+      "status": "M",
+      "sha256": "d4dffa0d6530ba0e3fbe8fc3e5c0c3bd3e5f1ad5f8b1ea9caed781cfa63f1ffc"
+    },
+    {
+      "path": "scripts/versionctl.py",
+      "status": "M",
+      "sha256": "ea692ca12f087b3a2c78efe91d01ed766013c00a28312545e7e778f9e6da50bc"
+    },
+    {
+      "path": "tas/cli.py",
+      "status": "M",
+      "sha256": "77e5aa1a81c9f84501eb4c69b845a6424a6d6d74ffa0efe54edd898ef0ea0b90"
+    },
+    {
+      "path": "versioning.json",
+      "status": "M",
+      "sha256": "44259d78740071d3137637a324999fe3eeb99fdc3adeb98a1da2790582345bcb"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "475fc56d2284af58e7cf34927f489cdacf925fb7e422bafb8955e15354086a8a"
+    },
+    {
+      "path": "架构论证方案.md",
+      "status": "D",
+      "sha256": ""
+    },
+    {
+      "path": "财务和技术条件选股Skill方案.md",
+      "status": "M",
+      "sha256": "778d29e21f094c2f7bd224582649ea35157df494793975e9dd934c669304dfba"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 263,
+    "hash": "8cf6b7a970a75456e421951dadb0b5a34618a57c7cf233c88f35fa56f74b6adc"
+  }
+}
