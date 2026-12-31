@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tas.engine.condition import evaluate_close  # noqa: E402
+from tas.engine.condition import MIN_BARS_FOR_SELECTION, evaluate_close  # noqa: E402
 
 
 def parse_day(path: Path) -> List[Dict[str, Any]]:
@@ -119,7 +119,7 @@ def scan(tdx_root: Path, *, limit: int = 0, offset: int = 0, symbols_file: Optio
         bars = parse_day(path)
         if as_of:
             bars = [bar for bar in bars if str(bar["datetime"]) <= as_of]
-        if len(bars) < 256:
+        if len(bars) < MIN_BARS_FOR_SELECTION:
             continue
         code = symbol[2:]
         code_events = events.get(code, [])

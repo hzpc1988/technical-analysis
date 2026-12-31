@@ -30,6 +30,7 @@
 """
 from __future__ import annotations
 
+import math
 from typing import Any, Dict, Iterable, List, Tuple
 
 import numpy as np
@@ -74,6 +75,13 @@ NEW_RULE_SPECS: Tuple[Tuple[str, int, int, str, str], ...] = (
     ("新第2组", 8, 2, "DBL_8N", "DBL_2N"),
     ("新第3组", 16, 4, "DBL_16N", "DBL_4N"),
 )
+
+#: 选股需要同时计算三组；最高档 256N 的慢线需 4×256 根，另加 2 根方向预热。
+def minimum_bars_for_selection(N: float = 1.0) -> int:
+    return int(math.ceil(4 * 256 * N)) + 2
+
+
+MIN_BARS_FOR_SELECTION = minimum_bars_for_selection()
 
 
 def _last_down_bar_before_up(direction_series: np.ndarray) -> int | None:
@@ -344,6 +352,8 @@ def evaluate_close(close: Iterable[float], N: float = 1.0, low: Iterable[float] 
     """对一份 close/low 序列给出条件1结果；不依赖完整 DimensionResult。"""
     arr = np.asarray(list(close), dtype=float)
     low_arr = np.asarray(list(low), dtype=float) if low is not None else None
+    minimum_bars = minimum_bars_for_selection(N)
+    history_ok = len(arr) >= minimum_bars
     if low_arr is not None and len(low_arr) != len(arr):
         raise ValueError("low 与 close 长度不一致")
     cfg = DivergenceConfig(
@@ -380,6 +390,8 @@ def evaluate_close(close: Iterable[float], N: float = 1.0, low: Iterable[float] 
         return int(series[-1]) if len(series) else 0
 
     def jx_active(base: int) -> bool:
+        if not history_ok:
+            return False
         item = align_series.get(f"JX_{base}N") or {}
         active = item.get("active")
         return bool(active[-1]) if active is not None and len(active) else False
@@ -442,7 +454,7 @@ def evaluate_close(close: Iterable[float], N: float = 1.0, low: Iterable[float] 
         else:
             dbl_hit = False
 
-        hit = bool(shi == 1 and duan == -1 and dbl_hit and extra_hit and restriction_ok)
+        hit = bool(history_ok and shi == 1 and duan == -1 and dbl_hit and extra_hit and restriction_ok)
         details[group] = {
             "group_label": label,
             "势方向": shi,
@@ -543,7 +555,7 @@ def evaluate_close(close: Iterable[float], N: float = 1.0, low: Iterable[float] 
         )
         restriction_ok = bool(new_restriction["ok"])
         restriction_reason = str(new_restriction["reason"] or "")
-        hit = bool(base_hit and (case1_hit or case2_hit) and restriction_ok)
+        hit = bool(history_ok and base_hit and (case1_hit or case2_hit) and restriction_ok)
         new_details[group] = {
             "group_label": label,
             "high_base": high_base,
@@ -596,10 +608,14 @@ def evaluate_close(close: Iterable[float], N: float = 1.0, low: Iterable[float] 
         "new_any": bool(new_matched),
         "new_matched_groups": new_matched,
         "new_groups": new_details,
+        "history_bars": len(arr),
+        "history_required": minimum_bars,
+        "insufficient_history": not history_ok,
     }
 
 
 __all__ = [
     "DBL_LEVELS", "DBL_RULE_SPECS", "EXTRA_SPECS", "GROUP_SPECS",
     "NEW_GROUP_SPECS", "NEW_RULE_SPECS", "evaluate_close",
+    "MIN_BARS_FOR_SELECTION", "minimum_bars_for_selection",
 ]

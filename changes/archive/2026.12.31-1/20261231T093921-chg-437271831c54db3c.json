@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "id": "chg-437271831c54db3c",
+  "ts": "2026-12-31T09:39:21",
+  "kind": "fix",
+  "scope": "history-threshold",
+  "note": "统一六组选股完整历史门槛为1026根并落实到全部入口/错误文案/页面/测试/文档；移除用户方案中旧Markdown与过时字段描述，补充精确技术规则。",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "eb0e0865f701beef9a84abe0534ac4874435dc0886d04a55dd15310f91e326ec"
+    },
+    {
+      "path": "scripts/build_selection_cards.py",
+      "status": "M",
+      "sha256": "0e12f096be857af80662f073fbeb52cfeeacf36104cedc8a2e66fa472896a7e2"
+    },
+    {
+      "path": "scripts/cloud_select.py",
+      "status": "M",
+      "sha256": "95885de2232e84488e0b0cd6333f7260d917b52c3cf6c70d8426a7059b07bf1d"
+    },
+    {
+      "path": "scripts/prefetch_bars.py",
+      "status": "M",
+      "sha256": "ada65cb499398f78021f0bb9b31617234d10ce85a09d2da68eb85b22fa37c1c0"
+    },
+    {
+      "path": "scripts/prefetch_long_history.py",
+      "status": "M",
+      "sha256": "c823b86bcc20e213d1c966c481dc27704b55247b6069c0fb429816e51beb7f3f"
+    },
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "M",
+      "sha256": "a4b6f4b6f6a13d5b7676a732997dc15d7cc81217f205043ac78d78394b6fbaaa"
+    },
+    {
+      "path": "scripts/scan_condition.py",
+      "status": "M",
+      "sha256": "190670beb060a62713e0b26461572f7118760105abe167ed96a4ecffafd28751"
+    },
+    {
+      "path": "scripts/tdx_local_scan.py",
+      "status": "M",
+      "sha256": "5ca90d88d6c9032f3722ba1a419b1e83f4ac9002901bb0c78035c9b915acb320"
+    },
+    {
+      "path": "tas/engine/condition.py",
+      "status": "M",
+      "sha256": "ef1237549c9c7b8741defa4f720104816d3ce4644100ea25a53cabdc81f2d2d7"
+    },
+    {
+      "path": "tests/test_history_thresholds.py",
+      "status": "M",
+      "sha256": "d15857fe1d095a00e6953dd6d0584e55c100d63c96d782ff85aac7b6585de93f"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "86bb4355fa5415bcf64759ed4caa0efd696981f4cd6a36bbb032421e1b2b7131"
+    },
+    {
+      "path": "定义/三个技术条件口径.md",
+      "status": "M",
+      "sha256": "1dd9a0b406bd4a432bed5a35005f9f54e0ab4ae861c8753a2408377e477cd9b8"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "fb35c468b0b7a43a4fbeccb68180e83bf0de4573da37d524f1c3c8af0a89a897"
+    },
+    {
+      "path": "财务和技术条件选股Skill方案.md",
+      "status": "M",
+      "sha256": "d091474f81b6f82a6560ceb6b9baac1c965f412e499d76c02f108eec7f6d1ba4"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 267,
+    "hash": "4dccbb29d3963036128ef679e8f33e390baea20878347d0e42066ff9150ab5eb"
+  }
+}

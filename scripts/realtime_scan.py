@@ -37,7 +37,7 @@ import numpy as np  # noqa: E402
 import tdxdata  # noqa: E402
 
 from scripts.tdx_local_scan import build_events, parse_day, _stock_symbol  # noqa: E402
-from tas.engine.condition import evaluate_close  # noqa: E402
+from tas.engine.condition import MIN_BARS_FOR_SELECTION, evaluate_close  # noqa: E402
 from scripts.selection_report import CSV_HEADER, build_csv_rows  # noqa: E402
 
 CN = timezone(timedelta(hours=8))
@@ -129,7 +129,7 @@ def load_cached_long_history(symbol: str, as_of: str) -> List[Dict[str, Any]]:
         if str(payload.get("as_of")) > as_of:
             return []
         rows = payload.get("rows") or []
-        return rows if len(rows) >= 256 else []
+        return rows if len(rows) >= MIN_BARS_FOR_SELECTION else []
     except Exception:
         return []
 
@@ -151,8 +151,8 @@ def scan_once(tdx_root: Path, symbols: List[str]) -> Dict[str, Any]:
             continue
         try:
             bars = parse_day(path)
-            if len(bars) < 256:
-                errors[symbol] = "日线不足 300 根"
+            if not bars:
+                errors[symbol] = f"日线不足 {MIN_BARS_FOR_SELECTION} 根"
                 continue
             adjusted = tdxdata.adjust_bars(
                 bars, events.get(symbol[2:], []), mode="qfq",
@@ -175,6 +175,9 @@ def scan_once(tdx_root: Path, symbols: List[str]) -> Dict[str, Any]:
             else:
                 bars = len(closes)
                 data_last_date = last_date
+            if len(closes) < MIN_BARS_FOR_SELECTION:
+                errors[symbol] = f"日线不足 {MIN_BARS_FOR_SELECTION} 根"
+                continue
             condition = evaluate_close(np.asarray(closes, dtype=float), low=np.asarray(lows, dtype=float))
             # 本地历史不足以确认锚点时，只读预取缓存；实时循环不联网拉长历史。
             if _needs_long_history(condition):

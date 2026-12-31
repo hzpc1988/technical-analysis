@@ -32,7 +32,7 @@ if str(ROOT) not in sys.path:
 from scripts.build_current_records import GROUP_DISPLAY, GROUP_ORDER  # noqa: E402
 from scripts.eastmoney_financial_periods import load_periods  # noqa: E402
 from scripts.tdx_financial_screen_all import screen  # noqa: E402
-from tas.engine.condition import evaluate_close  # noqa: E402
+from tas.engine.condition import MIN_BARS_FOR_SELECTION, evaluate_close  # noqa: E402
 from tas.data.long_history import fetch_long_history  # noqa: E402
 
 
@@ -147,11 +147,11 @@ def main() -> int:
         futures = [pool.submit(load_one, item) for item in candidates]
         for future in as_completed(futures):
             results.append(future.result())
-    _cache_save(cache_dir, args.as_of, {s: ext for s, _, ext, _, _ in results if ext and len(ext) >= 300})
+    _cache_save(cache_dir, args.as_of, {s: ext for s, _, ext, _, _ in results if ext and len(ext) >= MIN_BARS_FOR_SELECTION})
     rows: List[Dict[str, Any]] = []
     errors = []
     for symbol, item, ext, name, error in sorted(results, key=lambda x: x[0]):
-        if error or not ext or len(ext) < 300:
+        if error or not ext or len(ext) < MIN_BARS_FOR_SELECTION:
             errors.append({"symbol": symbol, "error": error or f"bars={0 if not ext else len(ext)}"})
             continue
         close = np.asarray([x["close"] for x in ext], dtype=float)

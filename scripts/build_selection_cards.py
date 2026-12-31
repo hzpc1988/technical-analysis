@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 from scripts._atomic import write_json_atomic, write_text_atomic  # noqa: E402
+from tas.engine.condition import MIN_BARS_FOR_SELECTION  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "reports/realtime"
 DATA = OUT / "current_full.json"
@@ -166,7 +167,7 @@ button.detail{{padding:2px 7px;font-size:10.5px;border-radius:5px;color:var(--bl
 
   <div class="grid" id="cards"></div>
 
-  <div class="foot">技术条件：势上段下三组 OR 势上段上三组，任一组基础条件 + 对应分支全部成立。最小数据量 1,026 根。财务：CWTJ = TTM 环比 AND 单季同比。</div>
+  <div class="foot">技术条件：势上段下三组 OR 势上段上三组，任一组基础条件 + 对应分支全部成立。完整技术规则最少需要 {MIN_BARS_FOR_SELECTION:,} 根日线。财务：CWTJ = TTM 环比 AND 单季同比。</div>
 </div>
 
 <script>
