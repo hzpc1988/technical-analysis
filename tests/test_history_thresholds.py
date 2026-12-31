@@ -1,4 +1,4 @@
-"""选股完整历史门槛的统一测试：1,026 根（4×256 + 2）。"""
+"""选股按组历史门槛：第1组258、第2组514、第3组1026（4×高档+2）。"""
 from __future__ import annotations
 
 import json
@@ -13,46 +13,54 @@ import scripts.realtime_scan as realtime_scan
 import scripts.scan_condition as scan_condition
 import scripts.tdx_local_scan as tdx_local_scan
 from tas.engine.condition import (
-    MIN_BARS_FOR_SELECTION,
+    MIN_BARS_FOR_ALL_GROUPS,
+    MIN_BARS_FOR_ANY_GROUP,
+    MIN_BARS_FOR_GROUP_1,
+    MIN_BARS_FOR_GROUP_2,
+    MIN_BARS_FOR_GROUP_3,
     evaluate_close,
-    minimum_bars_for_selection,
+    minimum_bars_for_base,
 )
 
 
-def test_selection_threshold_is_1026_and_all_entrypoints_share_it():
-    assert minimum_bars_for_selection(1.0) == 1026
-    assert MIN_BARS_FOR_SELECTION == 1026
-    for module in (
-        realtime_scan,
-        tdx_local_scan,
-        cloud_select,
-        prefetch_bars,
-        prefetch_long_history,
-        scan_condition,
-    ):
-        assert module.MIN_BARS_FOR_SELECTION == MIN_BARS_FOR_SELECTION
-    assert prefetch_bars.MIN_BARS == MIN_BARS_FOR_SELECTION
-    assert scan_condition.MIN_BARS_FOR_THIRD_GROUP == MIN_BARS_FOR_SELECTION
+def test_selection_thresholds_are_per_group_and_all_entrypoints_agree():
+    assert minimum_bars_for_base(64) == 258
+    assert minimum_bars_for_base(128) == 514
+    assert minimum_bars_for_base(256) == 1026
+    assert (MIN_BARS_FOR_GROUP_1, MIN_BARS_FOR_GROUP_2, MIN_BARS_FOR_GROUP_3) == (258, 514, 1026)
+    assert MIN_BARS_FOR_ANY_GROUP == 258
+    assert MIN_BARS_FOR_ALL_GROUPS == 1026
+    for module in (realtime_scan, tdx_local_scan, cloud_select, prefetch_long_history):
+        assert module.MIN_BARS_FOR_ANY_GROUP == 258
+    assert prefetch_bars.MIN_BARS == 1026
+    assert scan_condition.MIN_BARS_FOR_THIRD_GROUP == 1026
 
 
-def test_evaluate_close_refuses_short_history():
-    close = np.linspace(100.0, 120.0, 1025)
-    result = evaluate_close(close, low=close)
-    assert result["insufficient_history"] is True
-    assert result["history_required"] == MIN_BARS_FOR_SELECTION
-    assert result["history_bars"] == 1025
-    assert result["any"] is False
-    assert all(not detail["hit"] for detail in result["groups"].values())
-    assert all(not detail["hit"] for detail in result["new_groups"].values())
+def test_evaluate_close_enables_only_groups_with_enough_history():
+    cases = [
+        (257, (False, False, False)),
+        (258, (True, False, False)),
+        (513, (True, False, False)),
+        (514, (True, True, False)),
+        (1025, (True, True, False)),
+        (1026, (True, True, True)),
+    ]
+    for n, expected_old in cases:
+        close = np.linspace(100.0, 120.0, n)
+        result = evaluate_close(close, low=close)
+        assert result["history_bars"] == n
+        assert result["any_group_available"] == (n >= 258)
+        assert result["all_groups_available"] == (n >= 1026)
+        old = tuple(result["groups"][g]["history_ok"] for g in ("第1组", "第2组", "第3组"))
+        new = tuple(result["new_groups"][g]["history_ok"] for g in ("新第1组", "新第2组", "新第3组"))
+        assert old == expected_old
+        assert new == expected_old
+        assert all(d["hit"] is False for g, d in result["groups"].items() if not d["history_ok"])
+        assert all(d["hit"] is False for g, d in result["new_groups"].items() if not d["history_ok"])
 
-    enough = evaluate_close(np.linspace(100.0, 120.0, 1026), low=np.linspace(100.0, 120.0, 1026))
-    assert enough["insufficient_history"] is False
-    assert enough["history_required"] == 1026
-    assert enough["history_bars"] == 1026
 
-
-def test_cached_long_history_requires_full_selection_history(tmp_path: Path, monkeypatch):
-    rows = [{"datetime": "20240102", "close": 10.0, "low": 9.0}] * 1025
+def test_cached_long_history_uses_any_group_threshold(tmp_path: Path, monkeypatch):
+    rows = [{"datetime": "20240102", "close": 10.0, "low": 9.0}] * 257
     payload = {"symbol": "sh600000", "as_of": "20261230", "rows": rows}
     (tmp_path / "sh600000.json").write_text(json.dumps(payload), encoding="utf-8")
     monkeypatch.setattr(realtime_scan, "LONG_HISTORY_DIR", tmp_path)
@@ -60,11 +68,10 @@ def test_cached_long_history_requires_full_selection_history(tmp_path: Path, mon
 
     rows.append({"datetime": "20240103", "close": 10.0, "low": 9.0})
     (tmp_path / "sh600000.json").write_text(json.dumps(payload), encoding="utf-8")
-    assert len(realtime_scan.load_cached_long_history("sh600000", "20261230")) == 1026
+    assert len(realtime_scan.load_cached_long_history("sh600000", "20261230")) == 258
 
 
-def test_realtime_scan_skips_stock_with_1025_bars_and_says_1026(monkeypatch):
-    bars = [{"datetime": "20200101", "close": 10.0, "low": 9.0, "open": 10.0, "high": 10.0} for _ in range(1025)]
+def test_realtime_scan_uses_258_as_minimum_any_group(monkeypatch):
     quote = {
         "price": 10.0, "low": 9.0, "name": "测试", "pct": 0.0,
         "quote_date": "20200101", "quote_time": "2020-01-01T15:00:00+08:00",
@@ -72,9 +79,15 @@ def test_realtime_scan_skips_stock_with_1025_bars_and_says_1026(monkeypatch):
     monkeypatch.setattr(realtime_scan, "fetch_quotes", lambda symbols: {"sh600000": quote})
     monkeypatch.setattr(realtime_scan, "load_paths", lambda root: {"sh600000": Path("dummy.day")})
     monkeypatch.setattr(realtime_scan, "build_events", lambda path: {})
-    monkeypatch.setattr(realtime_scan, "parse_day", lambda path: bars)
     monkeypatch.setattr(realtime_scan.tdxdata, "adjust_bars", lambda bars, *args, **kwargs: bars)
 
+    bars = [{"datetime": "20200101", "close": 10.0, "low": 9.0, "open": 10.0, "high": 10.0} for _ in range(257)]
+    monkeypatch.setattr(realtime_scan, "parse_day", lambda path: bars)
     result = realtime_scan.scan_once(Path("unused"), ["sh600000"])
-    assert result["errors"]["sh600000"] == "日线不足 1026 根"
+    assert result["errors"]["sh600000"] == "日线不足 258 根"
     assert result["analyzed"] == 0
+
+    bars.append({"datetime": "20200101", "close": 10.0, "low": 9.0, "open": 10.0, "high": 10.0})
+    result = realtime_scan.scan_once(Path("unused"), ["sh600000"])
+    assert result["errors"] == {}
+    assert result["analyzed"] == 1

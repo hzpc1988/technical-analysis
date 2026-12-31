@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "id": "chg-42c3d30266df00ea",
+  "ts": "2026-12-31T09:52:39",
+  "kind": "fix",
+  "scope": "history-threshold",
+  "note": "按组统一历史门槛：第1组258、第2组514、第3组1026根；历史不足只禁用该组，不再用第3组门槛误伤第1/2组；规则说明与测试同步。",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "65ad81720db337d0725798da4479adab7d0751b4aece2af7ffec4232ab86aeae"
+    },
+    {
+      "path": "docs/技术条件简表.md",
+      "status": "M",
+      "sha256": "18af6d5d7671bf89b7dfba38c7eebccdf8ad862036b7b4c44680c7c69ca10bf0"
+    },
+    {
+      "path": "scripts/build_selection_cards.py",
+      "status": "M",
+      "sha256": "77847673ee7876911d8aeae66cf157e45706bef45eb25fa934cac0ae27e2339e"
+    },
+    {
+      "path": "scripts/cloud_select.py",
+      "status": "M",
+      "sha256": "48b34d44491a9dacf81a62cbc45560aecf9dff073b00b013ab0f131e9bd5fb95"
+    },
+    {
+      "path": "scripts/prefetch_bars.py",
+      "status": "M",
+      "sha256": "6309542feb1243ee0bb552af719f672a78cd749eeedbcc7721c6cc97f8a7aca4"
+    },
+    {
+      "path": "scripts/prefetch_long_history.py",
+      "status": "M",
+      "sha256": "0d8c5b604d53d53dcecde92c94e322a268f32bbbe23c9e4ec67d76d532a516d0"
+    },
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "M",
+      "sha256": "8825febf6bae573502bc6d8325f18e402eaaed676dd52b8cf37eeb24d19d6e55"
+    },
+    {
+      "path": "scripts/scan_condition.py",
+      "status": "M",
+      "sha256": "587ba1f40b803c87790fe8d335f5a5fab86e3ba7c418a505c490900a96c99fd4"
+    },
+    {
+      "path": "scripts/tdx_local_scan.py",
+      "status": "M",
+      "sha256": "63089dc75e06d2b6b05c2aadac4482d186f07eb9561fe15197e8455c34a8f822"
+    },
+    {
+      "path": "tas/engine/condition.py",
+      "status": "M",
+      "sha256": "ffe9cb6f1df482c290aebe9c59caf5072ceab8a0d3d7f267462860f17f293add"
+    },
+    {
+      "path": "tests/test_history_thresholds.py",
+      "status": "M",
+      "sha256": "6ca3332a84d6fcc2ba3a0b99c28db7b1ba1d6c7fc2ae21f22ed1834d927124af"
+    },
+    {
+      "path": "定义/三个技术条件口径.md",
+      "status": "M",
+      "sha256": "cd4a3fdf28185ff4db91427158c1e2f05cb0f3460933e77775d2efba30832b7f"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "77008ad7af9d4d9c03c80c1a788d8476bf459ac022ca598939cf03df240c36c2"
+    },
+    {
+      "path": "财务和技术条件选股Skill方案.md",
+      "status": "M",
+      "sha256": "dbe72b2e17f2040b0f92be140a006b964cd16cdddca4a0c86f7660cc5c11776f"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 269,
+    "hash": "06aa60cd95f4d509a644674aee5d56b3c419ff17c4b630f6db9bfef2923a8b74"
+  }
+}

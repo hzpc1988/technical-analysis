@@ -35,9 +35,9 @@ from tas.data.eastmoney import fetch_cn_a_share_list  # noqa: E402
 from tas.data.feed import DataFeed  # noqa: E402
 from tas.skill.resolve import resolve_instrument  # noqa: E402
 from scripts.scan_condition import load_universe  # noqa: E402
-from tas.engine.condition import MIN_BARS_FOR_SELECTION  # noqa: E402
+from tas.engine.condition import MIN_BARS_FOR_ALL_GROUPS  # noqa: E402
 
-MIN_BARS = MIN_BARS_FOR_SELECTION
+MIN_BARS = MIN_BARS_FOR_ALL_GROUPS
 
 
 def _path_for(out_dir: Path, symbol: str) -> Path:

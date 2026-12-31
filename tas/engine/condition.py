@@ -76,12 +76,16 @@ NEW_RULE_SPECS: Tuple[Tuple[str, int, int, str, str], ...] = (
     ("新第3组", 16, 4, "DBL_16N", "DBL_4N"),
 )
 
-#: 选股需要同时计算三组；最高档 256N 的慢线需 4×256 根，另加 2 根方向预热。
-def minimum_bars_for_selection(N: float = 1.0) -> int:
-    return int(math.ceil(4 * 256 * N)) + 2
+#: 各组高档 JX 的慢线长度是 4×高档；再加 2 根方向预热。
+def minimum_bars_for_base(base: int, N: float = 1.0) -> int:
+    return int(math.ceil(4 * base * N)) + 2
 
 
-MIN_BARS_FOR_SELECTION = minimum_bars_for_selection()
+MIN_BARS_FOR_GROUP_1 = minimum_bars_for_base(64)    # 258
+MIN_BARS_FOR_GROUP_2 = minimum_bars_for_base(128)   # 514
+MIN_BARS_FOR_GROUP_3 = minimum_bars_for_base(256)   # 1026
+MIN_BARS_FOR_ANY_GROUP = MIN_BARS_FOR_GROUP_1
+MIN_BARS_FOR_ALL_GROUPS = MIN_BARS_FOR_GROUP_3
 
 
 def _last_down_bar_before_up(direction_series: np.ndarray) -> int | None:
@@ -352,8 +356,7 @@ def evaluate_close(close: Iterable[float], N: float = 1.0, low: Iterable[float] 
     """对一份 close/low 序列给出条件1结果；不依赖完整 DimensionResult。"""
     arr = np.asarray(list(close), dtype=float)
     low_arr = np.asarray(list(low), dtype=float) if low is not None else None
-    minimum_bars = minimum_bars_for_selection(N)
-    history_ok = len(arr) >= minimum_bars
+    all_groups_minimum = MIN_BARS_FOR_ALL_GROUPS
     if low_arr is not None and len(low_arr) != len(arr):
         raise ValueError("low 与 close 长度不一致")
     cfg = DivergenceConfig(
@@ -390,7 +393,7 @@ def evaluate_close(close: Iterable[float], N: float = 1.0, low: Iterable[float] 
         return int(series[-1]) if len(series) else 0
 
     def jx_active(base: int) -> bool:
-        if not history_ok:
+        if len(arr) < minimum_bars_for_base(base, N):
             return False
         item = align_series.get(f"JX_{base}N") or {}
         active = item.get("active")
@@ -399,6 +402,8 @@ def evaluate_close(close: Iterable[float], N: float = 1.0, low: Iterable[float] 
     details: Dict[str, Dict[str, Any]] = {}
     matched: List[str] = []
     for group, label, shi_base, duan_base in GROUP_SPECS:
+        group_min_bars = minimum_bars_for_base(shi_base, N)
+        group_history_ok = len(arr) >= group_min_bars
         shi = group_direction(shi_base)
         duan = group_direction(duan_base)
         high, low = extra_by_group[group]
@@ -454,7 +459,7 @@ def evaluate_close(close: Iterable[float], N: float = 1.0, low: Iterable[float] 
         else:
             dbl_hit = False
 
-        hit = bool(history_ok and shi == 1 and duan == -1 and dbl_hit and extra_hit and restriction_ok)
+        hit = bool(group_history_ok and shi == 1 and duan == -1 and dbl_hit and extra_hit and restriction_ok)
         details[group] = {
             "group_label": label,
             "势方向": shi,
@@ -495,6 +500,8 @@ def evaluate_close(close: Iterable[float], N: float = 1.0, low: Iterable[float] 
             "low_up": low_up,
             "jx_low": jx_low,
             "extra_hit": extra_hit,
+            "min_bars": group_min_bars,
+            "history_ok": group_history_ok,
             "hit": hit,
         }
         if hit:
@@ -505,6 +512,8 @@ def evaluate_close(close: Iterable[float], N: float = 1.0, low: Iterable[float] 
     new_details: Dict[str, Dict[str, Any]] = {}
     new_matched: List[str] = []
     for group, label, high_base, low_base, anchor_base in NEW_GROUP_SPECS:
+        group_min_bars = minimum_bars_for_base(high_base, N)
+        group_history_ok = len(arr) >= group_min_bars
         high_dir = group_direction(high_base)
         low_dir = group_direction(low_base)
         anchor_dir = group_direction(anchor_base)
@@ -555,7 +564,7 @@ def evaluate_close(close: Iterable[float], N: float = 1.0, low: Iterable[float] 
         )
         restriction_ok = bool(new_restriction["ok"])
         restriction_reason = str(new_restriction["reason"] or "")
-        hit = bool(history_ok and base_hit and (case1_hit or case2_hit) and restriction_ok)
+        hit = bool(group_history_ok and base_hit and (case1_hit or case2_hit) and restriction_ok)
         new_details[group] = {
             "group_label": label,
             "high_base": high_base,
@@ -596,7 +605,9 @@ def evaluate_close(close: Iterable[float], N: float = 1.0, low: Iterable[float] 
             "restriction_reason": restriction_reason,
             "restriction_ordinal": new_restriction["ordinal"],
             "new_monitor": new_restriction,
-            "hit": restriction_ok and bool(base_hit and (case1_hit or case2_hit)),
+            "min_bars": group_min_bars,
+            "history_ok": group_history_ok,
+            "hit": hit,
         }
         if hit:
             new_matched.append(group)
@@ -609,13 +620,16 @@ def evaluate_close(close: Iterable[float], N: float = 1.0, low: Iterable[float] 
         "new_matched_groups": new_matched,
         "new_groups": new_details,
         "history_bars": len(arr),
-        "history_required": minimum_bars,
-        "insufficient_history": not history_ok,
+        "all_groups_min_bars": all_groups_minimum,
+        "all_groups_available": len(arr) >= all_groups_minimum,
+        "any_group_min_bars": MIN_BARS_FOR_ANY_GROUP,
+        "any_group_available": len(arr) >= MIN_BARS_FOR_ANY_GROUP,
     }
 
 
 __all__ = [
     "DBL_LEVELS", "DBL_RULE_SPECS", "EXTRA_SPECS", "GROUP_SPECS",
     "NEW_GROUP_SPECS", "NEW_RULE_SPECS", "evaluate_close",
-    "MIN_BARS_FOR_SELECTION", "minimum_bars_for_selection",
+    "minimum_bars_for_base", "MIN_BARS_FOR_GROUP_1", "MIN_BARS_FOR_GROUP_2",
+    "MIN_BARS_FOR_GROUP_3", "MIN_BARS_FOR_ANY_GROUP", "MIN_BARS_FOR_ALL_GROUPS",
 ]

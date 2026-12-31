@@ -21,7 +21,7 @@ if __name__ == "__main__":
     activate_runtime_or_exit(_repo_root)
 
 from scripts._atomic import write_json_atomic, write_text_atomic  # noqa: E402
-from tas.engine.condition import MIN_BARS_FOR_SELECTION  # noqa: E402
+from tas.engine.condition import MIN_BARS_FOR_ANY_GROUP  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -32,7 +32,7 @@ def _worker(symbol: str, end: str, target: Path) -> int:
     from tas.data.long_history import fetch_long_history
 
     rows = fetch_long_history(symbol, end)
-    if len(rows) < MIN_BARS_FOR_SELECTION:
+    if len(rows) < MIN_BARS_FOR_ANY_GROUP:
         return 1
     target.parent.mkdir(parents=True, exist_ok=True)
     write_json_atomic(target, {"symbol": symbol, "as_of": end, "rows": rows})
@@ -81,7 +81,7 @@ def main(argv: List[str] | None = None) -> int:
         if target.exists():
             try:
                 cached = json.loads(target.read_text(encoding="utf-8"))
-                if str(cached.get("as_of")) == args.end and len(cached.get("rows") or []) >= MIN_BARS_FOR_SELECTION:
+                if str(cached.get("as_of")) == args.end and len(cached.get("rows") or []) >= MIN_BARS_FOR_ANY_GROUP:
                     ok.append(symbol)
                     continue
             except Exception:

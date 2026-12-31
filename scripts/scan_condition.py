@@ -45,7 +45,7 @@ if str(ROOT) not in sys.path:
 from tas.cli import _fetch_with_history  # noqa: E402
 from tas.data.eastmoney import fetch_cn_a_share_list  # noqa: E402
 from tas.data.feed import DataFeed  # noqa: E402
-from tas.engine.condition import MIN_BARS_FOR_SELECTION, evaluate_close  # noqa: E402
+from tas.engine.condition import MIN_BARS_FOR_ALL_GROUPS, evaluate_close  # noqa: E402
 from tas.skill.resolve import resolve_instrument  # noqa: E402
 
 #: 三组 → 该组“笔”对应的背离档位（第1组笔=4N，第2组=8N，第3组=16N）。
@@ -59,7 +59,7 @@ NEW_GROUP_LEVELS: Tuple[Tuple[str, str, int, int, int], ...] = (
     ("新第2组", "DBL_2N", 128, 64, 32),
     ("新第3组", "DBL_4N", 256, 128, 64),
 )
-MIN_BARS_FOR_THIRD_GROUP = MIN_BARS_FOR_SELECTION
+MIN_BARS_FOR_THIRD_GROUP = MIN_BARS_FOR_ALL_GROUPS
 
 
 def load_universe(path: Optional[str]) -> List[str]:
