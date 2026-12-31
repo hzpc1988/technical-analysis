@@ -13,3 +13,9 @@ def test_evidence_status_distinguishes_original_and_restated():
     assert summarize_evidence(["ok", "ok"]) == ("巨潮证据：原值通过", False)
     assert summarize_evidence(["restated", "ok"]) == ("巨潮证据：含重述口径", True)
     assert summarize_evidence(["weird"])[0] == "巨潮证据：状态未知"
+
+
+def test_double_check_used_only_when_cninfo_evidence_is_absent():
+    assert summarize_evidence([], True) == ("同源双查一致（TDX/东财）", False)
+    assert summarize_evidence([], False) == ("同源双查有差异（待巨潮核验）", False)
+    assert summarize_evidence(["restated", "ok"], False) == ("巨潮证据：含重述口径", True)

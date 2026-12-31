@@ -288,6 +288,7 @@ def _build_staged_report(root: Path, stage_dir: Path, result: Dict[str, Any]) ->
         "--financial", str(root / "reports" / "fin_screen_all" / "financial_candidates.json"),
         "--names", str(root / "reports" / "scan_all_a_tdx_financial_v4" / "scan_condition.json"),
         "--cells", str(root / "reports" / "cninfo_parser_v2" / "cells.json"),
+        "--validation", str(root / "reports" / "fin_validation_expanded" / "expanded_validation.json"),
         "--out", str(current),
     ], check=True, cwd=str(root))
     subprocess.run([
@@ -381,6 +382,43 @@ def write_outputs(result: Dict[str, Any], out_dir: Path) -> bool:
     return True
 
 
+def check_local_data_freshness(tdx_root: Path) -> tuple[Optional[bool], str]:
+    """检查本地市场日线是否至少更新到上一交易日（以腾讯指数历史为交易日历）。"""
+    index_path = tdx_root / "vipdoc" / "sh" / "lday" / "sh000001.day"
+    if not index_path.is_file():
+        return None, "缺少本地上证指数日线，无法确认行情新鲜度"
+    try:
+        bars = parse_day(index_path)
+    except Exception as exc:  # noqa: BLE001
+        return None, f"无法读取本地上证指数日线：{type(exc).__name__}: {exc}"
+    if not bars:
+        return None, "本地上证指数日线为空，无法确认行情新鲜度"
+    local_last = str(bars[-1]["datetime"])
+    quote = fetch_quotes(["sh000001"]).get("sh000001")
+    if not quote:
+        return None, "未取得上证指数报价，无法确认最新交易日"
+    quote_date = str(quote["quote_date"])
+    try:
+        history = fetch_long_history("sh000001", quote_date)
+    except Exception as exc:  # noqa: BLE001
+        return None, f"未取得交易日历：{type(exc).__name__}: {exc}"
+    dates = sorted({str(row.get("datetime") or "") for row in history if row.get("datetime")})
+    if not dates:
+        return None, "交易日历为空，无法确认最新交易日"
+    if quote_date in dates:
+        index = dates.index(quote_date)
+        allowed_last = dates[index - 1] if index > 0 else quote_date
+    else:
+        # 盘中腾讯历史可能还没有当天日线；允许本地停在上一个已收盘交易日。
+        allowed_last = dates[-1]
+    if local_last < allowed_last:
+        return False, (
+            f"本地日线末根 {local_last}，应至少更新到上一个交易日 {allowed_last}"
+            f"（最新报价日 {quote_date}）；请先在通达信下载盘后数据"
+        )
+    return True, f"本地日线末根 {local_last}，最新报价日 {quote_date}"
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog="realtime_scan")
     parser.add_argument("--tdx-root", default=os.environ.get("TAS_TDX_ROOT") or r"D:\app\new_tdx64")
@@ -411,6 +449,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     out_dir = Path(args.out_dir)
     if not out_dir.is_absolute():
         out_dir = root / out_dir
+    fresh, freshness_detail = check_local_data_freshness(tdx_root)
+    if fresh is False:
+        print(f"[错误] 本地行情过期：{freshness_detail}", file=sys.stderr)
+        return 1
+    if fresh is None:
+        print(f"[警告] 行情新鲜度未能自动确认：{freshness_detail}", file=sys.stderr)
+    elif fresh:
+        print(f"[行情] {freshness_detail}", flush=True)
     while True:
         result = scan_once(tdx_root, symbols)
         if not write_outputs(result, out_dir):

@@ -87,6 +87,7 @@ def main() -> None:
     ap.add_argument("--financial", default=str(ROOT / "reports/fin_screen_all/financial_candidates.json"))
     ap.add_argument("--names", default=str(ROOT / "reports/scan_all_a_tdx_financial_v4/scan_condition.json"))
     ap.add_argument("--cells", default=str(ROOT / "reports/cninfo_parser_v2/cells.json"))
+    ap.add_argument("--validation", default=str(ROOT / "reports/fin_validation_expanded/expanded_validation.json"))
     ap.add_argument("--out", default=str(ROOT / "reports/realtime/current_full.json"))
     args = ap.parse_args()
 
@@ -100,6 +101,14 @@ def main() -> None:
     for cell in cells:
         if cell.get("symbol"):
             evidence[str(cell["symbol"])].append(str(cell.get("status") or ""))
+    validation: Dict[str, bool] = {}
+    try:
+        validation_payload = json.loads(Path(args.validation).read_text(encoding="utf-8"))
+        for item in validation_payload.get("results") or []:
+            if item.get("symbol") and "consistent" in item:
+                validation[str(item["symbol"])] = bool(item["consistent"])
+    except (OSError, ValueError):
+        validation = {}
 
     rows: List[Dict[str, Any]] = []
     for h in scan["hits"]:
@@ -129,7 +138,9 @@ def main() -> None:
                 "tech": _tech_text(high, low, duan, big, small, detail, new=is_new),
                 "branch": branch,
             })
-        evidence_status, is_restated = summarize_evidence(evidence.get(symbol, []))
+        evidence_status, is_restated = summarize_evidence(
+            evidence.get(symbol, []), validation.get(symbol),
+        )
         name = next((x for x in (names.get(symbol), h.get("name"), f.get("name")) if x and x != symbol), symbol)
         rows.append({
             "symbol": symbol,

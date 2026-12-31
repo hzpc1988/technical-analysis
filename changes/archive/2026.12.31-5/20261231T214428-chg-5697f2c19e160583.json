@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "chg-5697f2c19e160583",
+  "ts": "2026-12-31T21:44:28",
+  "kind": "fix",
+  "scope": "verification",
+  "note": "接入全期TDX/东财双查证据状态；启动前自动校验本地市场日线至少到上一交易日；重出正式报告并补测试文档。",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "scripts/build_current_records.py",
+      "status": "M",
+      "sha256": "23653eea957b58995af41a10c6d3dd92e287ed421b41e3aa02a801638d989e51"
+    },
+    {
+      "path": "scripts/evidence_status.py",
+      "status": "M",
+      "sha256": "65c87296c03c2492a6886efd24cd14ad46f8e15663fad9e978faa11c1932c5e5"
+    },
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "M",
+      "sha256": "478d380d47285e1905c21dd07b661e6ed2925497a6bc6f3aff84dc661633b952"
+    },
+    {
+      "path": "tests/test_evidence_status.py",
+      "status": "M",
+      "sha256": "d531df86bc50d1f2be7506a7b711a1d661778bd8abf554ce3b3689bd911cb00c"
+    },
+    {
+      "path": "tests/test_market_data_freshness.py",
+      "status": "M",
+      "sha256": "14f0ba0abd28a04eebcfd8140c68e7819895b75caadafc70f9d038cacfcd223e"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "17765b770597eb481a2e38746482377a8fbea35cd70ff8de59a30088d5a2852b"
+    },
+    {
+      "path": "财务和技术条件选股Skill方案.md",
+      "status": "M",
+      "sha256": "13d4f7fe9887e96ecd26dc100c405276f3f93a0ba6567ab255cde2f1afca250a"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 275,
+    "hash": "e9a8d992d459ef4dc3efa34719280f98ec5769524d3a80973c693b626e967650"
+  }
+}

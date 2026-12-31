@@ -9,7 +9,7 @@ description: >-
   用户说「扫描」+ 多个标的 → 批量读数。
   单股分析默认打印终端摘要，指定 --html / --json 时另存；本地选股输出 HTML、CSV 与 JSON；云端备用也输出 HTML、CSV 与 JSON（CSV 文件名为 cloud_scan.csv）。
   单股技术面分析不计算 CWTJ；选股必须先通过 CWTJ 财务条件；不预测收益。
-version: 2.30.17
+version: 2.30.18
 ---
 
 # 技术面分析技能（TAS）

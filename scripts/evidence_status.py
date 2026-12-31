@@ -2,13 +2,21 @@
 from __future__ import annotations
 
 from collections import Counter
-from typing import Iterable, Tuple
+from typing import Iterable, Optional, Tuple
 
 
-def summarize_evidence(statuses: Iterable[str]) -> Tuple[str, bool]:
-    """返回（报告状态文本，是否含重述）。无证据不再显示“一致”。"""
+def summarize_evidence(statuses: Iterable[str], validation_consistent: Optional[bool] = None) -> Tuple[str, bool]:
+    """返回（报告状态文本，是否含重述）。
+
+    先用巨潮逐期取证；没有取证记录时才使用 TDX/东财全期双查结果。
+    双查一致也只能称“同源双查一致”，不能冒充巨潮原文核验。
+    """
     values = [str(value).strip().lower() for value in statuses if str(value or "").strip()]
     if not values:
+        if validation_consistent is True:
+            return "同源双查一致（TDX/东财）", False
+        if validation_consistent is False:
+            return "同源双查有差异（待巨潮核验）", False
         return "未核验（无巨潮证据）", False
     counts = Counter(values)
     has_restated = bool(counts.get("restated"))
