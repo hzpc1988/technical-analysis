@@ -52,6 +52,29 @@ def test_commit_staged_rolls_back_when_replace_fails_midway(tmp_path: Path, monk
         assert (out_dir / name).read_text(encoding="utf-8") == "old"
 
 
+def test_commit_staged_keeps_backup_when_rollback_itself_fails(tmp_path: Path, monkeypatch, capsys):
+    out_dir = tmp_path / "realtime"
+    stage_dir = tmp_path / "stage"
+    _write_set(out_dir, "old")
+    _write_set(stage_dir, "new")
+    original_replace = rs.os.replace
+    calls = {"count": 0}
+
+    def flaky_replace(src, dst):
+        calls["count"] += 1
+        if calls["count"] in (7, 8):
+            raise OSError("injected replace failure")
+        return original_replace(src, dst)
+
+    monkeypatch.setattr(rs.os, "replace", flaky_replace)
+    with pytest.raises(OSError):
+        rs._commit_staged(out_dir, stage_dir, "report.html")
+    backups = list(tmp_path.glob(".realtime.backup-*"))
+    assert len(backups) == 1
+    assert (backups[0] / "realtime_scan.json").read_text(encoding="utf-8") == "old"
+    assert "备份保留" in capsys.readouterr().err
+
+
 def test_write_outputs_staging_failure_keeps_old_files_and_legacy_md(tmp_path: Path, monkeypatch):
     out_dir = tmp_path / "realtime"
     _write_set(out_dir, "old")

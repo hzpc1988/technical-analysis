@@ -9,7 +9,7 @@ description: >-
   用户说「扫描」+ 多个标的 → 批量读数。
   单股分析默认打印终端摘要，指定 --html / --json 时另存；本地选股输出 HTML、CSV 与 JSON；云端备用也输出 HTML、CSV 与 JSON（CSV 文件名为 cloud_scan.csv）。
   单股技术面分析不计算 CWTJ；选股必须先通过 CWTJ 财务条件；不预测收益。
-version: 2.30.18
+version: 2.30.19
 ---
 
 # 技术面分析技能（TAS）
@@ -53,6 +53,7 @@ python scripts/prefetch_bars.py --all-a --source eastmoney --out-dir reports/tas
 python scripts/scan_condition.py --all-a --local-data reports/tas_local_bars --workers 4      # 本地快速扫描
 # 财务先行（推荐）：全市场财务筛选 → 默认用最新行情算技术
 python scripts/tdx_financial_screen_all.py --out-dir reports/fin_screen_all
+# 选股前先刷新通达信；本地实时选股在每一轮扫描前检查上证指数本地日线是否够新
 python scripts/realtime_scan.py --tdx-root D:\app\new_tdx64 --symbols-file reports/fin_screen_all/candidates.txt --out-dir reports/realtime
 # 收盘后/回测：必须显式指定 --as-of YYYYMMDD
 python scripts/tdx_local_scan.py --tdx-root D:\app\new_tdx64 --symbols-file reports/fin_screen_all/candidates.txt --as-of 20261201 --out-dir reports/tdx_financial_first
@@ -70,6 +71,8 @@ python scripts/validate_financial_sources.py --financial-json reports/tdx_financ
 | 断网也能出旧数据报告 | ✅ 真 | `--offline` 用缓存，报告写数据截止日 |
 | 基本面/资金面/基金维度 | ❌ 假（planned） | 接口预留，维度返回 `unsupported`，不产出假数据 |
 | 选股各组按历史门槛判断 | ⚠️ 边界 | 第1组258根、第2组514根、第3组1026根（4×高档均线+2根方向预热）；不足对应门槛的组不可判，不拿其他组替代。少于258根时任何组都不会命中；主要选股入口会记错误。命令行历史分析会自动向前补历史 |
+| 选股前本地行情新鲜度 | ⚠️ 边界 | 本地实时选股每一轮扫描前检查上证指数本地末日：最新报价日=今天→至少到上一交易日；最新报价日早于今天（盘前/周末/节假日）→至少到该报价日；明确过期退出，取不到指数/报价/交易日历只警告；不逐只检查个股、不查中间缺口 |
+| 云端备用 | ⚠️ 边界 | 无本地 TDX 时用东财 DMSK + 外部长历史；五件、财务换算、排序与本地一致，但每行状态只标“云端外部源”，没有本地双查/巨潮证据分级和完整逐组数据不足清单；报告数据日取实际最新 K 线日 |
 | 顶背离来自参考原式 | ⚠️ 扩展 | 顶背离 = 底背离的镜像推导，报告中已标注“非原式” |
 
 ## 目录

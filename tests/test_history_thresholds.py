@@ -108,3 +108,22 @@ def test_realtime_scan_uses_258_as_minimum_any_group(monkeypatch):
     result = realtime_scan.scan_once(Path("unused"), ["sh600000"])
     assert result["errors"] == {}
     assert result["analyzed"] == 1
+
+
+def test_realtime_scan_uses_cached_long_history_when_local_bars_are_below_258(monkeypatch):
+    quote = {
+        "price": 10.0, "low": 9.0, "name": "测试", "pct": 0.0,
+        "quote_date": "20200101", "quote_time": "2020-01-01T15:00:00+08:00",
+    }
+    monkeypatch.setattr(realtime_scan, "fetch_quotes", lambda symbols: {"sh600000": quote})
+    monkeypatch.setattr(realtime_scan, "load_paths", lambda root: {"sh600000": Path("dummy.day")})
+    monkeypatch.setattr(realtime_scan, "build_events", lambda path: {})
+    monkeypatch.setattr(realtime_scan.tdxdata, "adjust_bars", lambda bars, *args, **kwargs: bars)
+    local_bars = [{"datetime": "20200101", "close": 10.0, "low": 9.0, "open": 10.0, "high": 10.0} for _ in range(100)]
+    cached = [{"datetime": "20200101", "close": 10.0, "low": 9.0} for _ in range(258)]
+    monkeypatch.setattr(realtime_scan, "parse_day", lambda path: local_bars)
+    monkeypatch.setattr(realtime_scan, "load_cached_long_history", lambda symbol, as_of: cached)
+
+    result = realtime_scan.scan_once(Path("unused"), ["sh600000"])
+    assert result["errors"] == {}
+    assert result["analyzed"] == 1

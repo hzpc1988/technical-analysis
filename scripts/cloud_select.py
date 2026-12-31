@@ -156,10 +156,14 @@ def main() -> int:
     _cache_save(cache_dir, args.as_of, {s: ext for s, _, ext, _, _ in results if ext and len(ext) >= MIN_BARS_FOR_ANY_GROUP})
     rows: List[Dict[str, Any]] = []
     errors = []
+    analyzed_last_dates: List[str] = []
     for symbol, item, ext, name, error in sorted(results, key=lambda x: x[0]):
         if error or not ext or len(ext) < MIN_BARS_FOR_ANY_GROUP:
             errors.append({"symbol": symbol, "error": error or f"bars={0 if not ext else len(ext)}"})
             continue
+        last_date = str(ext[-1].get("datetime") or "")
+        if last_date:
+            analyzed_last_dates.append(last_date)
         close = np.asarray([x["close"] for x in ext], dtype=float)
         low = np.asarray([x["low"] for x in ext], dtype=float)
         condition = evaluate_close(close, low=low)
@@ -197,10 +201,11 @@ def main() -> int:
             "pct": pct,
         })
     rows.sort(key=selection_sort_key)
+    actual_as_of = max(analyzed_last_dates) if analyzed_last_dates else args.as_of
     payload = {
         "count": len(rows),
-        "meta": {**__import__("tas.build_info", fromlist=["output_meta"]).output_meta(mode="cloud_external", as_of=args.as_of, data_sources=["eastmoney_dmsk", "tencent_long_history"], financial_period=f"{latest_period[:4]}-{latest_period[4:6]}-{latest_period[6:8]}" if len(latest_period) == 8 else None), "status": __import__("tas.build_info", fromlist=["data_status"]).data_status(errors=len(errors), empty=not rows, rows=len(rows))},
-        "as_of": args.as_of,
+        "meta": {**__import__("tas.build_info", fromlist=["output_meta"]).output_meta(mode="cloud_external", as_of=actual_as_of, data_sources=["eastmoney_dmsk", "tencent_long_history"], financial_period=f"{latest_period[:4]}-{latest_period[4:6]}-{latest_period[6:8]}" if len(latest_period) == 8 else None), "status": __import__("tas.build_info", fromlist=["data_status"]).data_status(errors=len(errors), empty=not rows, rows=len(rows))},
+        "as_of": actual_as_of,
         "group_order": list(GROUP_ORDER),
         "group_labels": {g: {"short": v[0], "full": v[1]} for g, v in GROUP_DISPLAY.items()},
         "rows": rows,
@@ -210,7 +215,11 @@ def main() -> int:
         stage_dir.mkdir(parents=False, exist_ok=False)
         write_json_atomic(stage_dir / "current_full.json", payload)
         write_json_atomic(stage_dir / "meta.json", payload["meta"])
-        write_json_atomic(stage_dir / "cloud_scan.json", {"meta": payload["meta"], "financial_source": "eastmoney_dmsk", "candidates": len(candidates), "hits": len(rows), "errors": errors})
+        write_json_atomic(stage_dir / "cloud_scan.json", {
+            "meta": payload["meta"], "financial_source": "eastmoney_dmsk",
+            "requested_as_of": args.as_of, "data_as_of": actual_as_of,
+            "candidates": len(candidates), "hits": len(rows), "errors": errors,
+        })
         print(f"[3/3] 命中 {len(rows)}；生成 HTML", flush=True)
         subprocess.run([sys.executable, str(ROOT / "scripts/build_selection_cards.py"), "--data", str(stage_dir / "current_full.json"), "--out-dir", str(stage_dir)], cwd=str(ROOT), check=True)
         html_files = list(stage_dir.glob("基础财务条件与技术条件选股_*.html"))
@@ -221,8 +230,8 @@ def main() -> int:
         write_csv_atomic(stage_dir / "cloud_scan.csv", build_csv_rows(scan_for_csv, payload), header=CSV_HEADER)
         names = ["current_full.json", "meta.json", "cloud_scan.json", "cloud_scan.csv", html_name]
         retire_names = []
-        if len(args.as_of) == 8 and args.as_of.isdigit():
-            iso = f"{args.as_of[:4]}-{args.as_of[4:6]}-{args.as_of[6:8]}"
+        if len(actual_as_of) == 8 and actual_as_of.isdigit():
+            iso = f"{actual_as_of[:4]}-{actual_as_of[4:6]}-{actual_as_of[6:8]}"
             retire_names = [
                 p.name for p in out_dir.glob(f"*{iso}*.html")
                 if p.is_file() and p.name != html_name
@@ -230,7 +239,11 @@ def main() -> int:
         _commit_staged(out_dir, stage_dir, html_name, retire_names=retire_names, names=names)
     finally:
         shutil.rmtree(stage_dir, ignore_errors=True)
-    print(f"完成：{out_dir} · {_date_text(args.as_of)} · 命中 {len(rows)} · 错误 {len(errors)}")
+    print(
+        f"完成：{out_dir} · 数据日 {_date_text(actual_as_of)}"
+        f"{'' if actual_as_of == args.as_of else f'（请求截止 {_date_text(args.as_of)}）'}"
+        f" · 命中 {len(rows)} · 错误 {len(errors)}"
+    )
     return 0
 
 

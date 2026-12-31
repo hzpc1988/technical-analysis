@@ -43,6 +43,18 @@ from scripts.selection_report import CSV_HEADER, build_csv_rows  # noqa: E402
 CN = timezone(timedelta(hours=8))
 
 
+def _financial_period() -> Optional[str]:
+    try:
+        from scripts.tdx_financial_condition import PERIODS
+
+        latest = str(PERIODS[0])
+        if len(latest) == 8 and latest.isdigit():
+            return f"{latest[:4]}-{latest[4:6]}-{latest[6:8]}"
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
 def fetch_quotes(symbols: List[str]) -> Dict[str, Dict[str, Any]]:
     """批量取腾讯当前报价；失败分片跳过，不伪造。"""
     ctx = ssl._create_unverified_context()
@@ -119,6 +131,25 @@ def _needs_long_history(condition: Dict[str, Any]) -> bool:
     return False
 
 
+def _merge_quote_bar(
+    closes: List[float],
+    lows: List[float],
+    last_date: str,
+    quote: Dict[str, Any],
+    quote_date: str,
+) -> str:
+    """把最新报价接到最后一根日线后；只追加或替换最后一个点，不补中间日。"""
+    if quote_date > last_date:
+        closes.append(float(quote["price"]))
+        lows.append(float(quote["low"]))
+        return quote_date
+    if quote_date == last_date:
+        closes[-1] = float(quote["price"])
+        lows[-1] = float(quote["low"])
+        return quote_date
+    return last_date
+
+
 LONG_HISTORY_DIR = ROOT / "reports" / "long_history"
 
 
@@ -162,19 +193,16 @@ def scan_once(tdx_root: Path, symbols: List[str]) -> Dict[str, Any]:
             lows = [float(x["low"]) for x in adjusted]
             last_date = str(adjusted[-1]["datetime"])
             qdate = str(quote["quote_date"])
-            if qdate > last_date:
-                closes.append(float(quote["price"]))
-                lows.append(float(quote["low"]))
-                bars = len(closes)
-                data_last_date = qdate
-            elif qdate == last_date:
-                closes[-1] = float(quote["price"])
-                lows[-1] = float(quote["low"])
-                bars = len(closes)
-                data_last_date = qdate
-            else:
-                bars = len(closes)
-                data_last_date = last_date
+            data_last_date = _merge_quote_bar(closes, lows, last_date, quote, qdate)
+            bars = len(closes)
+            if len(closes) < MIN_BARS_FOR_ANY_GROUP:
+                long_rows = load_cached_long_history(symbol, qdate)
+                if len(long_rows) > len(closes):
+                    closes = [float(x["close"]) for x in long_rows]
+                    lows = [float(x["low"]) for x in long_rows]
+                    last_date = str(long_rows[-1]["datetime"])
+                    data_last_date = _merge_quote_bar(closes, lows, last_date, quote, qdate)
+                    bars = len(closes)
             if len(closes) < MIN_BARS_FOR_ANY_GROUP:
                 errors[symbol] = f"日线不足 {MIN_BARS_FOR_ANY_GROUP} 根"
                 continue
@@ -186,16 +214,7 @@ def scan_once(tdx_root: Path, symbols: List[str]) -> Dict[str, Any]:
                     closes = [x["close"] for x in long_rows]
                     lows = [x["low"] for x in long_rows]
                     last_date = str(long_rows[-1]["datetime"])
-                    if qdate > last_date:
-                        closes.append(float(quote["price"]))
-                        lows.append(float(quote["low"]))
-                        data_last_date = qdate
-                    elif qdate == last_date:
-                        closes[-1] = float(quote["price"])
-                        lows[-1] = float(quote["low"])
-                        data_last_date = qdate
-                    else:
-                        data_last_date = last_date
+                    data_last_date = _merge_quote_bar(closes, lows, last_date, quote, qdate)
                     bars = len(closes)
                     condition = evaluate_close(np.asarray(closes, dtype=float), low=np.asarray(lows, dtype=float))
             rows.append({
@@ -262,7 +281,7 @@ def scan_once(tdx_root: Path, symbols: List[str]) -> Dict[str, Any]:
     as_of = max((str(r["data_last_date"]) for r in rows), default="")
     return {
         "generated_at": datetime.now(CN).isoformat(timespec="seconds"),
-        "meta": {**__import__("tas.build_info", fromlist=["output_meta"]).output_meta(mode="local_realtime", as_of=as_of, data_sources=["tdx", "tencent"]), "status": __import__("tas.build_info", fromlist=["data_status"]).data_status(errors=len(errors), empty=not hits, rows=len(hits))},
+        "meta": {**__import__("tas.build_info", fromlist=["output_meta"]).output_meta(mode="local_realtime", as_of=as_of, data_sources=["tdx", "tencent"], financial_period=_financial_period()), "status": __import__("tas.build_info", fromlist=["data_status"]).data_status(errors=len(errors), empty=not hits, rows=len(hits))},
         "as_of": as_of,
         "mode": "realtime",
         "source": "local qfq daily + Tencent quote",
@@ -323,6 +342,7 @@ def _commit_staged(
     backup_dir.mkdir(parents=False, exist_ok=False)
     moved_old: List[str] = []
     moved_new: List[str] = []
+    retain_backup = False
     try:
         for name in names + obsolete:
             target = out_dir / name
@@ -333,17 +353,31 @@ def _commit_staged(
             os.replace(stage_dir / name, out_dir / name)
             moved_new.append(name)
     except BaseException:
+        rollback_errors: List[str] = []
         for name in moved_new:
             target = out_dir / name
             if target.exists():
-                target.unlink()
+                try:
+                    target.unlink()
+                except OSError as exc:
+                    rollback_errors.append(f"删除新文件 {name}: {type(exc).__name__}: {exc}")
         for name in moved_old:
             backup = backup_dir / name
             if backup.exists():
-                os.replace(backup, out_dir / name)
+                try:
+                    os.replace(backup, out_dir / name)
+                except OSError as exc:
+                    rollback_errors.append(f"恢复旧文件 {name}: {type(exc).__name__}: {exc}")
+        if rollback_errors:
+            retain_backup = True
+            print(
+                f"[错误] 回滚未完全成功，备份保留在 {backup_dir}：{'；'.join(rollback_errors)}",
+                file=sys.stderr,
+            )
         raise
     finally:
-        shutil.rmtree(backup_dir, ignore_errors=True)
+        if not retain_backup:
+            shutil.rmtree(backup_dir, ignore_errors=True)
 
 
 def write_outputs(result: Dict[str, Any], out_dir: Path) -> bool:
@@ -382,8 +416,13 @@ def write_outputs(result: Dict[str, Any], out_dir: Path) -> bool:
     return True
 
 
-def check_local_data_freshness(tdx_root: Path) -> tuple[Optional[bool], str]:
-    """检查本地市场日线是否至少更新到上一交易日（以腾讯指数历史为交易日历）。"""
+def check_local_data_freshness(tdx_root: Path, today: Optional[str] = None) -> tuple[Optional[bool], str]:
+    """检查本地市场日线是否够新。
+
+    最新报价日是今天：允许本地日线停在上一交易日，最后一个点由报价补上；
+    最新报价日早于今天（盘前/周末/节假日）：本地日线必须至少到最新报价日。
+    只检查上证指数，不逐只检查个股或中间缺口。
+    """
     index_path = tdx_root / "vipdoc" / "sh" / "lday" / "sh000001.day"
     if not index_path.is_file():
         return None, "缺少本地上证指数日线，无法确认行情新鲜度"
@@ -394,10 +433,19 @@ def check_local_data_freshness(tdx_root: Path) -> tuple[Optional[bool], str]:
     if not bars:
         return None, "本地上证指数日线为空，无法确认行情新鲜度"
     local_last = str(bars[-1]["datetime"])
-    quote = fetch_quotes(["sh000001"]).get("sh000001")
+    try:
+        quotes = fetch_quotes(["sh000001"])
+    except Exception as exc:  # noqa: BLE001
+        return None, f"未取得上证指数报价：{type(exc).__name__}: {exc}"
+    quote = quotes.get("sh000001") if isinstance(quotes, dict) else None
     if not quote:
         return None, "未取得上证指数报价，无法确认最新交易日"
-    quote_date = str(quote["quote_date"])
+    quote_date = str(quote.get("quote_date") or "")
+    if len(quote_date) != 8 or not quote_date.isdigit():
+        return None, f"上证指数报价日期无法识别：{quote_date or '空'}"
+    today = today or datetime.now(CN).strftime("%Y%m%d")
+    if local_last > today:
+        return False, f"本地日线末根 {local_last} 晚于今天 {today}，请先检查本地行情文件与系统时间"
     try:
         history = fetch_long_history("sh000001", quote_date)
     except Exception as exc:  # noqa: BLE001
@@ -405,18 +453,33 @@ def check_local_data_freshness(tdx_root: Path) -> tuple[Optional[bool], str]:
     dates = sorted({str(row.get("datetime") or "") for row in history if row.get("datetime")})
     if not dates:
         return None, "交易日历为空，无法确认最新交易日"
-    if quote_date in dates:
-        index = dates.index(quote_date)
-        allowed_last = dates[index - 1] if index > 0 else quote_date
+    if quote_date == today:
+        if quote_date in dates:
+            index = dates.index(quote_date)
+            allowed_last = dates[index - 1] if index > 0 else quote_date
+        else:
+            # 盘中腾讯历史可能还没有当天日线；允许本地停在上一个已收盘交易日。
+            allowed_last = dates[-1]
+        requirement = "最新报价日在今天，允许本地日线停在上一交易日"
     else:
-        # 盘中腾讯历史可能还没有当天日线；允许本地停在上一个已收盘交易日。
-        allowed_last = dates[-1]
+        # 盘前、周末、节假日：报价日就是最近已收盘交易日，不能再往前放宽。
+        if quote_date in dates:
+            allowed_last = quote_date
+            requirement = f"最新报价日早于今天 {today}，本地日线须至少到最新报价日"
+        else:
+            allowed_last = dates[-1]
+            requirement = (
+                f"最新报价日 {quote_date} 早于今天 {today} 且不在交易日历中，"
+                f"按最近交易日 {allowed_last} 要求"
+            )
     if local_last < allowed_last:
         return False, (
-            f"本地日线末根 {local_last}，应至少更新到上一个交易日 {allowed_last}"
-            f"（最新报价日 {quote_date}）；请先在通达信下载盘后数据"
+            f"本地日线末根 {local_last}，应至少更新到 {allowed_last}"
+            f"（{requirement}）；请先在通达信下载盘后数据"
         )
-    return True, f"本地日线末根 {local_last}，最新报价日 {quote_date}"
+    if local_last not in dates:
+        return None, f"本地日线末根 {local_last} 不在腾讯指数交易日历中，无法确认"
+    return True, f"本地日线末根 {local_last}，最新报价日 {quote_date}（{requirement}）"
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -449,16 +512,23 @@ def main(argv: Optional[List[str]] = None) -> int:
     out_dir = Path(args.out_dir)
     if not out_dir.is_absolute():
         out_dir = root / out_dir
-    fresh, freshness_detail = check_local_data_freshness(tdx_root)
-    if fresh is False:
-        print(f"[错误] 本地行情过期：{freshness_detail}", file=sys.stderr)
-        return 1
-    if fresh is None:
-        print(f"[警告] 行情新鲜度未能自动确认：{freshness_detail}", file=sys.stderr)
-    elif fresh:
-        print(f"[行情] {freshness_detail}", flush=True)
     while True:
+        fresh, freshness_detail = check_local_data_freshness(tdx_root)
+        if fresh is False:
+            print(f"[错误] 本地行情过期：{freshness_detail}", file=sys.stderr)
+            return 1
+        if fresh is None:
+            print(f"[警告] 行情新鲜度未能自动确认：{freshness_detail}", file=sys.stderr)
+        else:
+            print(f"[行情] {freshness_detail}", flush=True)
         result = scan_once(tdx_root, symbols)
+        freshness_payload = {
+            "status": "fresh" if fresh is True else "unknown",
+            "detail": freshness_detail,
+            "checked_at": datetime.now(CN).isoformat(timespec="seconds"),
+        }
+        result["local_data_freshness"] = freshness_payload
+        result.setdefault("meta", {})["local_data_freshness"] = freshness_payload
         if not write_outputs(result, out_dir):
             return 1
         print(f"请求 {result['requested']} · 报价 {result['quoted']} · 命中 {result['hit_count']} · {result['generated_at']}")

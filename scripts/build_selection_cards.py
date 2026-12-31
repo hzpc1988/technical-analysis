@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import html as html_lib
 import json
 from pathlib import Path
 from typing import Any, Dict, List
@@ -70,6 +71,41 @@ def main() -> None:
 
     rows = sorted(rows, key=sort_key)
     payload = json.dumps(rows, ensure_ascii=False)
+    mode_labels = {
+        "local_tdx": "本地通达信",
+        "local_realtime": "本地实时扫描",
+        "cloud_external": "云端外部源",
+    }
+    status_labels = {
+        "ok": "正常",
+        "empty": "空结果（正常）",
+        "unknown": "部分完成（有错误）",
+        "failed": "失败",
+    }
+    source_labels = {
+        "tdx": "通达信",
+        "tencent": "腾讯报价",
+        "tencent_long_history": "腾讯长历史",
+        "eastmoney_dmsk": "东方财富财务",
+    }
+    mode_text = mode_labels.get(str(meta.get("mode") or ""), str(meta.get("mode") or "—"))
+    status_text = status_labels.get(str(meta.get("status") or ""), str(meta.get("status") or "—"))
+    sources_text = "、".join(
+        source_labels.get(str(name), str(name)) for name in (meta.get("data_sources") or [])
+    ) or "—"
+    freshness = meta.get("local_data_freshness") or {}
+    freshness_line = ""
+    if freshness:
+        fresh_text = {"fresh": "已确认", "unknown": "未能自动确认"}.get(
+            str(freshness.get("status") or ""), str(freshness.get("status") or "—")
+        )
+        freshness_line = (
+            '<div class="meta">行情检查：'
+            + html_lib.escape(fresh_text)
+            + " · "
+            + html_lib.escape(str(freshness.get("detail") or ""))
+            + "</div>"
+        )
 
     html = f"""<!doctype html>
 <html lang="zh-CN">
@@ -158,8 +194,9 @@ button.detail{{padding:2px 7px;font-size:10.5px;border-radius:5px;color:var(--bl
   <div class="page-head">
     <div>
       <h1>基础财务条件与技术条件选股</h1>
-      <div class="meta">技术截止 {as_of_text} · 财务期 {meta.get("financial_period") or raw.get("financial_period") or "—"}</div>
-      <div class="meta">版本 {meta.get("build_id") or "—"} · 模式 {meta.get("mode") or "—"} · 状态 {meta.get("status") or "—"} · 来源 {", ".join(meta.get("data_sources") or []) or "—"}</div>
+      <div class="meta">技术数据日 {as_of_text} · 财务期 {meta.get("financial_period") or raw.get("financial_period") or "—"}</div>
+      <div class="meta">版本 {meta.get("build_id") or "—"} · 环境 {html_lib.escape(mode_text)} · 状态 {html_lib.escape(status_text)} · 来源 {html_lib.escape(sources_text)}</div>
+      {freshness_line}
     </div>
   </div>
 

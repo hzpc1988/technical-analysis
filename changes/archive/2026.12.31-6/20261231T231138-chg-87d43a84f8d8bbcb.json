@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "id": "chg-87d43a84f8d8bbcb",
+  "ts": "2026-12-31T23:11:38",
+  "kind": "fix",
+  "scope": "sixth-audit",
+  "note": "第六轮终审修复：全期双查按15点重算并标出缺期/差异；行情新鲜度按北京时间区分盘中与休市并每轮复查、结果入报告；回滚失败保留备份；云端数据日取实际K线；补全历史缓存不足258也读取；同步文档边界。",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "sha256": "6dc21dfb3648a886dbaf97a61ed8d949395f25e292b942aef0ea554af3425750"
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "63f49608a15a08f21da130c22fd115e44c75ee9a3df04d316e8c5c0b16047d22"
+    },
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "21b055540ddca97a73259f9d08069f97f6b2566f6b06087b9e53ce23d71bf71e"
+    },
+    {
+      "path": "scripts/build_current_records.py",
+      "status": "M",
+      "sha256": "94df7eea4c3b69b1f6c3b52a96891b8f7e7517740fcd29df1a5f3cad8183d172"
+    },
+    {
+      "path": "scripts/build_selection_cards.py",
+      "status": "M",
+      "sha256": "21583d7f6c63b53acc036f766f4500bd16debe94312e73e8246bb41515a72c0d"
+    },
+    {
+      "path": "scripts/cloud_select.py",
+      "status": "M",
+      "sha256": "0553eb12d7dc06cb7d76fa1c793ac9a1bc2cb38e088d55001c7110e87900fbc6"
+    },
+    {
+      "path": "scripts/evidence_status.py",
+      "status": "M",
+      "sha256": "3a134750b8f56a7f2e36697e69d46b130a33a5a9046edbbae8d6ce334dae59c2"
+    },
+    {
+      "path": "scripts/fin_validation.py",
+      "status": "M",
+      "sha256": "38461badcf8b3bc810b5bd9e8f4e34294440ea4c78f70071dbf855a98776d1c2"
+    },
+    {
+      "path": "scripts/realtime_scan.py",
+      "status": "M",
+      "sha256": "29ea81a34e3839b02654e694c987557d477baabdedeefd1a85d64d69fbb0c9f4"
+    },
+    {
+      "path": "scripts/validate_financial_expanded.py",
+      "status": "M",
+      "sha256": "f3b5a92183f282288660acb0b1af1d2a91818fd915f72329739a8f95030043a6"
+    },
+    {
+      "path": "tests/test_evidence_status.py",
+      "status": "M",
+      "sha256": "07b96a57d9bcbe9c017bcaac98d873c1d834fda892b17890153c82ea676f4df6"
+    },
+    {
+      "path": "tests/test_fin_validation.py",
+      "status": "M",
+      "sha256": "340c2dbfdd31531c4b17607654f51278101286f41ec8dbc5df1d7897bf046b8b"
+    },
+    {
+      "path": "tests/test_history_thresholds.py",
+      "status": "M",
+      "sha256": "673368952b441436973b7b929980fa66f2bc4e7d816790381eed1a303de793dd"
+    },
+    {
+      "path": "tests/test_market_data_freshness.py",
+      "status": "M",
+      "sha256": "9e163faeaa7c5fc54a8868012d32b86f85e6ae6b381e523caa7a23654dded537"
+    },
+    {
+      "path": "tests/test_realtime_report_atomic.py",
+      "status": "M",
+      "sha256": "3e2e7c1142878c107d27e4ea3ca1d709a013f3d2455f4d632d556339bcd5e946"
+    },
+    {
+      "path": "交付说明.md",
+      "status": "M",
+      "sha256": "68d971f6ecd97b5da61dcf5709de3119ef2f824bdc34db3de3e9d9488e574007"
+    },
+    {
+      "path": "定义/三个技术条件口径.md",
+      "status": "M",
+      "sha256": "ac66c7120ad654b3d41b1c258db1ac6a0b67d3af87bfaeb7518bde741351283e"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "6d254b04eafcb3bd5f8111d2405fc042bfa01d7cb2802c99333bffe3bdab2c7c"
+    },
+    {
+      "path": "财务和技术条件选股Skill方案.md",
+      "status": "M",
+      "sha256": "0ae25c63488e4f69e7a78a71c0fec497338e84330cf214c2ed30c8c8c9877719"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 277,
+    "hash": "b016110e5c4a32c855d4cd7cba21a32906f282e1816e77a45341bab645491a01"
+  }
+}
