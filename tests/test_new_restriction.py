@@ -55,3 +55,14 @@ def test_missing_low_fails_closed():
     result = _new_group_restriction(_anchor(), dirs, sumdev, None)
     assert result["ok"] is False
     assert result["reason"] == "missing_low"
+
+
+def test_reference_segment_starting_before_anchor_is_rejected():
+    # 64N anchor turns up at index 5; the prior 16N up segment 2..5 started before it.
+    anchor = np.array([-1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, 1, 1, 1], dtype=float)
+    dirs = np.array([-1, -1, 1, 1, 1, 1, -1, -1, 1, 1, -1, -1, 1, 1], dtype=float)
+    sumdev = np.array([0, 0, 1, 2, 0, 0, 0, 0, 3, 5, 0, 0, 0, 0], dtype=float)
+    lows = np.array([10, 10, 9, 9, 9, 9, 8, 8, 9, 9, 9.5, 9.5, 9.5, 9.5], dtype=float)
+    result = _new_group_restriction(anchor, dirs, sumdev, lows)
+    assert result["ok"] is False
+    assert result["reason"] == "reference_before_anchor"

@@ -22,7 +22,7 @@ def screen_argv(rest: List[str] | None = None) -> List[str]:
     env = detect_environment()
     root = Path(__file__).resolve().parents[2]
     if env["mode"] == "local_tdx":
-        return [str(root / "scripts" / "realtime_scan.py"), *rest]
+        return [str(root / "scripts" / "realtime_scan.py"), "--tdx-root", str(env["tdx_root"]), *rest]
     return [str(root / "scripts" / "cloud_select.py"), "--out-dir", "reports/cloud_real", "--workers", "4", *rest]
 
 

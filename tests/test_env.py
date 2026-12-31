@@ -12,7 +12,9 @@ def test_env_local_and_cloud(tmp_path: Path, monkeypatch):
     (root / "vipdoc/sz/lday").mkdir(parents=True)
     monkeypatch.setenv("TAS_TDX_ROOT", str(root))
     assert detect_environment()["mode"] == "local_tdx"
-    assert screen_argv([])[0].endswith("realtime_scan.py")
+    argv = screen_argv([])
+    assert argv[0].endswith("realtime_scan.py")
+    assert argv[argv.index("--tdx-root") + 1] == str(root)
 
     empty = tmp_path / "empty"
     monkeypatch.setenv("TAS_TDX_ROOT", str(empty))

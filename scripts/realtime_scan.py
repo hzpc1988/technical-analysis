@@ -218,6 +218,13 @@ def scan_once(tdx_root: Path, symbols: List[str]) -> Dict[str, Any]:
         for group, detail in (row["condition"].get("groups") or {}).items():
             if not group.startswith("第"):
                 continue
+            if detail.get("history_ok") is False:
+                data_insufficient.append({
+                    "symbol": row["symbol"], "name": row["name"],
+                    "group": group, "reason": "insufficient_history",
+                    "min_bars": detail.get("min_bars"),
+                })
+                continue
             reason = str(detail.get("restriction_reason") or "")
             if (
                 not detail.get("hit")
@@ -233,6 +240,13 @@ def scan_once(tdx_root: Path, symbols: List[str]) -> Dict[str, Any]:
                 })
 
         for group, detail in (row["condition"].get("new_groups") or {}).items():
+            if detail.get("history_ok") is False:
+                data_insufficient.append({
+                    "symbol": row["symbol"], "name": row["name"],
+                    "group": group, "reason": "insufficient_history",
+                    "min_bars": detail.get("min_bars"),
+                })
+                continue
             reason = str(detail.get("restriction_reason") or "")
             if (
                 not detail.get("hit")
@@ -297,9 +311,12 @@ def _commit_staged(
     html_name: str,
     *,
     retire_names: Sequence[str] = (),
+    names: Optional[Sequence[str]] = None,
 ) -> None:
     """全套文件校验完成后替换正式输出；替换失败则回滚到旧结果。"""
-    names = ["realtime_scan.json", "meta.json", "current_full.json", "realtime_scan.csv", html_name]
+    names = list(names) if names is not None else [
+        "realtime_scan.json", "meta.json", "current_full.json", "realtime_scan.csv", html_name,
+    ]
     obsolete = sorted(set(retire_names) - set(names))
     backup_dir = out_dir.parent / f".{out_dir.name}.backup-{os.getpid()}-{time.time_ns()}"
     backup_dir.mkdir(parents=False, exist_ok=False)
@@ -366,7 +383,7 @@ def write_outputs(result: Dict[str, Any], out_dir: Path) -> bool:
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog="realtime_scan")
-    parser.add_argument("--tdx-root", default=r"D:\app\new_tdx64")
+    parser.add_argument("--tdx-root", default=os.environ.get("TAS_TDX_ROOT") or r"D:\app\new_tdx64")
     parser.add_argument("--symbols-file", default="reports/fin_screen_all/candidates.txt")
     parser.add_argument("--out-dir", default="reports/realtime")
     parser.add_argument("--interval", type=int, default=0, help="循环间隔秒；0 只跑一次")

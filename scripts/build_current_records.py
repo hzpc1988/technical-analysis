@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections import defaultdict
 from pathlib import Path
 from typing import Any, Dict, List
 
 from scripts._atomic import write_json_atomic, write_text_atomic  # noqa: E402
+from scripts.evidence_status import summarize_evidence  # noqa: E402
+from scripts.financial_display import display_single, display_ttm  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 from tas.build_info import output_meta  # noqa: E402
 OUT = ROOT / "reports/realtime"
@@ -88,19 +91,27 @@ def main() -> None:
     args = ap.parse_args()
 
     scan = json.loads(Path(args.scan).read_text(encoding="utf-8"))
-    fin = {x["symbol"]: x for x in json.loads(Path(args.financial).read_text(encoding="utf-8"))["candidates"]}
+    financial_payload = json.loads(Path(args.financial).read_text(encoding="utf-8"))
+    fin = {x["symbol"]: x for x in financial_payload["candidates"]}
+    financial_source = str(financial_payload.get("source") or "")
     names = {h["symbol"]: h.get("name", h["symbol"]) for h in json.loads(Path(args.names).read_text(encoding="utf-8"))["hits"]}
     cells = json.loads(Path(args.cells).read_text(encoding="utf-8"))["cells"]
-    restated = {c["symbol"] for c in cells if c.get("status") in ("restated", "missing")}
+    evidence: Dict[str, List[str]] = defaultdict(list)
+    for cell in cells:
+        if cell.get("symbol"):
+            evidence[str(cell["symbol"])].append(str(cell.get("status") or ""))
 
     rows: List[Dict[str, Any]] = []
     for h in scan["hits"]:
         symbol = h["symbol"]
         f = fin.get(symbol, {})
-        ttm_raw = list(f.get("ttm") or [])
-        single_raw = list(f.get("single") or [])
-        ttm_raw += [None] * max(0, 8 - len(ttm_raw))
-        single_raw += [None] * max(0, 7 - len(single_raw))
+        unavailable: List[str] = []
+        for group, detail in (h.get("condition", {}).get("groups") or {}).items():
+            if detail.get("history_ok") is False:
+                unavailable.append(GROUP_DISPLAY.get(group, (group, group))[0])
+        for group, detail in (h.get("condition", {}).get("new_groups") or {}).items():
+            if detail.get("history_ok") is False:
+                unavailable.append(GROUP_DISPLAY.get(group, (group, group))[0])
         groups = h["condition"]["matched_groups"]
         group_rows = []
         for g in groups:
@@ -118,7 +129,7 @@ def main() -> None:
                 "tech": _tech_text(high, low, duan, big, small, detail, new=is_new),
                 "branch": branch,
             })
-        is_restated = symbol in restated
+        evidence_status, is_restated = summarize_evidence(evidence.get(symbol, []))
         name = next((x for x in (names.get(symbol), h.get("name"), f.get("name")) if x and x != symbol), symbol)
         rows.append({
             "symbol": symbol,
@@ -126,14 +137,15 @@ def main() -> None:
             "name": name,
             "groups": groups,
             "group_rows": group_rows,
-            "status": "巨潮原值支持TDX（东财重述）" if is_restated else "TDX/东财全期一致",
+            "status": evidence_status,
             "restated": is_restated,
             # 卡片固定为：TTM=[2025FY,Q1,Q2,Q3]；单季=[2025Q1,Q2,Q3,2026Q1,Q2,Q3]
-            "ttm": [None if v is None else float(v) / 1e4 for v in (ttm_raw[3], ttm_raw[2], ttm_raw[1], ttm_raw[0])],
+            "ttm": display_ttm(f.get("ttm")),
             "g": [f.get("g1"), f.get("g2"), f.get("g3")],
-            "single": [None if v is None else float(v) / 1e8 for v in (single_raw[6], single_raw[5], single_raw[4], single_raw[2], single_raw[1], single_raw[0])],
+            "single": display_single(f.get("single"), financial_source),
             "g4": list(f.get("g4") or [None, None, None]),
-            "tags": [],
+            "unavailable_groups": unavailable,
+            "tags": [f"不可判断组：{'、'.join(unavailable)}"] if unavailable else [],
         })
 
     rows = sorted(rows, key=selection_sort_key)

@@ -246,4 +246,4 @@ python scripts/session_start.py --auto # 仅在远端是本地后代、工作区
 pip install -e ".[cloud]"   # 可选：手工安装；常用入口在新终端首次会自动装到可写目录
 python scripts/cloud_select.py --out-dir reports/cloud_real
 ```
-东财 DMSK 财务 + 腾讯长历史（失败回退 Baostock）；不碰本地 TDX。
+东财 DMSK 财务 + 腾讯长历史（失败回退 Baostock）；不碰本地 TDX。云端同样生成 HTML、`cloud_scan.csv`、完整 JSON，按与本地相同的财务展示口径和排序输出；文件位于 `reports/cloud_real/`。

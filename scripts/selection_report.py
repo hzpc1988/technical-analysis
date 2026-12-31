@@ -16,7 +16,7 @@ CSV_HEADER = [
     "TTM_Q-2(亿元)", "TTM_Q-1(亿元)", "TTM_本季(亿元)",
     "TTM环比_Q-2(%)", "TTM环比_Q-1(%)", "TTM环比_本季(%)",
     "单季同比_Q-2(%)", "单季同比_Q-1(%)", "单季同比_本季(%)",
-    "最新价", "涨跌幅(%)", "数据状态",
+    "最新价", "涨跌幅(%)", "数据状态", "不可判断组",
 ]
 
 
@@ -61,7 +61,7 @@ def build_report_records(scan: Dict[str, Any], current: Dict[str, Any]) -> List[
         gains = list(row.get("g") or [])
         single = list(row.get("single") or [])
         yoy = list(row.get("g4") or [])
-        status = str(row.get("status") or ("巨潮原值支持TDX（东财重述）" if row.get("restated") else "TDX/东财全期一致"))
+        status = str(row.get("status") or "未核验（无证据状态）")
         for group in groups:
             group = str(group)
             group_row = group_rows.get(group) or {}
@@ -81,6 +81,7 @@ def build_report_records(scan: Dict[str, Any], current: Dict[str, Any]) -> List[
                 "g4": yoy,
                 "status": status,
                 "restated": bool(row.get("restated")),
+                "unavailable_groups": list(row.get("unavailable_groups") or []),
             })
     return records
 
@@ -110,6 +111,7 @@ def build_csv_rows(scan: Dict[str, Any], current: Dict[str, Any]) -> List[List[A
             _csv_money(record["price"]),
             _csv_rate(record["pct"]),
             record["status"],
+            "、".join(record["unavailable_groups"]),
         ])
     return rows
 

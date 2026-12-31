@@ -187,7 +187,7 @@ function render(list) {{
   if (!list.length) {{ box.innerHTML = '<div class="empty">没有匹配的股票</div>'; return; }}
   box.innerHTML = list.map((r, idx) => {{
     const tech = r.group_rows.map(g => `<div class="tech-line"><span class="chip" title="${{g.group_full || g.group}}">${{g.group_short || g.group}}</span><span class="tech-text" title="① = 当前仍处于该级别转向上以来的第一次向下过程中">${{g.tech}}</span></div>`).join('');
-    const badge = r.restated ? '<span class="badge re-b">巨潮原值 / 东财重述</span>' : '';
+    const badge = r.status ? `<span class="badge ${{r.restated ? 're-b' : ''}}">${{r.status}}</span>` : '';
     return `<div class="card ${{gclass(r.groups)}}" data-g="${{r.groups.join(' ')}}" data-n="${{r.symbol}} ${{r.name}}" data-re="${{r.restated?1:0}}">
       <div class="head">
         <div class="identity"><span class="rank">${{String(idx+1).padStart(2,'0')}}</span><span class="code">${{r.symbol}}</span><span class="name">${{r.name}}</span></div>

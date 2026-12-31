@@ -231,8 +231,8 @@ def _new_group_restriction(
         up1_start=u1[0], up1_end=u1[1], up2_start=u2[0], up2_end=u2[1],
         down1_start=d1[0], down1_end=d1[1], down2_start=d2[0], down2_end=d2[1],
     )
-    # “四段都在锚之后”不再用起点判定；只拒绝整段结束于锚点之前/当根的段。
-    if any(s[1] < anchor_start for s in (u1, u2, d1, d2)):
+    # 参考段必须整段位于锚点之后：只要有一段起点早于锚点，就不算锚后参考段。
+    if any(s[0] < anchor_start for s in (u1, u2, d1, d2)):
         result["reason"] = "reference_before_anchor"
         return result
 

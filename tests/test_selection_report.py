@@ -87,11 +87,12 @@ def test_csv_matches_html_order_groups_and_financial_columns():
     scan, current = _sample()
     rows = build_csv_rows(scan, current)
     assert len(rows) == 2
-    assert len(CSV_HEADER) == 17
+    assert len(CSV_HEADER) == 18
     assert "报价时间" not in CSV_HEADER
     assert "技术条件" in CSV_HEADER
     assert "TTM环比_本季(%)" in CSV_HEADER
     assert "单季同比_本季(%)" in CSV_HEADER
+    assert "不可判断组" in CSV_HEADER
 
     first = dict(zip(CSV_HEADER, rows[0]))
     assert first["代码"] == "sh601872"
@@ -107,6 +108,7 @@ def test_csv_matches_html_order_groups_and_financial_columns():
     assert first["最新价"] == "14.53"
     assert first["涨跌幅(%)"] == "-4.2"
     assert first["数据状态"] == "TDX/东财全期一致"
+    assert first["不可判断组"] == ""
 
     second = dict(zip(CSV_HEADER, rows[1]))
     assert second["名称"] == "中国巨石"
@@ -129,6 +131,13 @@ def test_multi_group_hit_is_written_once_per_group():
     assert len(records) == 3
     assert [item["group_label"] for item in records] == ["势上段下·1组", "势上段上·2组", "势上段下·2组"]
     assert [row[3] for row in rows] == ["势上段下·1组", "势上段上·2组", "势上段下·2组"]
+
+
+def test_unavailable_groups_are_carried_to_csv():
+    scan, current = _sample()
+    current["rows"][0]["unavailable_groups"] = ["势上段下·3组"]
+    first = dict(zip(CSV_HEADER, build_csv_rows(scan, current)[0]))
+    assert first["不可判断组"] == "势上段下·3组"
 
 
 def test_csv_order_matches_html_key_when_latest_metrics_tie():
