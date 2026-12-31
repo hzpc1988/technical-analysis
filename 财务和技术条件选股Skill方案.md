@@ -163,7 +163,7 @@ python analyze.py 选股
 - `build_current_records.py` 把五份输入（扫描结果、财务候选、名称、巨潮证据、旧双查快照）合成 `current_full.json`，并用本地东财 DMSK 缓存重算命中股 15 点双查；`evidence_validation` 记录快照时间、容差和重算来源。财务 `ttm` 取原数组 `3,2,1,0` 并转亿元；`single` 取 `6,5,4,2,1,0`（上年同期三季+最近三季）并转亿元（东财回退源按万元换算，本地通达信单季按元）；排序为 TTM 本季、g1、g2、g3 降序、代码升序。`meta.financial_period` 取财务期，`as_of` 取成功分析股票中最新的实际数据日。HTML 每只股票一卡，浏览器可筛组/搜索；CSV 由 `selection_report.py` 按同序展开为“股票×命中组”，同一股票多组共用序号，输出 18 列（含不可判断组）。
 - 本地发布先生成 `reports/realtime/.realtime.staging-*` 五件，核对 `current_full.rows == hit_count` 和暂存恰有一个 HTML；再备份正式旧五件及同一数据日期、不同命中数的旧 HTML，逐个替换。任何替换异常都会回滚已移动文件并重新抛出；回滚自身若失败会保留备份目录并打印路径，需人工恢复。它在功能上是“暂存+顺序替换+回滚”，**不是一次系统调用的真正原子目录切换**，替换瞬间仍可能出现短暂混合版本。
 - 清理模块按保留期清旧产物，不删 Git 跟踪文件、受保护财务/证据目录和当前报告。本地 `tdx_financial_cache`、`long_history`、巨潮证据等目录在保护名单；`reports/cloud_real` 和 `reports/cloud_cache` 不在保护名单，超过 24 小时可能被清。
-- 云端备用已将财务展示换算成与本地相同口径，排序与 HTML 一致，生成 `cloud_scan.csv`，并使用同一套暂存/替换/回滚；其文件名为 `cloud_scan.csv`，不是本地 `realtime_scan.csv`。云端报告 `as_of` 改为实际分析到的最新外部 K 线日，`--as-of` 仅作请求截止日；云端没有本地双查/巨潮证据分级与完整逐组数据不足清单。
+- 云端备用已将财务展示换算成与本地相同口径，排序、技术条件命中分支文案与 HTML 一致，生成 `cloud_scan.csv`，并使用同一套暂存/替换/回滚；其文件名为 `cloud_scan.csv`，不是本地 `realtime_scan.csv`。云端报告 `as_of` 改为实际分析到的最新外部 K 线日，`--as-of` 仅作请求截止日；云端没有本地双查/巨潮证据分级与完整逐组数据不足清单。
 
 ## 附录 B　常用验证与恢复命令
 

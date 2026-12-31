@@ -86,6 +86,7 @@ def main() -> None:
         "tdx": "通达信",
         "tencent": "腾讯报价",
         "tencent_long_history": "腾讯长历史",
+        "external_long_history": "外部长历史（腾讯优先，Baostock回退）",
         "eastmoney_dmsk": "东方财富财务",
     }
     mode_text = mode_labels.get(str(meta.get("mode") or ""), str(meta.get("mode") or "—"))

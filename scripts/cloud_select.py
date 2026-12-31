@@ -32,7 +32,16 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.build_current_records import GROUP_DISPLAY, GROUP_ORDER, selection_sort_key  # noqa: E402
+from scripts.build_current_records import (  # noqa: E402
+    GROUP_DISPLAY,
+    GROUP_META,
+    GROUP_ORDER,
+    NEW_GROUP_META,
+    _branch_text,
+    _new_branch_text,
+    _tech_text,
+    selection_sort_key,
+)
 from scripts.eastmoney_financial_periods import load_periods  # noqa: E402
 from scripts.financial_display import display_single, display_ttm  # noqa: E402
 from scripts.realtime_scan import _commit_staged  # noqa: E402
@@ -49,22 +58,21 @@ def _date_text(value: str) -> str:
 def _group_rows(condition: Dict[str, Any], groups: List[str]) -> List[Dict[str, Any]]:
     rows = []
     for group in groups:
-        detail = (condition.get("groups") or {}).get(group) or (condition.get("new_groups") or {}).get(group) or {}
-        high, low, anchor = {
-            "第1组": ("64N", "32N", "16N"),
-            "第2组": ("128N", "64N", "32N"),
-            "第3组": ("256N", "128N", "64N"),
-            "新第1组": ("64N", "32N", "16N"),
-            "新第2组": ("128N", "64N", "32N"),
-            "新第3组": ("256N", "128N", "64N"),
-        }[group]
+        is_new = group.startswith("新")
+        high, low, duan, big, small = (NEW_GROUP_META if is_new else GROUP_META)[group]
+        store = condition.get("new_groups") if is_new else condition.get("groups")
+        detail = (store or {}).get(group) or {}
+        branch = (
+            _new_branch_text(group, duan, big, small, detail)
+            if is_new else _branch_text(big, small, detail)
+        )
         short, full = GROUP_DISPLAY.get(group, (group, group))
         rows.append({
             "group": group,
             "group_short": short,
             "group_full": full,
-            "tech": f"{high}↑ + JX_{high} + {low}↑ + JX_{low} + {anchor}结构",
-            "branch": "",
+            "tech": _tech_text(high, low, duan, big, small, detail, new=is_new),
+            "branch": branch,
         })
     return rows
 
@@ -204,7 +212,7 @@ def main() -> int:
     actual_as_of = max(analyzed_last_dates) if analyzed_last_dates else args.as_of
     payload = {
         "count": len(rows),
-        "meta": {**__import__("tas.build_info", fromlist=["output_meta"]).output_meta(mode="cloud_external", as_of=actual_as_of, data_sources=["eastmoney_dmsk", "tencent_long_history"], financial_period=f"{latest_period[:4]}-{latest_period[4:6]}-{latest_period[6:8]}" if len(latest_period) == 8 else None), "status": __import__("tas.build_info", fromlist=["data_status"]).data_status(errors=len(errors), empty=not rows, rows=len(rows))},
+        "meta": {**__import__("tas.build_info", fromlist=["output_meta"]).output_meta(mode="cloud_external", as_of=actual_as_of, data_sources=["eastmoney_dmsk", "external_long_history"], financial_period=f"{latest_period[:4]}-{latest_period[4:6]}-{latest_period[6:8]}" if len(latest_period) == 8 else None), "status": __import__("tas.build_info", fromlist=["data_status"]).data_status(errors=len(errors), empty=not rows, rows=len(rows))},
         "as_of": actual_as_of,
         "group_order": list(GROUP_ORDER),
         "group_labels": {g: {"short": v[0], "full": v[1]} for g, v in GROUP_DISPLAY.items()},
@@ -214,6 +222,9 @@ def main() -> int:
     try:
         stage_dir.mkdir(parents=False, exist_ok=False)
         write_json_atomic(stage_dir / "current_full.json", payload)
+        written_full = json.loads((stage_dir / "current_full.json").read_text(encoding="utf-8"))
+        if len(written_full.get("rows") or []) != len(rows) or int(written_full.get("count") or 0) != len(rows):
+            raise ValueError("云端 current_full 条数与命中数不一致")
         write_json_atomic(stage_dir / "meta.json", payload["meta"])
         write_json_atomic(stage_dir / "cloud_scan.json", {
             "meta": payload["meta"], "financial_source": "eastmoney_dmsk",

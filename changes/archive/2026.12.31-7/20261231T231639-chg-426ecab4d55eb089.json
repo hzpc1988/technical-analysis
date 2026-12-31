@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "chg-426ecab4d55eb089",
+  "ts": "2026-12-31T23:16:39",
+  "kind": "fix",
+  "scope": "cloud-report",
+  "note": "云端报告复用本地真实技术条件分支文案，修正来源元数据与条数复核；补测试与文档。",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "76aae723831c8f30f36b9f9f586d05d94aa9ad0a625b62732b79a74dc9001426"
+    },
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "a7f81a4dad7f7573f548551d84d5805895ed390eb341ad3a10aa79634a71365e"
+    },
+    {
+      "path": "scripts/build_selection_cards.py",
+      "status": "M",
+      "sha256": "f70e0a211be2599121426d6a770d88d935761bb79794547fdca7aadc07900af6"
+    },
+    {
+      "path": "scripts/cloud_select.py",
+      "status": "M",
+      "sha256": "9dc634dea5bafb228d9562c8e0f9ef90f32b1f0b9959a2ea168b1c11feb48c7c"
+    },
+    {
+      "path": "tests/test_cloud_report.py",
+      "status": "M",
+      "sha256": "46c00fd174435da22f22c189aa6b1a3834958e154ec9202f76b34b8b0f5a95f9"
+    },
+    {
+      "path": "文件索引.md",
+      "status": "M",
+      "sha256": "a8b7f81a78be8bb558477a1a7decb6bad48e1874c6f09043ba3b675bbf6a0ecf"
+    },
+    {
+      "path": "财务和技术条件选股Skill方案.md",
+      "status": "M",
+      "sha256": "fe4d90ac5342ae7d2d6c5a86fa120380e6e05084ed3cc05e23a73d91b32da917"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 279,
+    "hash": "956021af008ea6e3c57bb35dad1db482112e89ab67ae9c44506515f82e954ae3"
+  }
+}

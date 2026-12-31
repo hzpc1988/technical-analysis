@@ -1,9 +1,9 @@
 {
   "manifest_version": 1,
-  "skill_version": "2.30.19",
+  "skill_version": "2.30.20",
   "contract_version": 2,
-  "file_count": 205,
-  "generated_at": "2026-12-31T23:11:39",
+  "file_count": 206,
+  "generated_at": "2026-12-31T23:16:40",
   "files": {
     ".ta-skill.json": {
       "sha256": "e1c12e026fbc8b5d8dbf576c5139d6e622aaf8f5c1425f1f35a9c32d26d5556a",
@@ -14,16 +14,16 @@
       "size": 16439
     },
     "CHANGELOG.md": {
-      "sha256": "e02f7b1b9713e63d7a8fa7efa6c722747804ba32703a3e6de5986f11cbf8abf1",
-      "size": 29439
+      "sha256": "f04ad8370ed931f3ef42b58830cab0a91f6ba72da62416c7c02464e3f2845b9a",
+      "size": 29755
     },
     "README.md": {
-      "sha256": "63f49608a15a08f21da130c22fd115e44c75ee9a3df04d316e8c5c0b16047d22",
-      "size": 12375
+      "sha256": "76aae723831c8f30f36b9f9f586d05d94aa9ad0a625b62732b79a74dc9001426",
+      "size": 12492
     },
     "SKILL.md": {
-      "sha256": "dda911bd6ecbd5f115d33040c59cd56b82dcb83f70c4c8160dbce87dbb5d2158",
-      "size": 7233
+      "sha256": "1c2f3a791e8a72fd0474885063d63c74863944f897dde545f08f76f72b59b3e7",
+      "size": 7260
     },
     "analyze.py": {
       "sha256": "21e0f22dc772b8f736c8c494c22b5ed97ae2a93d10c61943dfeca8c5c601bceb",
@@ -58,7 +58,7 @@
       "size": 6514
     },
     "pyproject.toml": {
-      "sha256": "4dc99c3b72ab21f0500e2f9e68721b35789ec47f8b0391acb8e01c30d926ef6a",
+      "sha256": "62342992e73f0d5c94e8fc13f3d85993dc98f1d9c187dc6f3273a143ff9554c7",
       "size": 933
     },
     "scripts/_atomic.py": {
@@ -98,8 +98,8 @@
       "size": 4961
     },
     "scripts/build_selection_cards.py": {
-      "sha256": "21583d7f6c63b53acc036f766f4500bd16debe94312e73e8246bb41515a72c0d",
-      "size": 17111
+      "sha256": "f70e0a211be2599121426d6a770d88d935761bb79794547fdca7aadc07900af6",
+      "size": 17199
     },
     "scripts/check_docs.py": {
       "sha256": "159fe79e2d82445a22250ae19acd0c7905d1b160f09c1c73fa970aafea22b476",
@@ -130,8 +130,8 @@
       "size": 1147
     },
     "scripts/cloud_select.py": {
-      "sha256": "0553eb12d7dc06cb7d76fa1c793ac9a1bc2cb38e088d55001c7110e87900fbc6",
-      "size": 12342
+      "sha256": "9dc634dea5bafb228d9562c8e0f9ef90f32b1f0b9959a2ea168b1c11feb48c7c",
+      "size": 12710
     },
     "scripts/cninfo_authoritative.py": {
       "sha256": "126ba65e01f7697e91ae34e81d5ec00962d0964f81aaa2910c3eb0a4a8f12001",
@@ -526,7 +526,7 @@
       "size": 11889
     },
     "tas/version.py": {
-      "sha256": "cb8c34c00184079fb9728e945a29ca5824c876fc0fd47ee4a57704df04a49752",
+      "sha256": "7d480bdab8dd2036c27f41f2dcfe3ffd3ef3f64d4326b3b5261237d0b79f7108",
       "size": 708
     },
     "tests/conftest.py": {
@@ -572,6 +572,10 @@
     "tests/test_cleanup.py": {
       "sha256": "520ba55ccbdf2fa513933985ad2f3bd621245eb2b9fe3a3608e432671f3cbb7d",
       "size": 9967
+    },
+    "tests/test_cloud_report.py": {
+      "sha256": "46c00fd174435da22f22c189aa6b1a3834958e154ec9202f76b34b8b0f5a95f9",
+      "size": 917
     },
     "tests/test_cninfo_qa.py": {
       "sha256": "61d0c5eb997a5674673af71013b907d4622292057487574947f0927a6435b733",
@@ -798,7 +802,7 @@
       "size": 6259
     },
     "交付说明.md": {
-      "sha256": "3eb59f6edc2f662f8137da2cbbcb4bd003436ddf671aef3a15806d367c5b840b",
+      "sha256": "a46452073fb0f99dc8d9b8944d03e170f083dc6eae980aba5a5c95392ee47aff",
       "size": 5939
     },
     "定义/三个技术条件口径.md": {
@@ -810,8 +814,8 @@
       "size": 6744
     },
     "文件索引.md": {
-      "sha256": "6d254b04eafcb3bd5f8111d2405fc042bfa01d7cb2802c99333bffe3bdab2c7c",
-      "size": 24061
+      "sha256": "a8b7f81a78be8bb558477a1a7decb6bad48e1874c6f09043ba3b675bbf6a0ecf",
+      "size": 24192
     },
     "版本管理方案.md": {
       "sha256": "242870028e7fdcf6dc83eddf0fd6137f2b87481877d239bba5fe9f21a3034d0e",
@@ -822,8 +826,8 @@
       "size": 2507
     },
     "财务和技术条件选股Skill方案.md": {
-      "sha256": "0ae25c63488e4f69e7a78a71c0fec497338e84330cf214c2ed30c8c8c9877719",
-      "size": 26411
+      "sha256": "fe4d90ac5342ae7d2d6c5a86fa120380e6e05084ed3cc05e23a73d91b32da917",
+      "size": 26444
     }
   }
 }

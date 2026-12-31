@@ -245,4 +245,4 @@ python scripts/session_start.py --auto # 仅在远端是本地后代、工作区
 pip install -e ".[cloud]"   # 可选：手工安装；常用入口在新终端首次会自动装到可写目录
 python scripts/cloud_select.py --out-dir reports/cloud_real
 ```
-东财 DMSK 财务 + 腾讯长历史（失败回退 Baostock）；不碰本地 TDX。云端同样生成 HTML、`cloud_scan.csv`、完整 JSON，财务展示口径、排序和五件暂存替换与本地一致；数据日取实际分析到的最新外部 K 线（`--as-of` 只作请求截止日，二者均写入 `cloud_scan.json`），文件位于 `reports/cloud_real/`。边界：每行状态只写“云端外部源”，没有本地双查/巨潮证据分级和完整逐组 `data_insufficient` 清单，不能冒充本地 TDX 或已核验结果。
+东财 DMSK 财务 + 腾讯长历史（失败回退 Baostock）；不碰本地 TDX。云端同样生成 HTML、`cloud_scan.csv`、完整 JSON，财务展示口径、排序、技术条件命中分支文案和五件暂存替换与本地一致（长历史来源标为“外部长历史（腾讯优先，Baostock 回退）”）；数据日取实际分析到的最新外部 K 线（`--as-of` 只作请求截止日，二者均写入 `cloud_scan.json`），文件位于 `reports/cloud_real/`。边界：每行状态只写“云端外部源”，没有本地双查/巨潮证据分级和完整逐组 `data_insufficient` 清单，不能冒充本地 TDX 或已核验结果。
