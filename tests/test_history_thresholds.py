@@ -71,6 +71,23 @@ def test_cached_long_history_uses_any_group_threshold(tmp_path: Path, monkeypatc
     assert len(realtime_scan.load_cached_long_history("sh600000", "20261230")) == 258
 
 
+def test_top_level_history_summary_scales_with_N():
+    close = np.linspace(100.0, 120.0, 300)
+    result = evaluate_close(close, N=2.0, low=close)
+    assert result["any_group_min_bars"] == 514
+    assert result["all_groups_min_bars"] == 2050
+    assert result["any_group_available"] is False
+    assert result["all_groups_available"] is False
+    assert [result["groups"][g]["min_bars"] for g in ("第1组", "第2组", "第3组")] == [514, 1026, 2050]
+
+    enough = evaluate_close(np.linspace(100.0, 120.0, 600), N=2.0, low=np.linspace(100.0, 120.0, 600))
+    assert enough["any_group_min_bars"] == 514
+    assert enough["any_group_available"] is True
+    assert enough["all_groups_available"] is False
+    assert enough["groups"]["第1组"]["history_ok"] is True
+    assert enough["groups"]["第2组"]["history_ok"] is False
+
+
 def test_realtime_scan_uses_258_as_minimum_any_group(monkeypatch):
     quote = {
         "price": 10.0, "low": 9.0, "name": "测试", "pct": 0.0,

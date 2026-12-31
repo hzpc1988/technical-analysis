@@ -1,9 +1,9 @@
 {
   "manifest_version": 1,
-  "skill_version": "2.30.15",
+  "skill_version": "2.30.16",
   "contract_version": 2,
   "file_count": 198,
-  "generated_at": "2026-12-31T09:52:40",
+  "generated_at": "2026-12-31T10:00:34",
   "files": {
     ".ta-skill.json": {
       "sha256": "e1c12e026fbc8b5d8dbf576c5139d6e622aaf8f5c1425f1f35a9c32d26d5556a",
@@ -14,16 +14,16 @@
       "size": 16417
     },
     "CHANGELOG.md": {
-      "sha256": "f2806cb16e6ef4939729c9915f830aecc84856462c3d83ba386395eedfea873e",
-      "size": 27421
+      "sha256": "dc49181bfa5b68aefdc321bf46debaa3056bd3a56a98c4fb8b0c9e338076880f",
+      "size": 27867
     },
     "README.md": {
-      "sha256": "2a636cb701c656c53de2967eb2df9fad78e54aa4b3aff239b010a27dff7bb8d3",
-      "size": 10852
+      "sha256": "051ebbdbf8ef0bae17e71433ec36c7d0420d824b7b1a05fc98cc3e1987a1b4da",
+      "size": 10986
     },
     "SKILL.md": {
-      "sha256": "2f4151023099c6c43852f1a3a9b0e708659853dd5570dc984d76010473dba3dc",
-      "size": 6280
+      "sha256": "240323cd787da281951507ad1c202a24917d91a042305f23001680cffda149d7",
+      "size": 6425
     },
     "analyze.py": {
       "sha256": "21e0f22dc772b8f736c8c494c22b5ed97ae2a93d10c61943dfeca8c5c601bceb",
@@ -42,8 +42,8 @@
       "size": 6551
     },
     "docs/技术条件简表.md": {
-      "sha256": "18af6d5d7671bf89b7dfba38c7eebccdf8ad862036b7b4c44680c7c69ca10bf0",
-      "size": 6407
+      "sha256": "f83a00352f3f29abbc699a5758e21cc5831bd0803bd0364ecc6fb9d2fc8b9c04",
+      "size": 6410
     },
     "docs/本地清理规则.md": {
       "sha256": "36fed44ea581e059a7782e89f2eb16aed5fb26808799b653cca810ba256b2214",
@@ -58,7 +58,7 @@
       "size": 6514
     },
     "pyproject.toml": {
-      "sha256": "07f6b0dcd10383ac4189b145bb95be1d8e8b1e3faa1bc205556d7d97c9b25936",
+      "sha256": "de68536bd807ab2a71b15a7b6a58d950b3ea6073fbc8b01f86707baccf15efe4",
       "size": 933
     },
     "scripts/_atomic.py": {
@@ -418,8 +418,8 @@
       "size": 9515
     },
     "tas/engine/condition.py": {
-      "sha256": "ffe9cb6f1df482c290aebe9c59caf5072ceab8a0d3d7f267462860f17f293add",
-      "size": 27982
+      "sha256": "e3acd0efaa5d10eec33e63d14e0fdc715c802ee2647a71edea4e4e035e12e919",
+      "size": 28032
     },
     "tas/engine/divergence.py": {
       "sha256": "c0918ff9db4cc4fdf91803bf3a964555ab1f0902bc84ea527ba004c281a19752",
@@ -514,7 +514,7 @@
       "size": 11889
     },
     "tas/version.py": {
-      "sha256": "7e99436127f45918dbf6310e216873b0d1efc15391813c61ad9485e5f5153e98",
+      "sha256": "b33958b87a3ef3359f02cb2c23aa2f5ddb964bd4119d9bc32208a2b91710ec63",
       "size": 708
     },
     "tests/conftest.py": {
@@ -666,8 +666,8 @@
       "size": 9872
     },
     "tests/test_history_thresholds.py": {
-      "sha256": "6ca3332a84d6fcc2ba3a0b99c28db7b1ba1d6c7fc2ae21f22ed1834d927124af",
-      "size": 4291
+      "sha256": "cb9a7fd1e39ce1f80d19b430d64a1df3da228acd2dc23517bbc1a3dc6be6724d",
+      "size": 5121
     },
     "tests/test_ma_alignment.py": {
       "sha256": "623e9c1984d89adebc4b3daeb5c3233fe203da03d2df0b2cc0ed8ddf92711db5",
@@ -770,7 +770,7 @@
       "size": 6259
     },
     "交付说明.md": {
-      "sha256": "db7c7aa7b250dcca9e3a8528a00eda62b7177cb32a19af15c831e643ba170d7e",
+      "sha256": "b3afeb6691079bf848b4470883ad31910a8029b25fa3a0d54f3b21db07256e0e",
       "size": 5670
     },
     "定义/三个技术条件口径.md": {
@@ -794,8 +794,8 @@
       "size": 2507
     },
     "财务和技术条件选股Skill方案.md": {
-      "sha256": "dbe72b2e17f2040b0f92be140a006b964cd16cdddca4a0c86f7660cc5c11776f",
-      "size": 23036
+      "sha256": "ea99ec1a282352081d7368c621bd48a4095b2fb06f3facbba2541331d0079a9b",
+      "size": 23353
     }
   }
 }

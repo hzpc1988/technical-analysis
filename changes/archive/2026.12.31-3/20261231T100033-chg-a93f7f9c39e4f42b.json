@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "chg-a93f7f9c39e4f42b",
+  "ts": "2026-12-31T10:00:33",
+  "kind": "fix",
+  "scope": "review-fifth",
+  "note": "第五轮终审修正：非默认N的顶层历史门槛摘要随N计算并补测试；修正SKILL/README/Skill方案中的门槛、财务单位、文档状态与数据日期措辞。",
+  "axes": {
+    "skill": "patch"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "status": "M",
+      "sha256": "051ebbdbf8ef0bae17e71433ec36c7d0420d824b7b1a05fc98cc3e1987a1b4da"
+    },
+    {
+      "path": "SKILL.md",
+      "status": "M",
+      "sha256": "079f23abc6086429a48d251489b2735369477c348d93bdd3eaccf7d6f793acde"
+    },
+    {
+      "path": "docs/技术条件简表.md",
+      "status": "M",
+      "sha256": "f83a00352f3f29abbc699a5758e21cc5831bd0803bd0364ecc6fb9d2fc8b9c04"
+    },
+    {
+      "path": "tas/engine/condition.py",
+      "status": "M",
+      "sha256": "e3acd0efaa5d10eec33e63d14e0fdc715c802ee2647a71edea4e4e035e12e919"
+    },
+    {
+      "path": "tests/test_history_thresholds.py",
+      "status": "M",
+      "sha256": "cb9a7fd1e39ce1f80d19b430d64a1df3da228acd2dc23517bbc1a3dc6be6724d"
+    },
+    {
+      "path": "财务和技术条件选股Skill方案.md",
+      "status": "M",
+      "sha256": "ea99ec1a282352081d7368c621bd48a4095b2fb06f3facbba2541331d0079a9b"
+    }
+  ],
+  "agent": "TAS Agent <agent@local>",
+  "gates": {},
+  "ledger": {
+    "seq": 271,
+    "hash": "cef8bee019a20816ca2916d698ddbeb81dedf2ca1b3cc38f65e19ec56fadd3ac"
+  }
+}

@@ -356,7 +356,8 @@ def evaluate_close(close: Iterable[float], N: float = 1.0, low: Iterable[float] 
     """对一份 close/low 序列给出条件1结果；不依赖完整 DimensionResult。"""
     arr = np.asarray(list(close), dtype=float)
     low_arr = np.asarray(list(low), dtype=float) if low is not None else None
-    all_groups_minimum = MIN_BARS_FOR_ALL_GROUPS
+    all_groups_minimum = minimum_bars_for_base(256, N)
+    any_group_minimum = minimum_bars_for_base(64, N)
     if low_arr is not None and len(low_arr) != len(arr):
         raise ValueError("low 与 close 长度不一致")
     cfg = DivergenceConfig(
@@ -622,8 +623,8 @@ def evaluate_close(close: Iterable[float], N: float = 1.0, low: Iterable[float] 
         "history_bars": len(arr),
         "all_groups_min_bars": all_groups_minimum,
         "all_groups_available": len(arr) >= all_groups_minimum,
-        "any_group_min_bars": MIN_BARS_FOR_ANY_GROUP,
-        "any_group_available": len(arr) >= MIN_BARS_FOR_ANY_GROUP,
+        "any_group_min_bars": any_group_minimum,
+        "any_group_available": len(arr) >= any_group_minimum,
     }
 
 
